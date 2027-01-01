@@ -1,0 +1,3 @@
+WuiListGroupElement	value
+WuiListGroupEventMap	type
+defineListGroup	value

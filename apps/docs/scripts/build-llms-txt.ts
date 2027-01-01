@@ -1,7 +1,7 @@
 import { mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { DIAGNOSTIC_CODES } from "@weiui/core";
-import { publicText } from "@weiui/core/distribution";
+import { cliPackageName, publicText } from "@weiui/core/distribution";
 import { componentRegistry } from "@weiui/core/registry";
 import {
   componentFacts,
@@ -356,16 +356,16 @@ function offlineDocsSection(): string[] {
   const out = [
     "## Offline Markdown",
     "",
-    `The command-line tool bundles one Markdown file per component and a few guides: no network needed. Print one with \`npx weiui docs <name>\`; the MCP server serves the same files as \`weiui://docs/...\` resources.`,
+    `The command-line tool bundles one Markdown file per component and a few guides: no network needed. Print one with \`npx ${cliPackageName} docs <name>\`; the MCP server serves the same files as \`weiui://docs/...\` resources.`,
     "",
   ];
   for (const name of others) {
     const id = name.replace(/\.md$/, "");
-    out.push(`- \`npx weiui docs ${id}\` (${name})`);
+    out.push(`- \`npx ${cliPackageName} docs ${id}\` (${name})`);
   }
   out.push(
     "",
-    `Components (${components.length}), each \`npx weiui docs <Name>\` (\`components/<Name>.md\`):`,
+    `Components (${components.length}), each \`npx ${cliPackageName} docs <Name>\` (\`components/<Name>.md\`):`,
     "",
   );
   out.push(

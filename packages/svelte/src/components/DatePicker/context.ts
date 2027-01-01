@@ -1,6 +1,7 @@
 // Generated from packages/core/src/blueprint/components/date-picker.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file.
-// @generated 31985ad6dffb6238
+// @generated d3fc2b110a3e5cc8
 import type {
+  CalendarGranularity,
   CalendarMode,
   CalendarWeekday,
   DatePickerController,
@@ -15,6 +16,8 @@ export const DatePickerContext = defineContext<
     inputWrapperElement: HTMLElement | null;
     triggerElement: HTMLElement | null;
     readonly mode: CalendarMode;
+    readonly granularity: CalendarGranularity;
+    readonly openEnded: boolean;
     readonly min: Date | undefined;
     readonly max: Date | undefined;
     readonly isDateDisabled: ((date: Date) => boolean) | undefined;

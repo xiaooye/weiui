@@ -9,6 +9,7 @@ import {
   showOverlay,
   showUnanchoredOverlay,
 } from "@weiui/core";
+import { asked } from "./asks.js";
 import { type Inst, isGen, type Run, type State, X } from "./element.js";
 import { isOpen, type Moves, mover, type Read } from "./moves.js";
 import { consumerAttribute, GENERATED, type Props, patch, unpatch } from "./patch.js";
@@ -28,6 +29,8 @@ export interface Layer {
   readonly mo?: Read;
   readonly ls?: Read;
   readonly di?: Read;
+  /** The event the page is asked with before `di`, as before an Escape (`asks.ts`). */
+  readonly ak?: string;
   /** The backdrop: its `data-part`, its props, its class. */
   readonly bd?: string;
   readonly bp?: Read;
@@ -119,6 +122,8 @@ function shownWith(show: typeof showOverlay, s: State, n: Inst, spec: Layer): Ru
           ...(spec.di
             ? {
                 onDismiss: () => {
+                  const event = new KeyboardEvent("keydown", { key: "Escape", cancelable: true });
+                  if (asked(content, spec.ak, event)) return;
                   (spec.di?.(new X(s, n)) as (() => void) | undefined)?.();
                   s.u();
                 },

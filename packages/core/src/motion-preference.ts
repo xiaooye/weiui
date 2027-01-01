@@ -20,7 +20,10 @@ export function readMotionMode(
   );
 }
 
-/** Page service for pointer controllers that should stop a drag under reduced motion. */
+/**
+ * Whether what the page moves by itself may glide there, where `element` is. What goes with a
+ * finger is the finger's own movement, and does so under reduced motion as well.
+ */
 export function allowsMotion(element?: unknown): boolean {
   const node =
     typeof (element as Partial<Element> | undefined)?.getAttribute === "function"

@@ -21,6 +21,9 @@
     inline-size: auto;
   }
   .wui-button {
+    --wui-button-accent: var(--wui-color-primary);
+    --wui-button-accent-foreground: var(--wui-color-primary-foreground);
+    --wui-button-accent-text: var(--wui-color-primary-text);
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -40,7 +43,35 @@
     border: var(--wui-shape-border-width-medium) solid transparent;
   }
 
+  /* Colors: each sets the three values every variant reads; primary's are set above. */
+  .wui-button--destructive {
+    --wui-button-accent: var(--wui-color-destructive);
+    --wui-button-accent-foreground: var(--wui-color-destructive-foreground);
+    --wui-button-accent-text: var(--wui-color-destructive-text);
+  }
+  .wui-button--success {
+    --wui-button-accent: var(--wui-color-success);
+    --wui-button-accent-foreground: var(--wui-color-success-foreground);
+    --wui-button-accent-text: var(--wui-color-success-text);
+  }
+  .wui-button--warning {
+    --wui-button-accent: var(--wui-color-warning);
+    --wui-button-accent-foreground: var(--wui-color-warning-foreground);
+    --wui-button-accent-text: var(--wui-color-warning-text);
+  }
+  .wui-button--neutral {
+    --wui-button-accent: var(--wui-color-foreground);
+    --wui-button-accent-foreground: var(--wui-color-background);
+    --wui-button-accent-text: var(--wui-color-foreground);
+  }
+
   /* Sizes */
+  .wui-button--xs {
+    gap: var(--wui-spacing-1\.5);
+    min-block-size: 32px;
+    padding-inline: var(--wui-spacing-2\.5);
+    padding-block: 0;
+  }
   .wui-button--sm {
     min-block-size: max(36px, var(--wui-size-target));
     padding-inline: var(--wui-spacing-3);
@@ -56,6 +87,12 @@
     min-block-size: 56px;
     padding-inline: var(--wui-spacing-8);
     font-size: var(--wui-font-size-lg);
+    border-radius: var(--wui-shape-radius-lg);
+  }
+  .wui-button--2xl {
+    min-block-size: 64px;
+    padding-inline: var(--wui-spacing-10);
+    font-size: var(--wui-font-size-xl);
     border-radius: var(--wui-shape-radius-lg);
   }
   .wui-button--icon {
@@ -98,6 +135,101 @@
   .wui-button--icon-only.wui-button--xl {
     --wui-button-square: max(56px, var(--wui-size-target), var(--wui-button-content));
   }
+  .wui-button--icon-only.wui-button--2xl {
+    --wui-button-square: max(64px, var(--wui-size-target), var(--wui-button-content));
+  }
+  /* The least of them has no line of text to match: 32px, or the target where a finger presses. */
+  .wui-button--icon-only.wui-button--xs {
+    --wui-button-square: max(32px, var(--wui-size-target));
+  }
+
+  /* Round: a pill, a circle when icon-only. */
+  .wui-button--round {
+    border-radius: var(--wui-shape-radius-full);
+  }
+  .wui-button--round.wui-button--lg {
+    --wui-button-square: max(44px, var(--wui-size-target));
+    min-block-size: var(--wui-button-square);
+  }
+  .wui-button--round.wui-button--xl {
+    --wui-button-square: 64px;
+    min-block-size: var(--wui-button-square);
+  }
+  .wui-button--round.wui-button--2xl {
+    --wui-button-square: 68px;
+    min-block-size: var(--wui-button-square);
+  }
+
+  /*
+   * A size that changes with the room (`at`): what each size is, and the ones the element's own
+   * style picks by its room.
+   */
+  .wui-button[data-at] {
+    --wui-button-block-xs: 32px;
+    --wui-button-block-sm: max(36px, var(--wui-size-target));
+    --wui-button-block-md: var(--wui-size-target);
+    --wui-button-block-lg: 48px;
+    --wui-button-block-xl: 56px;
+    --wui-button-block-2xl: 64px;
+    --wui-button-block-icon: var(--wui-size-target);
+    --wui-button-inline-xs: var(--wui-spacing-2\.5);
+    --wui-button-inline-sm: var(--wui-spacing-3);
+    --wui-button-inline-md: var(--wui-spacing-4);
+    --wui-button-inline-lg: var(--wui-spacing-6);
+    --wui-button-inline-xl: var(--wui-spacing-8);
+    --wui-button-inline-2xl: var(--wui-spacing-10);
+    --wui-button-inline-icon: 0px;
+    --wui-button-edge-xs: 0px;
+    --wui-button-edge-sm: var(--wui-spacing-2);
+    --wui-button-edge-md: var(--wui-spacing-2);
+    --wui-button-edge-lg: var(--wui-spacing-2);
+    --wui-button-edge-xl: var(--wui-spacing-2);
+    --wui-button-edge-2xl: var(--wui-spacing-2);
+    --wui-button-edge-icon: 0px;
+    --wui-button-font-xs: var(--wui-font-size-sm);
+    --wui-button-font-sm: var(--wui-font-size-sm);
+    --wui-button-font-md: var(--wui-font-size-sm);
+    --wui-button-font-lg: var(--wui-font-size-base);
+    --wui-button-font-xl: var(--wui-font-size-lg);
+    --wui-button-font-2xl: var(--wui-font-size-xl);
+    --wui-button-font-icon: var(--wui-font-size-sm);
+    --wui-button-corner-xs: var(--wui-shape-radius-md);
+    --wui-button-corner-sm: var(--wui-shape-radius-base);
+    --wui-button-corner-md: var(--wui-shape-radius-md);
+    --wui-button-corner-lg: var(--wui-shape-radius-md);
+    --wui-button-corner-xl: var(--wui-shape-radius-lg);
+    --wui-button-corner-2xl: var(--wui-shape-radius-lg);
+    --wui-button-corner-icon: var(--wui-shape-radius-md);
+    --wui-button-square-xs: max(32px, var(--wui-size-target));
+    --wui-button-square-sm: max(36px, var(--wui-size-target));
+    --wui-button-square-md: var(--wui-size-target);
+    --wui-button-square-lg: 48px;
+    --wui-button-square-xl: 56px;
+    --wui-button-square-2xl: 64px;
+    --wui-button-square-icon: var(--wui-size-target);
+    font-size: var(--wui-button-at-font);
+  }
+  .wui-button.wui-button--round[data-at] {
+    --wui-button-block-lg: max(44px, var(--wui-size-target));
+    --wui-button-block-xl: 64px;
+    --wui-button-block-2xl: 68px;
+    --wui-button-square-lg: max(44px, var(--wui-size-target));
+    --wui-button-square-xl: 64px;
+    --wui-button-square-2xl: 68px;
+  }
+  .wui-button[data-at]:not(.wui-button--icon-only, .wui-button--link) {
+    min-block-size: var(--wui-button-at-block);
+    padding: var(--wui-button-at-edge) var(--wui-button-at-inline);
+  }
+  .wui-button[data-at]:not(.wui-button--round) {
+    border-radius: var(--wui-button-at-corner);
+  }
+  .wui-button.wui-button--icon-only[data-at] {
+    --wui-button-square: max(var(--wui-button-at-square), var(--wui-button-content));
+  }
+  .wui-button.wui-button--icon-only.wui-button--round[data-at] {
+    --wui-button-square: var(--wui-button-at-square);
+  }
 
   /* Full-width — stretches to container */
   .wui-button--full-width {
@@ -119,59 +251,142 @@
 
   /* Variant: solid — inset highlight for depth */
   .wui-button--solid {
-    background-color: var(--wui-color-primary);
-    color: var(--wui-color-primary-foreground);
-    box-shadow: inset 0 1px 0 0 oklch(from var(--wui-color-primary-foreground) l c h / 0.12);
+    background-color: var(--wui-button-accent);
+    color: var(--wui-button-accent-foreground);
+    box-shadow: inset 0 1px 0 0 oklch(from var(--wui-button-accent-foreground) l c h / 0.12);
   }
 
   /* Variant: outline */
   .wui-button--outline {
     background-color: transparent;
-    border-color: var(--wui-color-primary);
-    color: var(--wui-color-primary-text);
+    border-color: var(--wui-button-accent);
+    color: var(--wui-button-accent-text);
   }
 
   /* Variant: ghost */
   .wui-button--ghost {
     background-color: transparent;
-    color: var(--wui-color-primary-text);
+    color: var(--wui-button-accent-text);
   }
 
   /* Variant: soft — OKLCH color-mix */
   .wui-button--soft {
-    background-color: color-mix(in oklch, var(--wui-color-primary) 10%, transparent);
-    color: var(--wui-color-primary-text);
+    background-color: color-mix(in oklch, var(--wui-button-accent) 10%, transparent);
+    color: var(--wui-button-accent-text);
   }
   @media (hover: hover) {
     .wui-button--soft:hover {
-      background-color: color-mix(in oklch, var(--wui-color-primary) 15%, transparent);
+      background-color: color-mix(in oklch, var(--wui-button-accent) 15%, transparent);
+    }
+  }
+
+  /* Neutral keeps to the ink of the text: flat grounds, no light along an edge, no lift. An icon
+     alone takes the color of the text around it, faint among faint words. */
+  .wui-button.wui-button--neutral.wui-button--solid {
+    box-shadow: none;
+  }
+  .wui-button--neutral.wui-button--soft,
+  .wui-button--neutral.wui-button--ghost[aria-pressed="true"] {
+    background-color: color-mix(in oklch, var(--wui-button-accent) 7%, transparent);
+  }
+  .wui-button--neutral.wui-button--ghost.wui-button--icon-only:not(
+    [aria-pressed="true"],
+    [data-dim]
+  ) {
+    color: inherit;
+  }
+
+  /* Variant: overlay, over a picture: the same in every color and scheme, dark enough for white
+     words on a white picture. */
+  .wui-button--overlay {
+    background-color: oklch(0.15 0.005 70 / 0.62);
+    color: white;
+  }
+
+  /* On: the outline icon fills, in the same color. */
+  .wui-button:is(.wui-button--neutral, .wui-button--overlay)[aria-pressed="true"] svg {
+    fill: currentColor;
+  }
+
+  @media (hover: hover) {
+    .wui-button--neutral.wui-button--solid:not([data-disabled], [data-dim]):hover {
+      background-color: color-mix(
+        in oklch,
+        var(--wui-button-accent) 88%,
+        var(--wui-button-accent-foreground)
+      );
+    }
+    .wui-button--neutral.wui-button--ghost:not([data-disabled]):hover {
+      background-color: color-mix(in oklch, var(--wui-button-accent) 7%, transparent);
+    }
+    .wui-button--neutral.wui-button--soft:not([data-disabled]):hover {
+      background-color: color-mix(in oklch, var(--wui-button-accent) 11%, transparent);
+    }
+    .wui-button--overlay:not([data-disabled]):hover {
+      background-color: oklch(0.15 0.005 70 / 0.74);
     }
   }
 
   /* Variant: link */
   .wui-button--link {
     background-color: transparent;
-    color: var(--wui-color-primary-text);
+    color: var(--wui-button-accent-text);
     text-decoration: underline;
     text-underline-offset: 4px;
+    /* It begins and ends where the words around it do. */
+    border-inline-width: 0;
     padding: 0;
     min-block-size: 0;
     min-inline-size: 0;
     box-shadow: none;
   }
-
-  /* Color: destructive */
-  .wui-button--destructive.wui-button--solid {
-    background-color: var(--wui-color-destructive);
-    color: var(--wui-color-destructive-foreground);
-    box-shadow: inset 0 1px 0 0 oklch(from var(--wui-color-destructive-foreground) l c h / 0.12);
+  .wui-button--link.wui-button--neutral {
+    text-decoration-color: color-mix(in oklch, currentColor 35%, transparent);
   }
-  .wui-button--destructive.wui-button--outline {
-    border-color: var(--wui-color-destructive);
-    color: var(--wui-color-destructive-text);
+
+  /* Drawn lower than the target, they take a press over all of it. */
+  .wui-button:is(.wui-button--xs, .wui-button--link.wui-button--neutral) {
+    position: relative;
+  }
+  .wui-button:is(.wui-button--xs, .wui-button--link.wui-button--neutral)::after {
+    content: "";
+    position: absolute;
+    inset: min(0px, calc((100% - var(--wui-size-target)) / 2));
+  }
+
+  /* Something new waits behind it. */
+  .wui-button--dotted {
+    position: relative;
+  }
+  .wui-button--dotted::before {
+    content: "";
+    position: absolute;
+    inset-block-start: 22%;
+    inset-inline-end: 22%;
+    inline-size: 0.5rem;
+    block-size: 0.5rem;
+    border-radius: 50%;
+    background-color: var(--wui-color-destructive);
+    box-shadow: 0 0 0 2px var(--wui-color-background);
+  }
+
+  /* A small square and a circle hold one glyph: the spinner takes the icon's place. */
+  .wui-button--icon-only:is(.wui-button--xs, .wui-button--round)[data-loading] > .wui-button-label {
+    display: none;
   }
 
   /* States */
+  /* Not possible for now, but it can be pressed and says why: only fainter. */
+  .wui-button[data-dim] {
+    color: var(--wui-color-muted-foreground);
+  }
+  .wui-button.wui-button--solid[data-dim] {
+    background-color: color-mix(in oklch, var(--wui-color-foreground) 7%, transparent);
+    box-shadow: none;
+  }
+  .wui-button--overlay[data-dim] {
+    color: oklch(1 0 0 / 0.7);
+  }
   .wui-button[data-disabled] {
     opacity: 0.5;
     cursor: not-allowed;
@@ -220,16 +435,11 @@
       .wui-button--solid:hover {
         box-shadow:
           var(--wui-shadow-sm),
-          inset 0 1px 0 0 oklch(from var(--wui-color-primary-foreground) l c h / 0.18);
-      }
-      .wui-button--destructive.wui-button--solid:hover {
-        box-shadow:
-          var(--wui-shadow-sm),
-          inset 0 1px 0 0 oklch(from var(--wui-color-destructive-foreground) l c h / 0.18);
+          inset 0 1px 0 0 oklch(from var(--wui-button-accent-foreground) l c h / 0.18);
       }
     }
     .wui-button--solid:active {
-      box-shadow: inset 0 1px 0 0 oklch(from var(--wui-color-primary-foreground) l c h / 0.1);
+      box-shadow: inset 0 1px 0 0 oklch(from var(--wui-button-accent-foreground) l c h / 0.1);
     }
   }
 }

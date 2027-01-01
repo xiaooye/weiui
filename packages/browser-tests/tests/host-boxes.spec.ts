@@ -244,7 +244,8 @@ interface Shown {
  * Every `<wui-*>` in the fixtures of the Elements page, the first of each where it first appears,
  * and React's element of the same component and part in the same fixture (the first; for an
  * element that carries no part, the component's outermost): their display and their box, in the
- * fixture as it stands. An element whose display is `contents` has no box: the outermost element
+ * fixture as it stands. An element whose root is shown with the page's toasts (a toaster, a shell's
+ * notice) is hidden where it was written: the root there is its box, as React's is. An element whose display is `contents` has no box: the outermost element
  * of its component inside it is measured.
  */
 const survey = (
@@ -304,17 +305,21 @@ const survey = (
               (customElements.get(tag) as unknown as { family?: { t: string } } | undefined)?.family
                 ?.t ?? tag.slice(4);
             // (Or its first element: a skeleton's lines, which carry no component on Elements.)
+            const away = host.hasAttribute("hidden")
+              ? document.querySelector(`[data-wui-toast-host] > .${tag}`)
+              : null;
             const outer =
-              getComputedStyle(host).display === "contents"
+              away ??
+              (getComputedStyle(host).display === "contents"
                 ? (rootOf(component, host) ?? host.firstElementChild)
-                : host;
+                : host);
             // Its element as a part of its own component's or another's (a sidebar's submenu).
             const named = outer?.getAttribute("data-wui-component");
             out[tag] = {
               ...(named
                 ? shown(fixture, named, outer?.getAttribute("data-part") ?? null, outer ?? null)
                 : shown(fixture, component, null, outer ?? null)),
-              display: getComputedStyle(host).display,
+              display: getComputedStyle(away ?? host).display,
             };
             if (outer !== host) {
               const box = outer?.getBoundingClientRect();
@@ -363,7 +368,6 @@ const ROOTLESS = "contents";
 const NOT_THE_HOST: Readonly<Record<string, string>> = {
   "wui-button-group":
     "React wraps each button's text in `.wui-button-label`, Elements does not: 0.7px a button (219.4px, React 217.4px)",
-  "wui-select": "React's fixture renders Select's unstyled parts: its trigger has no class",
   "wui-combobox": "React's fixture renders Combobox's unstyled parts: its input has no class",
 };
 

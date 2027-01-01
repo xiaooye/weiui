@@ -3,6 +3,7 @@
     display: inline-flex;
     flex-direction: column;
     align-items: flex-start;
+    justify-content: center;
     gap: var(--wui-spacing-1);
     min-block-size: var(--wui-size-target);
     cursor: pointer;

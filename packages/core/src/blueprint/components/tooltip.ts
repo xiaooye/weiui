@@ -1,4 +1,21 @@
-import { asModel, asProp, attr, blueprint, call, context, from, omit, slot } from "../format";
+import {
+  and,
+  asModel,
+  asProp,
+  attr,
+  blueprint,
+  call,
+  context,
+  core,
+  element,
+  from,
+  not,
+  omit,
+  or,
+  own,
+  setOwn,
+  slot,
+} from "../format";
 import { arrowPart, placedBy, placementProps } from "./shared";
 
 export const tooltip = blueprint({
@@ -38,8 +55,16 @@ export const tooltip = blueprint({
       tag: "span",
       part: "content",
       class: ["wui-tooltip__content"],
-      // Rendered only while it shows.
-      when: call("isOpen"),
+      // Rendered while it shows, and for as long as the stylesheet takes to fade it out.
+      when: or(call("isOpen"), own("opened")),
+      own: { opened: call("isOpen") },
+      effects: [
+        { rises: call("isOpen"), run: setOwn("opened", true) },
+        {
+          while: and(own("opened"), not(call("isOpen"))),
+          run: core("afterExit", element("self"), setOwn("opened", false)),
+        },
+      ],
       // In the top layer, anchored above its trigger, where the browser can; measured otherwise,
       // and moved to the end of the page where there is no top layer.
       layer: { anchored: true, portal: true, ...placedBy },

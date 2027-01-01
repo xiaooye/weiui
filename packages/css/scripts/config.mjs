@@ -8,6 +8,8 @@ export const MANIFEST_SCHEMA = "weiui_css_bundle_manifest_v1";
 export const RESULT_SCHEMA = "weiui_css_bundle_result_v1";
 
 const DIST_DIR = path.dirname(fileURLToPath(import.meta.url));
+// `weiui.config.json` is another file: the one `weiui init` writes.
+const DEFAULT_CONFIG_FILE = "weiui-css.config.json";
 const TOP_LEVEL_KEYS = new Set(["schema", "foundation", "a11y", "elements", "utilities", "output"]);
 const CATEGORY_KEYS = ["a11y", "elements", "utilities"];
 
@@ -126,7 +128,10 @@ export function resolveBundlePlan(configInput, manifest) {
       .filter((fragment) => fragment.category === "elements")
       .map((fragment) => [fragment.id, fragment]),
   );
+  const a11yIds = availableIds(manifest, "a11y");
   const elementSelection = selected.get("elements");
+  const a11ySelection = selected.get("a11y");
+  const addedA11y = new Set();
   const queue = [...elementSelection];
   for (let cursor = 0; cursor < queue.length; cursor += 1) {
     const id = queue[cursor];
@@ -145,6 +150,15 @@ export function resolveBundlePlan(configInput, manifest) {
         queue.push(dependency);
       }
     }
+    for (const dependency of fragment.requires_a11y ?? []) {
+      if (!a11yIds.includes(dependency)) {
+        throw new WeiUIConfigError("invalid_manifest", `${id} requires unknown a11y ${dependency}`);
+      }
+      if (!a11ySelection.has(dependency)) {
+        a11ySelection.add(dependency);
+        addedA11y.add(dependency);
+      }
+    }
   }
 
   const fragments = manifest.fragments.filter((fragment) =>
@@ -160,6 +174,7 @@ export function resolveBundlePlan(configInput, manifest) {
     dependency_added_elements: [...elementSelection]
       .filter((id) => !config.elements.includes(id))
       .sort((a, b) => a.localeCompare(b)),
+    dependency_added_a11y: [...addedA11y].sort((a, b) => a.localeCompare(b)),
   };
 }
 
@@ -190,7 +205,7 @@ async function readConfigFile(configPath) {
   return normalizeConfig(parsed);
 }
 
-export async function validateConfigFile(configFile = "weiui.config.json", options = {}) {
+export async function validateConfigFile(configFile = DEFAULT_CONFIG_FILE, options = {}) {
   const configPath = path.resolve(options.cwd ?? process.cwd(), configFile);
   const config = await readConfigFile(configPath);
   const manifest = await loadManifest(options.distDir ?? DIST_DIR);
@@ -203,10 +218,11 @@ export async function validateConfigFile(configFile = "weiui.config.json", optio
     config_fingerprint: plan.config_fingerprint,
     fragments: plan.fragments.map((fragment) => `${fragment.category}/${fragment.id}`),
     dependency_added_elements: plan.dependency_added_elements,
+    dependency_added_a11y: plan.dependency_added_a11y,
   };
 }
 
-export async function bundleConfigFile(configFile = "weiui.config.json", options = {}) {
+export async function bundleConfigFile(configFile = DEFAULT_CONFIG_FILE, options = {}) {
   const configPath = path.resolve(options.cwd ?? process.cwd(), configFile);
   const config = await readConfigFile(configPath);
   const distDir = options.distDir ?? DIST_DIR;
@@ -238,6 +254,7 @@ export async function bundleConfigFile(configFile = "weiui.config.json", options
     bytes: Buffer.byteLength(css, "utf8"),
     fragments: plan.fragments.map((fragment) => `${fragment.category}/${fragment.id}`),
     dependency_added_elements: plan.dependency_added_elements,
+    dependency_added_a11y: plan.dependency_added_a11y,
     runtime_javascript_required: false,
   };
 }
@@ -263,7 +280,7 @@ export async function describeConfig(options = {}) {
     },
     notes: [
       "@weiui/tokens remains a separate import and is not duplicated into generated CSS bundles.",
-      "Element dependencies are closed from the CSS bundle manifest before emission.",
+      "What the chosen elements render or select is added from the CSS bundle manifest: other elements, and a11y fragments such as sr-only.",
       "Config tooling is build-time only; generated CSS requires no WeiUI JavaScript at runtime.",
     ],
   };

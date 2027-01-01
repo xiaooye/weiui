@@ -78,7 +78,10 @@ describe("the inspector's rows field", () => {
     await user.click(data);
     await user.paste(JSON.stringify(ROWS));
     await user.click(screen.getByRole("button", { name: "Apply data" }));
-    expect(commit).toHaveBeenCalledWith([{ type: "prop", id: "t", key: "data", value: ROWS }]);
+    expect(commit).toHaveBeenCalledWith(
+      [{ type: "prop", id: "t", key: "data", value: ROWS }],
+      undefined,
+    );
     expect(commit).toHaveBeenCalledTimes(1);
   });
 
@@ -91,15 +94,19 @@ describe("the inspector's rows field", () => {
     await user.click(data);
     await user.paste("[]");
     await user.tab();
-    expect(commit).toHaveBeenLastCalledWith([{ type: "prop", id: "t", key: "data", value: [] }]);
+    expect(commit).toHaveBeenLastCalledWith(
+      [{ type: "prop", id: "t", key: "data", value: [] }],
+      undefined,
+    );
     const columns = screen.getByRole("textbox", { name: "columns" });
     await user.clear(columns);
     await user.click(columns);
     await user.paste('[{ "accessorKey": "name" }]');
     await user.keyboard("{Control>}{Enter}{/Control}");
-    expect(commit).toHaveBeenLastCalledWith([
-      { type: "prop", id: "t", key: "columns", value: [{ accessorKey: "name" }] },
-    ]);
+    expect(commit).toHaveBeenLastCalledWith(
+      [{ type: "prop", id: "t", key: "columns", value: [{ accessorKey: "name" }] }],
+      undefined,
+    );
   });
 
   it("says text that is no JSON is refused, and sends nothing", async () => {

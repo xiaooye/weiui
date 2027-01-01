@@ -12,10 +12,11 @@ import { usePathname } from "next/navigation";
 import { Fragment } from "react";
 import { useLocale, useLocalizedHref, useMessages } from "../../i18n/client";
 import { DEFAULT_LOCALE, stripLocale } from "../../i18n/config";
-import { type Messages, navLabel } from "../../i18n/index";
+import { navLabel } from "../../i18n/format";
+import type { ShellMessages } from "../../i18n/index";
 
 /** The folders of the docs that are a crumb but not a page of the sidebar, by URL segment. */
-const sectionLabel = (messages: Messages, href: string): string | undefined =>
+const sectionLabel = (messages: ShellMessages, href: string): string | undefined =>
   ({
     "/docs": messages.breadcrumbs.docs,
     "/docs/components": messages.breadcrumbs.components,

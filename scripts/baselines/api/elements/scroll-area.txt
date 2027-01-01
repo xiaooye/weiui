@@ -1,0 +1,3 @@
+WuiScrollAreaElement	value
+WuiScrollAreaEventMap	type
+defineScrollArea	value

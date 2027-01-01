@@ -1,5 +1,6 @@
 import { Preview } from "../../../../../components/preview/Preview";
 import { TabsDemo } from "../../../../../components/demos/TabsDemo";
+import { TabsPlainDemo } from "../../../../../components/demos/TabsPlainDemo";
 import { LinkDemo } from "../../../../../components/demos/LinkDemo";
 import { BreadcrumbDemo } from "../../../../../components/demos/BreadcrumbDemo";
 import { MenuDemo } from "../../../../../components/demos/MenuDemo";
@@ -112,6 +113,35 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@weiui/react";
 ```
 
 水平排列使用 Left / Right，垂直排列使用 Up / Down 移动焦点。
+
+### 可横向滚动的纯文字标签页
+
+`variant="plain"` 只有文字，没有托盘。选中的标签页颜色更深、字重更大，第一个标签的文字与上下文字对齐，面板紧接在标签列表下方，没有内边距，放在固定高度的列中时会占满剩余高度。`overflow="scroll"` 让放不下的标签页留在一行内横向滚动：还有内容的一端渐隐，选中的标签页自动滚动到可见处。
+
+<Preview label="单行的纯文字标签页">
+  <TabsPlainDemo />
+</Preview>
+
+```tsx
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@weiui/react";
+
+<Tabs defaultValue="novels" variant="plain">
+  <TabsList overflow="scroll" aria-label="Shelves">
+    <TabsTrigger value="all">All</TabsTrigger>
+    <TabsTrigger value="novels">Novels</TabsTrigger>
+    <TabsTrigger value="travel">Travel</TabsTrigger>
+    <TabsTrigger value="sea">Sea and coast</TabsTrigger>
+    <TabsTrigger value="maps">Maps</TabsTrigger>
+  </TabsList>
+  <TabsContent value="all">64 titles</TabsContent>
+  <TabsContent value="novels">21 titles</TabsContent>
+  <TabsContent value="travel">12 titles</TabsContent>
+  <TabsContent value="sea">9 titles</TabsContent>
+  <TabsContent value="maps">5 titles</TabsContent>
+</Tabs>
+```
+
+标签页和它们切换的内容不在一处时（例如标签页在页头），加上 `detached`：不写 `TabsContent`，标签页也不再指向不存在的面板。
 
 ### Tabs 属性
 

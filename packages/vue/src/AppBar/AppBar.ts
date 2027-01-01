@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/app-bar.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated e92ed396adcea1d4
+// @generated ea9428de1376d37f
 import { semanticPart } from "@weiui/core";
 import { defineComponent, h, type PropType, type SlotsType, type VNode } from "vue";
 import { asChild } from "../binding/as-child";
@@ -9,6 +9,8 @@ export const AppBar = /* @__PURE__ */ defineComponent({
   name: "WuiAppBar",
   inheritAttrs: false,
   props: {
+    /** `none`: it has no padding of its own, for content that brings its own. */
+    padding: { type: String as PropType<"none"> },
     /** How it stays on the page as it scrolls. */
     position: { type: String as PropType<"static" | "sticky" | "fixed">, default: "sticky" },
     /** Its background. */
@@ -30,7 +32,7 @@ export const AppBar = /* @__PURE__ */ defineComponent({
         ...attrs,
         "data-position": props.position,
         "data-color": props.color,
-        class: ["wui-app-bar", attrs.class],
+        class: ["wui-app-bar", props.padding === "none" && "wui-p-0", attrs.class],
       });
     };
   },

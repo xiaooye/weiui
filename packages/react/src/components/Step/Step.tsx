@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/stepper.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 3fbb44b01452bf5a
+// @generated 5444984fe8916e64
 "use client";
 import type { StepperController, StepperOrientation } from "@weiui/core";
 import {
@@ -45,7 +45,7 @@ export interface StepperProps
   /** The activeStep at first, while it holds its own state. */
   defaultActiveStep?: number;
   orientation?: StepperOrientation;
-  /** Called with the activeStep an interaction asks for. */
+  /** Called with the step the user picks; the active one too, when it is picked again. */
   onActiveStepChange?: (index: number) => void;
   /** Step and StepSeparator parts representing progress through the sequence. */
   children?: ReactNode;

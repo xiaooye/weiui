@@ -8,68 +8,34 @@ import {
   type Document as DesignDocument,
   type DesignNode,
   type Field,
+  fieldsOf,
   type Issue,
+  isView,
   type Language,
   type LayerStep,
+  LIVE_FIELDS,
   parentOf,
   type Value,
 } from "@weiui/composer-engine";
+import type { RoomSize } from "@weiui/core";
 import type { PropType } from "@weiui/genui";
-import {
-  Button,
-  Input,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-  Switch,
-  Textarea,
-} from "@weiui/react";
+import { Button, Input, SelectItem, Switch, Textarea } from "@weiui/react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
-import { format, messagesOf } from "../../../i18n";
+import { type ComposerMessages, composerMessages } from "../../../i18n/composer";
+import { format } from "../../../i18n/format";
+import { Choice } from "./Choice";
 import { NodeDiagnostics } from "./Diagnostics";
 import type { Diagnostic } from "./diagnostics-model";
 import { LayoutFields } from "./LayoutFields";
 import { editsText, textOf } from "./model";
+import { atCommand, inheritedAt, MotionFields, ShowFields, SIZES, sizedFields } from "./RoomFields";
 
 type Commit = (commands: readonly Command[], verb?: string) => Issue | undefined;
-type Messages = ReturnType<typeof messagesOf>["composer"];
 const UNSET = "\u0000unset";
 
-export function Choice({
-  id,
-  label,
-  value,
-  describedBy,
-  onValueChange,
-  children,
-}: {
-  id: string;
-  label: string;
-  value: string;
-  describedBy?: string;
-  onValueChange: (value: string) => void;
-  children: ReactNode;
-}) {
-  return (
-    <Select value={value} onValueChange={onValueChange}>
-      <span className="wc-label" id={`${id}-label`}>
-        {label}
-      </span>
-      <SelectTrigger
-        id={id}
-        aria-labelledby={`${id}-label`}
-        aria-describedby={describedBy}
-        className="wui-select__trigger"
-      >
-        <SelectValue />
-        <span aria-hidden="true">▾</span>
-      </SelectTrigger>
-      <SelectContent className="wui-select__content">{children}</SelectContent>
-    </Select>
-  );
-}
+/** A value read from data or computed: no field here edits it, and none loses it. */
+const isBound = (value: unknown) =>
+  typeof value === "object" && value !== null && ("ref" in value || "op" in value);
 
 /** A closed list of values a field takes: its `enum`, or an integer's small range. */
 function optionsOf(type: PropType): readonly (string | number)[] | undefined {
@@ -141,7 +107,7 @@ function RowsInput({
   value: Value | undefined;
   describedBy?: string;
   invalid: boolean;
-  t: Messages;
+  t: ComposerMessages;
   field: string;
   write(value: Value | undefined): void;
   notJson(): void;
@@ -253,20 +219,34 @@ function Typed({
 function FieldEditor({
   node,
   ids,
-  field,
+  field: own,
+  size,
   t,
   commit,
 }: {
   node: DesignNode;
+  /** Edits what the field is from this size of the room up (`at`), over the node's own. */
+  size?: RoomSize;
   /** Every node the change applies to: the selection, when it is all one component. */
   ids: readonly string[];
   field: Field;
-  t: Messages;
+  t: ComposerMessages;
   commit: Commit;
 }) {
-  const value = node.props?.[field.key];
+  const inherited = size ? inheritedAt(node, size, own.key) : undefined;
+  const { required: _, ...optional } = own;
+  // What a size leaves unset shows what it would be: a smaller size's, or the node's own.
+  const field: Field = size
+    ? {
+        ...optional,
+        ...(inherited === undefined || typeof inherited === "object" ? {} : { default: inherited }),
+      }
+    : own;
+  const value = size
+    ? (node.at?.[size]?.[field.key] as Value | undefined)
+    : node.props?.[field.key];
   const [issue, setIssue] = useState<Issue>();
-  const id = `wc-field-${field.key}`;
+  const id = `wc-${size ? "at" : "field"}-${field.key}`;
   const type = field.type;
   const rows = holdsRows(type) ? `${id}-rows` : undefined;
   const help = field.description ? `${id}-help` : undefined;
@@ -277,8 +257,26 @@ function FieldEditor({
       setIssue(undefined);
       return;
     }
-    setIssue(commit(ids.map((id) => ({ type: "prop", id, key: field.key, value: next }))));
+    setIssue(
+      commit(
+        size
+          ? [atCommand(node, size, field.key, next)]
+          : ids.map((id) => ({ type: "prop", id, key: field.key, value: next })),
+        size ? t.updated : undefined,
+      ),
+    );
   };
+  const bound = size ? undefined : node.bind?.[field.key];
+  if (bound !== undefined || isBound(value))
+    return (
+      <div className="wc-field" data-bound="">
+        <span className="wc-label">{field.key}</span>
+        <p className="wc-help">
+          {t.data.bound} <code>{JSON.stringify(bound ?? value)}</code>
+        </p>
+      </div>
+    );
+  const over = size ? [] : SIZES.filter((each) => node.at?.[each]?.[field.key] !== undefined);
   const options = optionsOf(type);
   let control: ReactNode;
   if (type.type === "boolean")
@@ -423,6 +421,7 @@ function FieldEditor({
               ? t.unset
               : format(t.defaultIs, { value: String(field.default) })
             : t.set}
+          {over.length > 0 && ` · ${format(t.rooms.changesAt, { sizes: over.join(", ") })}`}
         </span>
         {value !== undefined && (
           <Button
@@ -447,7 +446,15 @@ function FieldEditor({
   );
 }
 
-function TextContent({ node, t, commit }: { node: DesignNode; t: Messages; commit: Commit }) {
+function TextContent({
+  node,
+  t,
+  commit,
+}: {
+  node: DesignNode;
+  t: ComposerMessages;
+  commit: Commit;
+}) {
   const shown = textOf(node) ?? "";
   const [draft, setDraft] = useState(shown);
   const [issue, setIssue] = useState<Issue>();
@@ -479,6 +486,57 @@ function TextContent({ node, t, commit }: { node: DesignNode; t: Messages; commi
   );
 }
 
+/** What a view's node reads and does, as written: kept, and shown so that it is known. */
+function LiveNote({ node, t }: { node: DesignNode; t: ComposerMessages }) {
+  const said = LIVE_FIELDS.filter((field) => field !== "bind" && node[field] !== undefined);
+  if (!said.length) return null;
+  return (
+    <section className="wc-layout-fields" aria-labelledby="wc-live-title">
+      <h3 id="wc-live-title" className="wc-layout-title">
+        {t.data.live}
+      </h3>
+      <p className="wc-help">{t.data.liveHint}</p>
+      {said.map((field) => (
+        <p key={field} className="wc-help">
+          <code>{`${field}: ${JSON.stringify(node[field])}`}</code>
+        </p>
+      ))}
+    </section>
+  );
+}
+
+/** The fields that differ from the size on the canvas up, before the node's own. */
+function SizedFields({
+  node,
+  size,
+  t,
+  commit,
+}: {
+  node: DesignNode;
+  size: RoomSize;
+  t: ComposerMessages;
+  commit: Commit;
+}) {
+  const fields = sizedFields(node);
+  return (
+    <section className="wc-sized" aria-labelledby="wc-sized-title">
+      <h3 id="wc-sized-title">{format(t.rooms.from_, { size })}</h3>
+      <p className="wc-help">{fields.length ? t.rooms.fromHint : t.rooms.none}</p>
+      {fields.map((field) => (
+        <FieldEditor
+          key={`${node.id}:${size}:${field.key}`}
+          node={node}
+          ids={[node.id]}
+          field={field}
+          size={size}
+          t={t}
+          commit={commit}
+        />
+      ))}
+    </section>
+  );
+}
+
 /** Generated from the catalog entry: one control per field by its type. For several nodes of
  * one component, the same fields, applied to all of them; of different ones, their actions. */
 export function Inspector({
@@ -487,6 +545,7 @@ export function Inspector({
   locale,
   dir,
   hidden,
+  size,
   diagnostics = [],
   commit,
   onStep,
@@ -498,15 +557,18 @@ export function Inspector({
   /** The design's writing direction. */
   dir?: "ltr" | "rtl";
   hidden: boolean;
+  /** The size on the canvas, from which up the sized fields are edited; none: the node's own. */
+  size?: RoomSize;
   /** The accessibility problems of the node shown (one node selected). */
   diagnostics?: readonly Diagnostic[];
   commit: Commit;
   onStep(direction: LayerStep): void;
   onRemove(): void;
 }) {
-  const t = messagesOf(locale).composer;
+  const t = composerMessages(locale);
   const node = nodes[0] as DesignNode;
   const entry = catalog[node.component];
+  const fields = fieldsOf(node.component, isView(doc));
   const ids = nodes.map((each) => each.id);
   const same = nodes.every((each) => each.component === node.component);
   const parent = parentOf(doc, node.id);
@@ -524,7 +586,7 @@ export function Inspector({
             : format(t.mixedComponents, { count: nodes.length })}
         </p>
         {same &&
-          entry.fields.map((field) => (
+          fields.map((field) => (
             <FieldEditor
               key={`${ids.join(" ")}:${field.key}`}
               node={node}
@@ -572,9 +634,11 @@ export function Inspector({
         </p>
       )}
       <NodeDiagnostics node={node} diagnostics={diagnostics} t={t} />
+      {size && <SizedFields node={node} size={size} t={t} commit={commit} />}
+      {size && <h3>{t.rooms.own}</h3>}
       {editsText(node) && <TextContent node={node} t={t} commit={commit} />}
-      {entry.fields.length === 0 && <p className="wc-help">{t.noFields}</p>}
-      {entry.fields.map((field) => (
+      {fields.length === 0 && <p className="wc-help">{t.noFields}</p>}
+      {fields.map((field) => (
         <FieldEditor
           key={`${node.id}:${field.key}`}
           node={node}
@@ -585,6 +649,9 @@ export function Inspector({
         />
       ))}
       <LayoutFields node={node} doc={doc} t={t} {...(dir ? { dir } : {})} commit={commit} />
+      <ShowFields node={node} t={t} commit={commit} />
+      <MotionFields node={node} t={t} commit={commit} />
+      <LiveNote node={node} t={t} />
       <h3>{t.position}</h3>
       {parent ? (
         <>

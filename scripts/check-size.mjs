@@ -4,6 +4,11 @@
 // downloaded. Growth past the budget fails; raising the budget is a line in a checked-in file, so it
 // shows in the diff that needs it.
 //
+// A change that makes entry points smaller ends with `--write` after a full build, in the same
+// commit: while a budget stays at the old size the bytes can come back unseen, and `--raise` never
+// lowers one. Run it here, not with `pnpm size:update`: that lowers the tree-shaking budgets too,
+// and both getting-started pages repeat some of them.
+//
 //   node scripts/check-size.mjs           compare with the budgets (after a build)
 //   node scripts/check-size.mjs --write   set each budget to today's size plus 5%
 //   node scripts/check-size.mjs --write --raise   change only the budgets that are over: each such
@@ -132,7 +137,9 @@ if (values["measure-only"]) {
 
 if (problems.length > 0) {
   console.error(`Size budgets:\n  ${problems.join("\n  ")}`);
-  console.error("\nIf the growth is meant, run `pnpm size:update` and commit the budget with it.");
+  console.error(
+    "\nIf the growth is meant, run `node scripts/check-size.mjs --write --raise` and commit the budget with it.",
+  );
   process.exit(1);
 }
 console.log(`Size budgets: ${sizes.size} entry points within budget.`);

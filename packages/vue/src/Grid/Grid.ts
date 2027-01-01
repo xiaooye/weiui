@@ -1,6 +1,16 @@
 // Generated from packages/core/src/blueprint/components/grid.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated b663e368850281fe
-import { cssValue, gridTracks, semanticPart } from "@weiui/core";
+// @generated 65d6e4241cc72921
+import {
+  atGap,
+  atInset,
+  atSizes,
+  atTracks,
+  atValue,
+  cssValue,
+  type GridAt,
+  type SpacingInset,
+  semanticPart,
+} from "@weiui/core";
 import { defineComponent, h, type PropType, type SlotsType, type VNode } from "vue";
 import { asChild } from "../binding/as-child";
 import { addStyle } from "../binding/part-props";
@@ -85,6 +95,16 @@ export const Grid = /* @__PURE__ */ defineComponent({
       >,
     },
     /**
+     * The room between its edges and its items, CSS `padding-inline`: a step of the spacing scale
+     * for both sides, or two for its start and its end (`[5, 2.5]`; as an attribute, `"5 2.5"`).
+     */
+    paddingInline: { type: [Array, Number] as PropType<SpacingInset> },
+    /**
+     * The room between its edges and its items, CSS `padding-block`: a step of the spacing scale
+     * for both sides, or two for its top and its bottom (`[5, 2.5]`; as an attribute, `"5 2.5"`).
+     */
+    paddingBlock: { type: [Array, Number] as PropType<SpacingInset> },
+    /**
      * Where each item sits in its area along the inline axis (a row), CSS `justify-items`; a
      * `GridItem`'s `justifySelf` overrides it. `start` / `end` follow the writing direction.
      * Unset: `normal` (stretched).
@@ -156,6 +176,15 @@ export const Grid = /* @__PURE__ */ defineComponent({
       >,
     },
     /**
+     * Its props by the size of the room it stands in (the shell's content or pane, a dialog, a
+     * drawer, or `data-wui-room`; the window outside them): `xs` from 400px, `sm` 640, `md` 768,
+     * `lg` 1024, `xl` 1280, `2xl` 1536, `3xl` 2048. A size applies from its width up; what it
+     * leaves unset comes from the next smaller one, then from the component's own props. It may
+     * set the columns and their template, `templateRows`, the gaps, the paddings, `justifyItems`,
+     * `alignItems` and `justifyContent`.
+     */
+    at: { type: Object as PropType<GridAt> },
+    /**
      * Whether it lays out inline with the text around it, CSS `display: inline-grid`, rather than
      * as a block (`display: grid`).
      */
@@ -177,6 +206,7 @@ export const Grid = /* @__PURE__ */ defineComponent({
           {
             ...semanticPart("grid", "root"),
             ...attrs,
+            "data-at": atSizes(props.at),
             "data-auto-flow": props.autoFlow,
             "data-gap": props.gap,
             "data-row-gap": props.rowGap,
@@ -186,14 +216,32 @@ export const Grid = /* @__PURE__ */ defineComponent({
             "data-justify-content": props.justifyContent,
             "data-align-content": props.alignContent,
             "data-inline": props.inline ? "" : undefined,
-            class: ["wui-grid", attrs.class],
+            class: [
+              "wui-grid",
+              (props.columns !== undefined || props.templateColumns !== undefined) &&
+                "wui-grid--columns",
+              (props.rows !== undefined || props.templateRows !== undefined) && "wui-grid--rows",
+              attrs.class,
+            ],
           },
           {
-            "grid-template-columns": gridTracks(props.templateColumns, props.columns),
-            "grid-template-rows": gridTracks(props.templateRows, props.rows),
+            "grid-template-columns": atTracks(
+              props.at,
+              "columns",
+              props.templateColumns,
+              props.columns,
+            ),
+            "grid-template-rows": atTracks(props.at, "rows", props.templateRows, props.rows),
             "grid-template-areas": cssValue(props.templateAreas),
             "grid-auto-columns": cssValue(props.autoColumns),
             "grid-auto-rows": cssValue(props.autoRows),
+            "padding-inline": atInset(props.at, "paddingInline", props.paddingInline),
+            "padding-block": atInset(props.at, "paddingBlock", props.paddingBlock),
+            "row-gap": atGap(props.at, "rowGap", props.rowGap, props.gap),
+            "column-gap": atGap(props.at, "columnGap", props.columnGap, props.gap),
+            "justify-items": atValue(props.at, "justifyItems", props.justifyItems, "normal"),
+            "align-items": atValue(props.at, "alignItems", props.alignItems, "normal"),
+            "justify-content": atValue(props.at, "justifyContent", props.justifyContent, "normal"),
           },
         ),
       );

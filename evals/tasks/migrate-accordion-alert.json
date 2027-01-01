@@ -2,7 +2,7 @@
   "id": "migrate-accordion-alert",
   "category": "migration",
   "runtime": "react",
-  "prompt": "Bring this page up to date with the current WeiUI names (run `npx weiui migrate` or fix by hand). It must still open \"Shipping\" first and show the warning.",
+  "prompt": "Bring this page up to date with the current WeiUI names (run `npx @wx-dev/ui-cli migrate` or fix by hand). It must still open \"Shipping\" first and show the warning.",
   "context": {
     "kit": ["agents", "claude", "cursor", "copilot"],
     "mcp": true

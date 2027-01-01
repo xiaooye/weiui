@@ -37,7 +37,7 @@ function LinkColumn({ title, links, id }: { title: string; links: FooterLink[]; 
 
 export function Footer() {
   const messages = useMessages();
-  const t = messages.home.footer;
+  const t = messages.footer;
   const DOCS_LINKS: FooterLink[] = [
     { href: "/docs/getting-started", label: t.installation },
     { href: "/docs/components", label: t.components },

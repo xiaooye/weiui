@@ -1,0 +1,23 @@
+WuiAppShellElement	class WuiAppShellElement extends WuiElement<WuiAppShellEventMap>
+WuiAppShellElement.breakpoints	breakpoints: Partial<AppShellBreakpoints> | undefined
+WuiAppShellElement.family	static readonly family: Family
+WuiAppShellElement.hideOnScroll	hideOnScroll: { down?: number; up?: number; } | undefined
+WuiAppShellElement.hysteresis	hysteresis: number
+WuiAppShellElement.keyboard	keyboard: "cover" | "avoid"
+WuiAppShellElement.onLayoutChange	onLayoutChange: ((layout: AppShellLayout) => void) | undefined
+WuiAppShellElement.skipLabel	skipLabel: string | undefined
+WuiAppShellElement.solo	solo: boolean
+WuiAppShellElement.widthSteps	widthSteps: Partial<AppShellWidths<readonly number[]>> | undefined
+WuiAppShellEventMap	interface WuiAppShellEventMap extends Omit<HTMLElementEventMap, "select">
+WuiAppShellEventMap."layout-change"	"layout-change": CustomEvent<{ layout: AppShellLayout; }>
+WuiAppShellEventMap.action	action: CustomEvent<unknown>
+WuiAppShellEventMap.back	back: CustomEvent<unknown>
+WuiAppShellEventMap.expand	expand: CustomEvent<unknown>
+WuiAppShellEventMap.pull	pull: CustomEvent<unknown>
+WuiAppShellEventMap.select	select: CustomEvent<unknown>
+defineAppShell	function defineAppShell(): void
+internal:AppShellBreakpoints	as in core/index.sig.txt
+internal:AppShellLayout	as in core/index.sig.txt
+internal:AppShellWidths	as in core/index.sig.txt
+internal:Family	as in elements/index.sig.txt
+internal:WuiElement	as in elements/index.sig.txt

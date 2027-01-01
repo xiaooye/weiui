@@ -1,11 +1,11 @@
 "use client";
 
 import { SidebarContent, SidebarGroup, SidebarItem, Sidebar as WeiUISidebar } from "@weiui/react";
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useLocalizedHref, useMessages } from "../../i18n/client";
 import { stripLocale } from "../../i18n/config";
 import { siteConfig } from "../../lib/site-config";
+import { IntentLink } from "./IntentLink";
 
 export function Sidebar() {
   const pathname = stripLocale(usePathname() ?? "/");
@@ -27,9 +27,12 @@ export function Sidebar() {
                   const active = pathname === item.href;
                   return (
                     <SidebarItem key={item.href} asChild active={active}>
-                      <Link href={localized(item.href)} aria-current={active ? "page" : undefined}>
+                      <IntentLink
+                        href={localized(item.href)}
+                        aria-current={active ? "page" : undefined}
+                      >
                         {messages.nav[item.href]}
-                      </Link>
+                      </IntentLink>
                     </SidebarItem>
                   );
                 })}

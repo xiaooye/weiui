@@ -112,6 +112,8 @@ export interface ModelPlan {
   readonly type: TypeInfo;
   /** Its value while the owner holds none. */
   readonly current: Expr;
+  /** What starts it again in Core as it becomes true. */
+  readonly renewedBy?: Expr;
   /** The controller's change callback for it (`onValueChange`), when it has one. */
   readonly change?: string;
   /** Held by the part itself rather than the controller (a menu's checkbox item). */
@@ -146,6 +148,8 @@ export interface OptionPlan {
    * are the event's payload. (Added 2026-12-17.)
    */
   readonly callback?: string;
+  /** What the specification says of a `callback`. */
+  readonly description?: string;
   /**
    * A function the consumer gives as a prop (a callback, `isDateDisabled`, `highlight`): handed
    * over as a getter of the prop (`get onSubmit() { return props.onSubmit; }`), so the controller
@@ -158,6 +162,8 @@ export interface OptionPlan {
    * is then its type, whose parameters the event's detail carries. (Added 2026-12-19.)
    */
   readonly event?: string;
+  /** The element hands the callback over only while the page listens, or has set it. */
+  readonly offeredIfHeard?: true;
 }
 
 /** An element node, as a plan has it: where the consumer's `class`/`style` and other attributes go. */
@@ -232,6 +238,8 @@ export interface ProvidedOptionPlan {
 export interface SlotPlan {
   readonly name: string;
   readonly scope: Readonly<Record<string, Expr>>;
+  /** It is in an `each`: rendered once for each entry of a list. */
+  readonly repeated?: true;
 }
 
 /** What a part reads besides its own props. */
@@ -314,6 +322,8 @@ export interface PartPlan {
    */
   readonly numbers?: readonly string[];
   readonly layer?: LayerSpec;
+  /** Its element is rendered where Core's `toastPlace` says. */
+  readonly host?: "toasts";
   readonly focus?: FocusSpec;
   readonly outsidePress?: readonly Expr[];
   /** Its `asks`: prop → the step it is asked before. The prop belongs to this part or its root. */
@@ -383,6 +393,8 @@ export interface ComponentPlan {
    * component, given the root's `announce`, when no provider is above it.
    */
   readonly provider?: "ai";
+  /** The blueprint's `exposes`: controller methods on the component itself. */
+  readonly exposes?: readonly string[];
 }
 
 /* ── Building it ─────────────────────────────────────────────────────────────────────────────── */
@@ -467,6 +479,24 @@ export function refsIn(value: unknown, out: Ref[] = []): Ref[] {
   return out;
 }
 
+/**
+ * What the part's event carries (`emit("select", prop("value"))`), and its name: the prop's it is,
+ * or that another only stands in for (`fallback(prop("value"), prop("label"))`), else `detail`.
+ * `undefined` where it carries nothing.
+ */
+export function eventDetail(
+  part: Pick<PartPlan, "render" | "effects">,
+  event: string,
+): { readonly name: string; readonly of: Expr } | undefined {
+  for (const ref of refsIn([part.render, part.effects]))
+    if (ref.$ === "emit" && ref.event === event && ref.detail !== undefined) {
+      const of = ref.detail;
+      const first = isRef(of) && of.$ === "fallback" ? of.of[0] : of;
+      return { name: isRef(first) && first.$ === "prop" ? first.name : "detail", of };
+    }
+  return undefined;
+}
+
 /** Every element node inside `nodes`, nested ones included. */
 function elementsIn(nodes: readonly PlanNode[], out: PlanElement[] = []): PlanElement[] {
   for (const node of nodes) {
@@ -484,19 +514,24 @@ function elementsIn(nodes: readonly PlanNode[], out: PlanElement[] = []): PlanEl
   return out;
 }
 
-function slotsIn(nodes: readonly PlanNode[], out: SlotPlan[] = []): SlotPlan[] {
+function slotsIn(
+  nodes: readonly PlanNode[],
+  out: SlotPlan[] = [],
+  repeated: { repeated?: true } = {},
+): SlotPlan[] {
   for (const node of nodes) {
     if (typeof node === "string") continue;
     if (node.$ === "slot") {
       const name = node.name ?? "default";
-      if (!out.some((slot) => slot.name === name)) out.push({ name, scope: node.scope ?? {} });
-      slotsIn(node.fallback ?? [], out);
-    } else if (node.$ === "el") slotsIn(node.children ?? [], out);
+      if (!out.some((slot) => slot.name === name))
+        out.push({ name, scope: node.scope ?? {}, ...repeated });
+      slotsIn(node.fallback ?? [], out, repeated);
+    } else if (node.$ === "el") slotsIn(node.children ?? [], out, repeated);
     else if (node.$ === "when") {
-      slotsIn(node.show, out);
-      slotsIn(node.otherwise ?? [], out);
-    } else if (node.$ === "each") slotsIn(node.children, out);
-    else if (node.$ === "use") slotsIn(useContent(node), out);
+      slotsIn(node.show, out, repeated);
+      slotsIn(node.otherwise ?? [], out, repeated);
+    } else if (node.$ === "each") slotsIn(node.children, out, { repeated: true });
+    else if (node.$ === "use") slotsIn(useContent(node), out, repeated);
   }
   return out;
 }
@@ -557,6 +592,10 @@ function planOptions(context: Context) {
     const binding = bindings[name];
     const own = binding?.$ === "prop" ? binding.type : undefined;
     return own ?? withTypeArguments(byName.get(name)?.type ?? "unknown", blueprint.typeArguments);
+  };
+  const told = (name: string) => {
+    const description = describe(byName.get(name)?.description);
+    return description === undefined ? {} : { description };
   };
   const shapeOf = (name: string) => {
     let shape = shapes.get(name);
@@ -667,7 +706,13 @@ function planOptions(context: Context) {
             ? { getter: true }
             : {}),
           // A callback a custom element reports as an event too (added 2026-12-19).
-          ...(binding.event === undefined ? {} : { event: binding.event, callback: option.type }),
+          ...(binding.event === undefined
+            ? {}
+            : {
+                event: binding.event,
+                callback: option.type,
+                ...(binding.offeredIfHeard ? { offeredIfHeard: true as const } : {}),
+              }),
         });
         if (binding.event !== undefined && !shape.callback)
           problems.push(
@@ -687,7 +732,7 @@ function planOptions(context: Context) {
           name: option.name,
           value: binding.value,
           accessor: shape.accessor !== "never" && !shape.callback,
-          ...(shape.callback ? { callback: option.type } : {}),
+          ...(shape.callback ? { callback: option.type, ...told(option.name) } : {}),
         });
         break;
       case "omit":
@@ -716,6 +761,7 @@ function planOptions(context: Context) {
           name: option.name,
           type,
           current: binding.current ?? { $: "state", name: option.name },
+          ...(binding.renewedBy === undefined ? {} : { renewedBy: binding.renewedBy }),
           ...(change === undefined ? {} : { change }),
           local: false,
           ...typed,
@@ -764,6 +810,7 @@ function planOptions(context: Context) {
             // Its type, for a runtime that types its change prop as the controller's callback
             // (with what else it reports: a transfer's lists). (Added 2026-12-17.)
             callback: written(change),
+            ...told(change),
           });
         }
         break;
@@ -974,6 +1021,12 @@ function planOne(
     ...(spec?.methods ?? []).map((entry) => entry.name),
     ...(spec?.parts ?? []).flatMap((part) => part.methods),
   ]);
+
+  for (const name of blueprint.exposes ?? [])
+    if (!methods.has(name))
+      problems.push(
+        `${where(context)}: exposes "${name}", which is not a method of its controller`,
+      );
 
   // Which spec parts are rendered, by whom; which refs are declared, by whom.
   const rendered = new Set<string>();
@@ -1487,6 +1540,13 @@ function planOne(
     }
     if (part.forward !== undefined && !ownRefs.has(part.forward))
       problems.push(`${here}: forward "${part.forward}" names no element of its own`);
+    walk(render, (list) => {
+      if (list.$ !== "each") return;
+      walk(list.children, (node) => {
+        if (node.$ === "slot" && (node.name ?? "default") === "default" && node.fallback)
+          problems.push(`${here}: the default slot of a list (\`each\`) takes no fallback`);
+      });
+    });
 
     const local = [...ownRefs].filter((ref) => !sharedRefs.has(ref));
     const indexer = indexedBy.get(name);
@@ -1558,6 +1618,7 @@ function planOne(
       ...(part.collect === undefined ? {} : { collect: part.collect }),
       ...(part.numbers === undefined ? {} : { numbers: part.numbers }),
       ...(part.layer === undefined ? {} : { layer: part.layer }),
+      ...(part.host === undefined ? {} : { host: part.host }),
       ...(part.focus === undefined ? {} : { focus: part.focus }),
       ...(part.outsidePress === undefined ? {} : { outsidePress: part.outsidePress }),
       ...(askEntries.length
@@ -1634,6 +1695,7 @@ function planOne(
     ...(blueprint.entry === undefined ? {} : { entry: blueprint.entry }),
     ...(blueprint.typeParameters === undefined ? {} : { typeParameters: blueprint.typeParameters }),
     ...(blueprint.provider === undefined ? {} : { provider: blueprint.provider }),
+    ...(blueprint.exposes === undefined ? {} : { exposes: blueprint.exposes }),
   };
 }
 
@@ -1859,9 +1921,12 @@ export function exprType(expr: Expr, part: PartPlan, plan: ComponentPlan): strin
     case "fallback": {
       const types = expr.of.map((each) => exprType(each, part, plan));
       if (types.length === 0 || types.includes("unknown")) return "unknown";
-      return types
-        .map((type, at) => (at === types.length - 1 ? type : `NonNullable<${type}>`))
-        .join(" | ");
+      const given = types.map((type, at) =>
+        at === types.length - 1
+          ? type
+          : (/^(\w+) \| undefined$/.exec(type)?.[1] ?? `NonNullable<${type}>`),
+      );
+      return [...new Set(given)].join(" | ");
     }
     // A list of values (added 2026-12-17, AI round): an empty one holds nothing.
     case "list": {
@@ -1990,9 +2055,15 @@ export function partChecks(plan: ComponentPlan, part: PartPlan): PartDiagnostics
   if (["AutoComplete", "MultiSelect", "TreeView", "CommandPalette"].includes(part.name))
     checks.name = part.name;
   if (
-    ["AutoComplete", "DatePicker", "InputNumber", "FileUpload", "MultiSelect", "Slider"].includes(
-      part.name,
-    )
+    [
+      "AutoComplete",
+      "DatePicker",
+      "InputNumber",
+      "FileUpload",
+      "MultiSelect",
+      "Slider",
+      "TimePicker",
+    ].includes(part.name)
   )
     checks.label = part.name;
   if (part.name === "SelectTrigger") {

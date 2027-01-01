@@ -20,6 +20,7 @@ export function MenuContent({ children, ...props }: MenuContentProps) {
     anchor: menu.triggerRef,
     requireAnchor: true,
     offset: 4,
+    onDismiss: () => menu.controller.close(),
   });
   useMenuContent(menu, contentRef);
 

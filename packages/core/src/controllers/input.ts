@@ -3,7 +3,54 @@ import { type InputStrings, inputStrings, type LocalizedOptions, localized } fro
 import { createStore } from "../store";
 import { type FieldController, fieldControlProps } from "./field";
 import { type InputPurpose, inputPurposeAttributes, purposeOfType } from "./input-purpose";
-import { baseController, type Controller, fieldValue, type Live, live } from "./shared";
+import {
+  baseController,
+  type Controller,
+  fieldValue,
+  keyIs,
+  type Live,
+  live,
+  prevent,
+} from "./shared";
+
+/** When each field took the focus, on the clock of its events. */
+const focusedAt = new WeakMap<object, number>();
+const timeOf = (event: WeiUIEvent) => Number((event as { timeStamp?: number }).timeStamp ?? 0);
+
+/** The listener of Enter and Escape in a field, where its owner answers either. */
+export function answerKeys(
+  options: Pick<InputOptions, "onEnter" | "onEscape">,
+  getValue: () => string,
+  /** Enter is a new line of its own: Ctrl or ⌘ with it answers. */
+  lines = false,
+): WeiDOMProps["listeners"] {
+  if (options.onEnter === undefined && options.onEscape === undefined) return {};
+  return {
+    focus: (event: WeiUIEvent) => {
+      if (typeof event.currentTarget === "object" && event.currentTarget !== null)
+        focusedAt.set(event.currentTarget, timeOf(event));
+    },
+    keydown: (event: WeiUIEvent) => {
+      const { ctrlKey, metaKey } = event as { ctrlKey?: boolean; metaKey?: boolean };
+      const answer =
+        keyIs(event, "Enter") && (!lines || ctrlKey === true || metaKey === true)
+          ? options.onEnter
+          : keyIs(event, "Escape")
+            ? options.onEscape
+            : undefined;
+      if (answer === undefined) return;
+      prevent(event);
+      // The dialog around it hears of Escape by the key too.
+      (event as { stopPropagation?: () => void }).stopPropagation?.();
+      // A key that is held answers once, and one pressed before the field had the focus (what opened
+      // it, still down or pressed twice) not at all.
+      const field = event.currentTarget;
+      const since = typeof field === "object" && field !== null ? focusedAt.get(field) : undefined;
+      const early = since !== undefined && timeOf(event) < since;
+      if (!early && (event as { repeat?: boolean }).repeat !== true) answer(getValue());
+    },
+  };
+}
 
 export interface InputState {
   /** What the input holds, as far as the controller has been told. */
@@ -49,6 +96,10 @@ export interface InputOptions extends LocalizedOptions<InputStrings> {
    * as a typed deletion would: that is the runtime's to do.
    */
   onClear?: () => void;
+  /** Enter was pressed, not while a word is being composed: what it holds. The page does nothing else with the key then. */
+  onEnter?: (value: string) => void;
+  /** Escape was pressed: what it holds. A dialog around it stays open then. */
+  onEscape?: (value: string) => void;
 }
 export interface InputController extends Controller<InputState> {
   /** What the input shows: the owner's value when it holds one, the typed one otherwise. */
@@ -141,6 +192,7 @@ export function createInputController(options: InputOptions = {}): InputControll
             const typed = textValueOf(event.currentTarget);
             if (typed !== undefined) setValue(typed);
           },
+          ...answerKeys(options, getValue),
         },
       };
     },

@@ -10,4 +10,8 @@
     white-space: nowrap;
     border-width: 0;
   }
+  /* Laid out, so that it is read for and measured, but not to be seen yet. */
+  .wui-invisible {
+    visibility: hidden;
+  }
 }

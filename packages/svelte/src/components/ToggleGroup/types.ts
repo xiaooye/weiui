@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/toggle-group.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file.
-// @generated c44655baefa903c8
+// @generated 00c2ec91457589fe
 import type { ToggleGroupOrientation, ToggleGroupType, ToggleGroupValue } from "@weiui/core";
 import type { Snippet } from "svelte";
 import type { SvelteHTMLElements } from "svelte/elements";
@@ -12,13 +12,16 @@ export interface ToggleGroupProps
     | "type"
     | "value"
     | "defaultValue"
+    | "deselectable"
     | "disabled"
     | "orientation"
     | "label"
     | "name"
     | "form"
     | "required"
+    | "variant"
     | "size"
+    | "fullWidth"
     | "onValueChange"
   > {
   /** The ID its parts' IDs are derived from. Generated when absent. */
@@ -32,6 +35,11 @@ export interface ToggleGroupProps
   value?: ToggleGroupValue;
   /** The value at first: one value or a list, either mode. */
   defaultValue?: ToggleGroupValue;
+  /**
+   * Whether the last pressed item can be let go of. When not, one stays pressed once one is:
+   * pressing it again changes nothing. (`required` is another matter: its form's check.)
+   */
+  deselectable?: boolean;
   /** Disables every item, and every toggle. */
   disabled?: boolean;
   /** Which arrow keys walk the items. */
@@ -44,8 +52,15 @@ export interface ToggleGroupProps
   form?: string;
   /** The form is invalid while no value is chosen. */
   required?: boolean;
+  /**
+   * @remarks `segmented`: buttons in a tray, a pressed one raised. `plain`: buttons on their own,
+   * a pressed one lightly tinted.
+   */
+  variant?: "segmented" | "plain";
   /** @remarks Size of the toggle buttons in the group. */
   size?: "sm" | "md" | "lg";
+  /** @remarks All of the width it is given, which the buttons share. */
+  fullWidth?: boolean;
   /** Called with the value an interaction asks for. */
   onValueChange?: (value: ToggleGroupValue) => void;
   /** The content. */

@@ -32,12 +32,15 @@
     font-size: var(--wui-font-size-lg);
     font-weight: var(--wui-font-weight-semibold);
     line-height: var(--wui-font-lineHeight-tight);
+    /* In the middle, one word alone on the last line looks lost. */
+    text-wrap: balance;
     margin: 0;
   }
 
   .wui-empty-state__description {
     font-size: var(--wui-font-size-sm);
     color: var(--wui-color-muted-foreground);
+    text-wrap: balance;
     margin: 0;
   }
 

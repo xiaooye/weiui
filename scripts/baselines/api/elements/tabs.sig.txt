@@ -1,9 +1,11 @@
 WuiTabsElement	class WuiTabsElement extends WuiElement<WuiTabsEventMap>
 WuiTabsElement.activationMode	activationMode: TabsActivationMode
+WuiTabsElement.detached	detached: boolean
 WuiTabsElement.family	static readonly family: Family
 WuiTabsElement.loop	loop: boolean
 WuiTabsElement.orientation	orientation: TabsOrientation
 WuiTabsElement.value	value: string
+WuiTabsElement.variant	variant: "segmented" | "plain"
 WuiTabsEventMap	interface WuiTabsEventMap extends HTMLElementEventMap
 WuiTabsEventMap."value-change"	"value-change": CustomEvent<string>
 defineTabs	function defineTabs(): void

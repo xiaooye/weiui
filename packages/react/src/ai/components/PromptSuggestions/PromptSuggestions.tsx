@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/ai/prompt-suggestions.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 32e61df83b863dae
+// @generated 12514666222adcac
 "use client";
 import type { CollectionItem } from "@weiui/core";
 import type { PromptSuggestionAction, PromptSuggestionsController } from "@weiui/core/ai";
@@ -32,7 +32,7 @@ export interface PromptSuggestionsProps
   action?: PromptSuggestionAction;
   /** The group's accessible name. */
   label?: string;
-  /** Handles the select event. */
+  /** A suggestion was chosen, and what is to be done with it. */
   onSelect?: (item: CollectionItem, action: PromptSuggestionAction) => void;
   /** Custom suggestion controls replacing the default buttons generated from items. */
   children?: ReactNode;

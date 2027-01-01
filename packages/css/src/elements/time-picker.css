@@ -1,0 +1,102 @@
+@layer wui-elements {
+  .wui-time-picker {
+    inline-size: 100%;
+    max-inline-size: 320px;
+  }
+  .wui-time-picker__control {
+    position: relative;
+    display: flex;
+    align-items: center;
+    box-sizing: border-box;
+    border: var(--wui-shape-border-width-thin) solid var(--wui-color-border-control);
+    border-radius: var(--wui-shape-radius-md);
+    background: var(--wui-color-background);
+    color: var(--wui-color-foreground);
+  }
+  .wui-time-picker__control:has(> .wui-time-picker__input[aria-invalid="true"]) {
+    border-color: var(--wui-color-destructive);
+  }
+  .wui-time-picker__control:has(> .wui-time-picker__input:focus-visible) {
+    border-color: var(--wui-color-ring);
+    outline: 3px solid var(--wui-color-ring-soft);
+  }
+  .wui-time-picker[data-disabled] {
+    opacity: 0.5;
+  }
+  .wui-time-picker__input {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    min-block-size: 44px;
+    padding-inline: var(--wui-spacing-3);
+    border: 0;
+    outline: none;
+    background: none;
+    color: inherit;
+    font-size: var(--wui-font-size-sm);
+    font-variant-numeric: tabular-nums;
+  }
+  .wui-time-picker__button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    inline-size: 44px;
+    block-size: 44px;
+    border: 0;
+    border-radius: var(--wui-shape-radius-md);
+    background: none;
+    color: var(--wui-color-muted-foreground);
+    cursor: pointer;
+  }
+  .wui-time-picker__button > svg {
+    inline-size: 1rem;
+    block-size: 1rem;
+  }
+  .wui-time-picker__content {
+    display: flex;
+    box-sizing: border-box;
+    padding: var(--wui-spacing-1);
+    color: var(--wui-color-foreground);
+    background-color: var(--wui-surface-overlay);
+    border: 1px solid var(--wui-color-border);
+    border-radius: var(--wui-shape-radius-lg);
+    box-shadow: var(--wui-elevation-3);
+  }
+  .wui-time-picker__list {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 6rem;
+    max-block-size: min(15.5rem, 50dvh);
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+  }
+  .wui-time-picker__option {
+    flex: none;
+    min-block-size: 44px;
+    padding-inline: var(--wui-spacing-3);
+    border: 0;
+    border-radius: var(--wui-shape-radius-md);
+    background: none;
+    color: inherit;
+    font-size: var(--wui-font-size-sm);
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+  }
+  @media (hover: hover) {
+    .wui-time-picker__option:hover,
+    .wui-time-picker__button:enabled:hover {
+      background-color: color-mix(in oklch, var(--wui-color-primary) 8%, transparent);
+    }
+  }
+  .wui-time-picker__option[data-selected] {
+    background-color: var(--wui-color-primary);
+    color: var(--wui-color-primary-foreground);
+    font-weight: var(--wui-font-weight-semibold);
+  }
+  .wui-time-picker__option:focus-visible,
+  .wui-time-picker__button:focus-visible {
+    outline: 3px solid var(--wui-color-ring);
+    outline-offset: -3px;
+  }
+}

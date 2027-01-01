@@ -243,6 +243,14 @@ export const catalogData: CatalogData = {
       kind: "layout",
       description: "Centres its content with a maximum inline size.",
       props: {
+        padding: {
+          type: {
+            type: "string",
+            enum: ["none"],
+          },
+          description: "`none`: it has no padding of its own, for content that brings its own.",
+          source: "runtime",
+        },
         maxWidth: {
           type: {
             type: "string",
@@ -264,10 +272,18 @@ export const catalogData: CatalogData = {
       kind: "layout",
       description: "A surface grouping related content: header, content, footer.",
       props: {
+        flush: {
+          type: {
+            type: "boolean",
+          },
+          description:
+            "What it holds reaches its edges and is cut by its corners, such as a map or a frame.",
+          source: "runtime",
+        },
         variant: {
           type: {
             type: "string",
-            enum: ["elevated", "outlined", "filled"],
+            enum: ["elevated", "outlined", "filled", "flat"],
           },
           source: "runtime",
         },
@@ -355,6 +371,41 @@ export const catalogData: CatalogData = {
           description: "Its level in the page's outline.",
           source: "runtime",
         },
+        size: {
+          type: {
+            type: "number",
+            enum: [2, 3, 4, 5],
+          },
+          description:
+            "The level it looks like, where its place in the outline asks for another size.",
+          source: "runtime",
+        },
+        lines: {
+          type: {
+            type: "integer",
+            minimum: 1,
+            maximum: 20,
+          },
+          description: "The most lines it shows.",
+          source: "runtime",
+        },
+        wrap: {
+          type: {
+            type: "string",
+            enum: ["anywhere", "pre-wrap"],
+          },
+          description:
+            "How it breaks: `anywhere` also inside a word that is too long for the line (an address, a file name); `pre-wrap` keeps its own line breaks and spaces.",
+          source: "runtime",
+        },
+        align: {
+          type: {
+            type: "string",
+            enum: ["center", "start", "end"],
+          },
+          description: "The side its lines are set on, in the direction of the text.",
+          source: "runtime",
+        },
       },
       children: "text",
       accepts: [],
@@ -371,7 +422,7 @@ export const catalogData: CatalogData = {
         size: {
           type: {
             type: "string",
-            enum: ["base", "xs", "sm", "lg", "xl"],
+            enum: ["base", "xs", "sm", "lg", "xl", "2xl", "4xl"],
           },
           description: "Its size on the type scale.",
           source: "runtime",
@@ -379,7 +430,7 @@ export const catalogData: CatalogData = {
         color: {
           type: {
             type: "string",
-            enum: ["foreground", "muted", "primary", "destructive", "success"],
+            enum: ["foreground", "muted", "primary", "destructive", "success", "warning"],
           },
           description: "Its colour token.",
           source: "runtime",
@@ -390,6 +441,64 @@ export const catalogData: CatalogData = {
             enum: ["regular", "medium", "semibold", "bold"],
           },
           description: "Its weight.",
+          source: "runtime",
+        },
+        leading: {
+          type: {
+            type: "string",
+            enum: ["normal", "tight", "relaxed", "loose"],
+          },
+          description: "The height of its lines.",
+          source: "runtime",
+        },
+        numeric: {
+          type: {
+            type: "boolean",
+          },
+          description:
+            "Figures of one width, so that a time or a count that changes does not move what is beside it.",
+          source: "runtime",
+        },
+        strike: {
+          type: {
+            type: "boolean",
+          },
+          description: "A line through it, for what no longer holds (an old price, a thing done).",
+          source: "runtime",
+        },
+        padding: {
+          type: {
+            type: "number",
+            enum: [0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 5, 6, 8, 10, 12, 16, 20, 24],
+          },
+          description:
+            "The room between its edges and what it holds, on every side: a step of the spacing scale (`--wui-spacing-<step>`).",
+          source: "runtime",
+        },
+        lines: {
+          type: {
+            type: "integer",
+            minimum: 1,
+            maximum: 20,
+          },
+          description: "The most lines it shows.",
+          source: "runtime",
+        },
+        wrap: {
+          type: {
+            type: "string",
+            enum: ["anywhere", "pre-wrap"],
+          },
+          description:
+            "How it breaks: `anywhere` also inside a word that is too long for the line (an address, a file name); `pre-wrap` keeps its own line breaks and spaces.",
+          source: "runtime",
+        },
+        align: {
+          type: {
+            type: "string",
+            enum: ["center", "start", "end"],
+          },
+          description: "The side its lines are set on, in the direction of the text.",
           source: "runtime",
         },
         as: {
@@ -514,7 +623,7 @@ export const catalogData: CatalogData = {
         size: {
           type: {
             type: "string",
-            enum: ["sm", "lg", "md"],
+            enum: ["sm", "md", "lg"],
           },
           source: "runtime",
         },
@@ -548,7 +657,7 @@ export const catalogData: CatalogData = {
         size: {
           type: {
             type: "string",
-            enum: ["sm", "lg", "md"],
+            enum: ["sm", "md", "lg"],
           },
           source: "runtime",
         },
@@ -634,7 +743,7 @@ export const catalogData: CatalogData = {
         size: {
           type: {
             type: "string",
-            enum: ["sm", "lg", "md"],
+            enum: ["sm", "md", "lg"],
           },
           description: "Its height.",
           source: "runtime",
@@ -684,7 +793,7 @@ export const catalogData: CatalogData = {
         size: {
           type: {
             type: "string",
-            enum: ["sm", "lg", "md"],
+            enum: ["sm", "md", "lg"],
           },
           description: "Its size.",
           source: "runtime",
@@ -788,7 +897,7 @@ export const catalogData: CatalogData = {
         size: {
           type: {
             type: "string",
-            enum: ["sm", "lg", "md"],
+            enum: ["sm", "md", "lg"],
           },
           description: "Its scale.",
           source: "runtime",
@@ -862,7 +971,7 @@ export const catalogData: CatalogData = {
         size: {
           type: {
             type: "string",
-            enum: ["sm", "lg", "xl", "md"],
+            enum: ["sm", "md", "lg", "xl"],
           },
           source: "runtime",
         },
@@ -879,10 +988,19 @@ export const catalogData: CatalogData = {
       kind: "action",
       description: "Does something when pressed: give it an `on.press` action.",
       props: {
+        lines: {
+          type: {
+            type: "number",
+            enum: [1],
+          },
+          description:
+            "`1`: its label stays on one line, and ends in an ellipsis where there is no room for it.",
+          source: "runtime",
+        },
         size: {
           type: {
             type: "string",
-            enum: ["sm", "lg", "xl", "md", "icon"],
+            enum: ["xs", "sm", "md", "lg", "xl", "2xl", "icon"],
           },
           description: "Its size.",
           source: "runtime",
@@ -892,6 +1010,14 @@ export const catalogData: CatalogData = {
             type: "boolean",
           },
           description: "Out of reach: no press, and not in the tab order.",
+          source: "runtime",
+        },
+        dim: {
+          type: {
+            type: "boolean",
+          },
+          description:
+            "Not possible for now, yet pressed and focused as ever: it is drawn faintly and says `aria-disabled`, and its press can tell why.",
           source: "runtime",
         },
         loading: {
@@ -910,17 +1036,31 @@ export const catalogData: CatalogData = {
             "Square padding, for a button that holds only an icon (give it `aria-label`).",
           source: "runtime",
         },
+        dot: {
+          type: {
+            type: "boolean",
+          },
+          description: "Whether its icon has a dot: something is new.",
+          source: "runtime",
+        },
         variant: {
           type: {
             type: "string",
-            enum: ["link", "solid", "soft", "outline", "ghost"],
+            enum: ["solid", "outline", "ghost", "soft", "link"],
           },
           source: "runtime",
         },
         color: {
           type: {
             type: "string",
-            enum: ["primary", "destructive", "success", "warning"],
+            enum: ["primary", "destructive", "success", "warning", "neutral"],
+          },
+          source: "runtime",
+        },
+        shape: {
+          type: {
+            type: "string",
+            enum: ["box", "round"],
           },
           source: "runtime",
         },
@@ -990,7 +1130,7 @@ export const catalogData: CatalogData = {
         size: {
           type: {
             type: "string",
-            enum: ["sm", "lg", "xl", "md", "icon"],
+            enum: ["xs", "sm", "md", "lg", "xl", "2xl", "icon"],
           },
           description: "The size of each button that gives none of its own.",
           source: "runtime",
@@ -1144,7 +1284,14 @@ export const catalogData: CatalogData = {
         size: {
           type: {
             type: "string",
-            enum: ["sm", "lg", "md"],
+            enum: ["sm", "md", "lg"],
+          },
+          source: "runtime",
+        },
+        variant: {
+          type: {
+            type: "string",
+            enum: ["field", "bare"],
           },
           source: "runtime",
         },
@@ -1273,7 +1420,14 @@ export const catalogData: CatalogData = {
         size: {
           type: {
             type: "string",
-            enum: ["sm", "lg", "md"],
+            enum: ["sm", "md", "lg"],
+          },
+          source: "runtime",
+        },
+        variant: {
+          type: {
+            type: "string",
+            enum: ["field", "bare"],
           },
           source: "runtime",
         },
@@ -1357,6 +1511,15 @@ export const catalogData: CatalogData = {
           description: "The visible label; the default slot can stand in for it.",
           source: "runtime",
         },
+        wrap: {
+          type: {
+            type: "string",
+            enum: ["anywhere", "pre-wrap"],
+          },
+          description:
+            "How it breaks: `anywhere` also inside a word that is too long for the line (an address, a file name); `pre-wrap` keeps its own line breaks and spaces.",
+          source: "runtime",
+        },
         invalid: {
           type: {
             type: "boolean",
@@ -1375,7 +1538,7 @@ export const catalogData: CatalogData = {
         size: {
           type: {
             type: "string",
-            enum: ["sm", "lg", "md"],
+            enum: ["sm", "md", "lg"],
           },
           source: "runtime",
         },
@@ -1440,10 +1603,19 @@ export const catalogData: CatalogData = {
           description: "The visible label; the default slot can stand in for it.",
           source: "runtime",
         },
+        wrap: {
+          type: {
+            type: "string",
+            enum: ["anywhere", "pre-wrap"],
+          },
+          description:
+            "How it breaks: `anywhere` also inside a word that is too long for the line (an address, a file name); `pre-wrap` keeps its own line breaks and spaces.",
+          source: "runtime",
+        },
         size: {
           type: {
             type: "string",
-            enum: ["sm", "lg", "md"],
+            enum: ["sm", "md", "lg"],
           },
           source: "runtime",
         },
@@ -1534,7 +1706,7 @@ export const catalogData: CatalogData = {
         size: {
           type: {
             type: "string",
-            enum: ["sm", "lg", "md"],
+            enum: ["sm", "md", "lg"],
           },
           source: "runtime",
         },
@@ -1580,6 +1752,15 @@ export const catalogData: CatalogData = {
             type: "string",
           },
           description: "The visible label; the default slot can stand in for it.",
+          source: "runtime",
+        },
+        wrap: {
+          type: {
+            type: "string",
+            enum: ["anywhere", "pre-wrap"],
+          },
+          description:
+            "How it breaks: `anywhere` also inside a word that is too long for the line (an address, a file name); `pre-wrap` keeps its own line breaks and spaces.",
           source: "runtime",
         },
         description: {
@@ -1717,10 +1898,25 @@ export const catalogData: CatalogData = {
             "How far an arrow key moves a thumb; a pointer snaps to multiples of it from `min`.",
           source: "spec",
         },
+        origin: {
+          type: {
+            type: "number",
+          },
+          description:
+            "Where the fill of a slider with one thumb begins, for a value that goes both ways: more, or less, than usual.",
+          source: "spec",
+        },
         disabled: {
           type: {
             type: "boolean",
           },
+          source: "spec",
+        },
+        readOnly: {
+          type: {
+            type: "boolean",
+          },
+          description: "The value is only shown: no pointer moves it, and Tab passes it by.",
           source: "spec",
         },
         orientation: {
@@ -1742,7 +1938,8 @@ export const catalogData: CatalogData = {
           type: {
             type: "boolean",
           },
-          description: "Shows the value above a thumb while it is focused or dragged.",
+          description:
+            "Shows the value above a thumb while it is focused or dragged; on a line, the value under the pointer, above it.",
           source: "runtime",
         },
         name: {
@@ -1869,6 +2066,13 @@ export const catalogData: CatalogData = {
           description: "How many items may be pressed at once.",
           source: "spec",
         },
+        deselectable: {
+          type: {
+            type: "boolean",
+          },
+          description: "Whether the last pressed item can be let go of.",
+          source: "spec",
+        },
         disabled: {
           type: {
             type: "boolean",
@@ -1906,10 +2110,23 @@ export const catalogData: CatalogData = {
           description: "The form is invalid while no value is chosen.",
           source: "runtime",
         },
+        variant: {
+          type: {
+            type: "string",
+            enum: ["segmented", "plain"],
+          },
+          source: "runtime",
+        },
         size: {
           type: {
             type: "string",
-            enum: ["sm", "lg", "md"],
+            enum: ["sm", "md", "lg"],
+          },
+          source: "runtime",
+        },
+        fullWidth: {
+          type: {
+            type: "boolean",
           },
           source: "runtime",
         },
@@ -1989,6 +2206,21 @@ export const catalogData: CatalogData = {
           },
           source: "spec",
         },
+        detached: {
+          type: {
+            type: "boolean",
+          },
+          description:
+            "What the tabs show is elsewhere on the page: they name no panel of their own.",
+          source: "spec",
+        },
+        variant: {
+          type: {
+            type: "string",
+            enum: ["segmented", "plain"],
+          },
+          source: "runtime",
+        },
         value: {
           type: {
             type: "string",
@@ -2010,7 +2242,15 @@ export const catalogData: CatalogData = {
       status: "stable",
       kind: "part",
       description: "Holds the tabs.",
-      props: {},
+      props: {
+        overflow: {
+          type: {
+            type: "string",
+            enum: ["wrap", "scroll"],
+          },
+          source: "runtime",
+        },
+      },
       children: "nodes",
       accepts: ["Tabs.trigger"],
       parent: "Tabs",
@@ -2025,6 +2265,14 @@ export const catalogData: CatalogData = {
       kind: "part",
       description: "One tab; `value` names the panel it shows.",
       props: {
+        padding: {
+          type: {
+            type: "string",
+            enum: ["none"],
+          },
+          description: "`none`: it has no padding of its own, for content that brings its own.",
+          source: "runtime",
+        },
         value: {
           type: {
             type: "string",
@@ -2054,6 +2302,14 @@ export const catalogData: CatalogData = {
       kind: "part",
       description: "One panel; `value` matches its tab.",
       props: {
+        padding: {
+          type: {
+            type: "string",
+            enum: ["none"],
+          },
+          description: "`none`: it has no padding of its own, for content that brings its own.",
+          source: "runtime",
+        },
         value: {
           type: {
             type: "string",
@@ -3024,6 +3280,20 @@ export const catalogData: CatalogData = {
           },
           source: "spec",
         },
+        granularity: {
+          type: {
+            type: "string",
+            enum: ["day", "month"],
+          },
+          source: "spec",
+        },
+        openEnded: {
+          type: {
+            type: "boolean",
+          },
+          description: "A span may have one end only: the first choice is reported at once.",
+          source: "spec",
+        },
         min: {
           type: {
             type: "string",
@@ -3098,10 +3368,32 @@ export const catalogData: CatalogData = {
           },
           source: "spec",
         },
+        granularity: {
+          type: {
+            type: "string",
+            enum: ["day", "month"],
+          },
+          source: "spec",
+        },
+        openEnded: {
+          type: {
+            type: "boolean",
+          },
+          description:
+            "A span may have one end only: after the first day the popup offers it as the start or as the end of a span with no other.",
+          source: "spec",
+        },
         disabled: {
           type: {
             type: "boolean",
           },
+          source: "spec",
+        },
+        readOnly: {
+          type: {
+            type: "boolean",
+          },
+          description: "The date can be read and submitted, not changed.",
           source: "spec",
         },
         label: {
@@ -3169,12 +3461,104 @@ export const catalogData: CatalogData = {
           type: {
             type: "string",
           },
-          description: "The name the date is submitted under with a form, as `YYYY-MM-DD`.",
+          description:
+            "The name the date is submitted under with a form, as `YYYY-MM-DD`; a month as `YYYY-MM`.",
           source: "runtime",
         },
         value: {
           type: {
             type: "dateOrRange",
+          },
+          description: "Its state; bind it to data to read and keep what the user sets.",
+          source: "spec",
+        },
+      },
+      state: "value",
+      children: "none",
+      accepts: [],
+      slots: {},
+      events: ["change"],
+    },
+    {
+      name: "TimePicker",
+      component: "TimePicker",
+      status: "stable",
+      kind: "control",
+      description: 'A time of day, "HH:mm" in 24 hours, typed or picked from lists.',
+      props: {
+        min: {
+          type: {
+            type: "string",
+          },
+          description: "The earliest time that can be chosen, `HH:mm`.",
+          source: "spec",
+        },
+        max: {
+          type: {
+            type: "string",
+          },
+          description: "The latest time that can be chosen, `HH:mm`.",
+          source: "spec",
+        },
+        step: {
+          type: {
+            type: "integer",
+            minimum: 1,
+            maximum: 60,
+          },
+          source: "spec",
+        },
+        clearable: {
+          type: {
+            type: "boolean",
+          },
+          description: "Offers a button that clears the time.",
+          source: "spec",
+        },
+        disabled: {
+          type: {
+            type: "boolean",
+          },
+          source: "spec",
+        },
+        readOnly: {
+          type: {
+            type: "boolean",
+          },
+          description: "The time can be read and submitted, not changed.",
+          source: "spec",
+        },
+        label: {
+          type: {
+            type: "string",
+          },
+          description: "Names the field.",
+          source: "spec",
+        },
+        placeholder: {
+          type: {
+            type: "string",
+          },
+          description: "What the field reads with no time.",
+          source: "spec",
+        },
+        required: {
+          type: {
+            type: "boolean",
+          },
+          description: "The form is invalid while no time is chosen.",
+          source: "runtime",
+        },
+        name: {
+          type: {
+            type: "string",
+          },
+          description: "The name the time is submitted under with a form, as `HH:mm`.",
+          source: "runtime",
+        },
+        value: {
+          type: {
+            type: "string",
           },
           description: "Its state; bind it to data to read and keep what the user sets.",
           source: "spec",

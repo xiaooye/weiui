@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/ai/confirmation.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated c12f2d3bedc6f443
+// @generated a2f3aa72888b0a11
 import { focusPart } from "@weiui/core";
 import { type ConfirmationStatus, createConfirmationController } from "@weiui/core/ai";
 import { announcer } from "../runtime/ai.js";
@@ -54,7 +54,9 @@ const family: Family = {
         "1",
         { m: ["div", "root", 1] },
         (node: Element) => {
-          w(x, node, x.c.getRootProps?.(), []);
+          w(x, node, x.c.getRootProps?.(), [], {
+            a: { "data-variant": (x.p("variant") as unknown) === "bare" ? "bare" : undefined },
+          });
         },
         (pl: Place) => {
           slot(x, pl, "default", (pl: Place) => {
@@ -86,6 +88,7 @@ const family: Family = {
       focusOnAppear: [1, false],
       initialFocus: [2, "deny"],
       announce: [1, true],
+      variant: [2, "framed"],
     },
     rf: [["root", 0]],
     b: [
@@ -420,6 +423,12 @@ export class WuiConfirmationElement extends WuiElement<WuiConfirmationEventMap> 
 
   /** Whether it says "Approval needed: …" and the decision. */
   declare announce: boolean;
+
+  /**
+   * `framed`: a card of its own, its edge in the color of a warning. `bare`: no edge, ground or
+   * padding, where what holds it has them; a dialog is framed always.
+   */
+  declare variant: "framed" | "bare";
 }
 
 /** Registers `<wui-confirmation>`; safe to call more than once. */

@@ -4,21 +4,12 @@ packages:
 
 # Resolve only releases that have been published for at least 14 days.
 minimumReleaseAge: 20160
-# Development only: the existing Biome pin fixes Playwright false positives (#13645).
-# Remove after 2026-12-26 14:35 UTC, before freezing the candidate.
+# Security fixes younger than that and what they need, by exact version. Remove after 2027-01-08.
 minimumReleaseAgeExcludePrune: true
 minimumReleaseAgeExclude:
-  - "@biomejs/biome@2.6.11"
-  - "@biomejs/cli-android-arm64@2.6.11"
-  - "@biomejs/cli-android-x64@2.6.11"
-  - "@biomejs/cli-darwin-arm64@2.6.11"
-  - "@biomejs/cli-darwin-x64@2.6.11"
-  - "@biomejs/cli-linux-arm64-musl@2.6.11"
-  - "@biomejs/cli-linux-arm64@2.6.11"
-  - "@biomejs/cli-linux-x64-musl@2.6.11"
-  - "@biomejs/cli-linux-x64@2.6.11"
-  - "@biomejs/cli-win32-arm64@2.6.11"
-  - "@biomejs/cli-win32-x64@2.6.11"
+  - "minimatch@11.0.25"
+  - "@isaacs/nonrecursive-glob-match@1.1.13"
+  - "ws@8.23.4"
 autoInstallPeers: true
 strictPeerDependencies: true
 allowBuilds:
@@ -33,3 +24,9 @@ packageExtensions:
 # GHSA-6jpm-p5cq-9q44. @node-minify/terser pins 5.46.0.
 overrides:
   "@node-minify/terser@10.5.0>terser": 5.51.4
+  # Indirect dependencies, which Dependabot cannot set to the first fixed version. Each goes once
+  # what needs it asks for a fixed one itself.
+  "glob@>=14.0.0 <14.0.9": 14.0.9
+  "minimatch@>=11.0.0 <11.0.25": 11.0.25
+  "hono@<4.13.26": 4.13.26
+  "ws@>=8.0.0 <8.23.4": 8.23.4

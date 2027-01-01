@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/combobox.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated a70961cadb34fc5f
+// @generated 56e6eafa277820b8
 import {
   comboboxStrings,
   fieldValidityProps,
@@ -134,7 +134,18 @@ const family: Family = {
       },
       rf: [["content", 0]],
       b: [
-        [layer, { an: (x: X) => x.ref("input"), of: 4, mw: 1 }],
+        [
+          layer,
+          {
+            an: (x: X) => x.ref("input"),
+            of: 4,
+            mw: 1,
+            di:
+              (x: X) =>
+              (...a: unknown[]) =>
+                x.c.close?.(...a),
+          },
+        ],
         [outsidePress, { i: (x: X) => [x.ref("input")], k: "interact-outside" }],
         [checks, { c: { overlay: ["Combobox"] } }],
       ],

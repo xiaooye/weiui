@@ -1,7 +1,7 @@
 WuiButtonGroupElement	class WuiButtonGroupElement extends WuiVisualElement
 WuiButtonGroupElement.family	static readonly family: VisualFamily
 WuiButtonGroupElement.orientation	orientation: "horizontal" | "vertical"
-WuiButtonGroupElement.size	size: "sm" | "md" | "lg" | "xl" | "icon" | undefined
+WuiButtonGroupElement.size	size: "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "icon" | undefined
 WuiButtonGroupElement.variant	variant: "attached" | "spaced"
 defineButtonGroup	function defineButtonGroup(): void
 internal:VisualFamily	as in elements/index.sig.txt

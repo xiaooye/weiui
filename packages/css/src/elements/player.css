@@ -1,0 +1,418 @@
+@layer wui-elements {
+  /* ── What plays, in one bar ────────────────────────────────────────────────────────────────── */
+
+  .wui-media-bar {
+    container: wui-media-bar / inline-size;
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: var(--wui-spacing-2);
+    min-block-size: 56px;
+    padding-inline: var(--wui-spacing-3) var(--wui-spacing-1);
+    overflow: clip;
+    touch-action: pan-y pinch-zoom;
+  }
+  /* Its main buttons in the middle of it, whatever stands at its ends. */
+  .wui-media-bar--middle {
+    grid-template-columns: minmax(0, 1fr) auto minmax(max-content, 1fr);
+    min-block-size: 72px;
+  }
+  .wui-media-bar__words {
+    grid-area: 1 / 1 / 2 / 2;
+    display: flex;
+    align-items: center;
+    gap: var(--wui-spacing-3);
+    min-inline-size: 0;
+  }
+  .wui-media-bar__cover {
+    flex: none;
+    display: grid;
+    inline-size: calc(var(--wui-media-bar-cover, 40) * 1px);
+  }
+  .wui-media-bar__open {
+    display: grid;
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+  }
+  button.wui-media-bar__open {
+    cursor: pointer;
+  }
+  /* A press anywhere on the bar is one on its name; its buttons and its line lie over that. */
+  button.wui-media-bar__open::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+  .wui-media-bar__open:focus-visible {
+    outline: none;
+  }
+  .wui-media-bar__open:focus-visible::after {
+    outline: 3px solid var(--wui-color-ring);
+    outline-offset: -3px;
+  }
+  .wui-media-bar__title,
+  .wui-media-bar__description {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .wui-media-bar__title {
+    font-weight: var(--wui-font-weight-semibold);
+    line-height: var(--wui-font-lineHeight-tight);
+  }
+  .wui-media-bar__description,
+  .wui-media-bar__time {
+    font-size: var(--wui-font-size-xs);
+    color: var(--wui-color-muted-foreground);
+  }
+  .wui-media-bar__time {
+    display: none;
+    gap: var(--wui-spacing-1);
+    font-variant-numeric: tabular-nums;
+  }
+  @container wui-media-bar (inline-size >= 32rem) {
+    .wui-media-bar__time {
+      display: flex;
+    }
+  }
+  .wui-media-bar__end,
+  .wui-media-bar__middle,
+  .wui-media-bar__aside {
+    position: relative;
+    z-index: 2;
+    flex: none;
+    display: flex;
+    align-items: center;
+  }
+  .wui-media-bar__end {
+    grid-area: 1 / -2 / 2 / -1;
+    justify-self: end;
+    gap: var(--wui-spacing-2);
+  }
+  /* The hint of its time lies over it, and a press on it is one on the title. */
+  .wui-media-bar__time {
+    pointer-events: none;
+  }
+  .wui-media-bar__actions {
+    display: flex;
+    align-items: center;
+  }
+  /* Beside the title, and not at the far end of its room. */
+  .wui-media-bar__words:has(> .wui-media-bar__aside) > .wui-media-bar__open {
+    flex-grow: 0;
+  }
+  .wui-media-bar__line {
+    position: relative;
+    z-index: 1;
+    grid-area: 1 / 1 / 2 / 2;
+    align-self: end;
+  }
+  .wui-media-bar--middle > .wui-media-bar__line {
+    grid-column-end: -1;
+  }
+
+  /* ── Three bars while something plays ──────────────────────────────────────────────────────── */
+
+  .wui-playing-mark {
+    display: inline-flex;
+    align-items: flex-end;
+    gap: 2px;
+    block-size: 1em;
+    color: var(--wui-color-primary);
+  }
+  .wui-playing-mark > span {
+    inline-size: 3px;
+    block-size: 100%;
+    border-radius: 1px;
+    background-color: currentColor;
+    transform: scaleY(0.4);
+    transform-origin: bottom;
+  }
+  .wui-playing-mark > :nth-child(2) {
+    transform: scaleY(0.8);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .wui-playing-mark > span {
+      animation: wui-playing-mark 0.62s ease-in-out infinite alternate;
+    }
+    .wui-playing-mark > :nth-child(2) {
+      animation-duration: 0.47s;
+    }
+    .wui-playing-mark > :nth-child(3) {
+      animation-duration: 0.73s;
+    }
+    .wui-playing-mark[data-paused] > span,
+    .wui-playing-mark:is([data-wui-motion="reduced"], [data-wui-motion="reduced"] *) > span {
+      animation: none;
+    }
+  }
+  @keyframes wui-playing-mark {
+    from {
+      transform: scaleY(0.25);
+    }
+    to {
+      transform: scaleY(1);
+    }
+  }
+
+  /* ── The words of a song ───────────────────────────────────────────────────────────────────── */
+
+  .wui-lyrics {
+    position: relative;
+    display: grid;
+    min-block-size: 0;
+    block-size: 100%;
+    font-size: var(--wui-font-size-xl);
+  }
+  .wui-lyrics--lg {
+    font-size: clamp(var(--wui-font-size-2xl), 7cqi, var(--wui-font-size-4xl));
+  }
+  .wui-lyrics__viewport {
+    container-type: size;
+    position: relative;
+    min-block-size: 0;
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+    mask-image: linear-gradient(transparent, #000 3rem, #000 calc(100% - 3rem), transparent);
+  }
+  .wui-lyrics__viewport:focus-visible {
+    outline: 3px solid var(--wui-color-ring);
+    outline-offset: -3px;
+  }
+  /* Room for the first line and the last to come to where the eye is. */
+  .wui-lyrics--timed > .wui-lyrics__viewport::before,
+  .wui-lyrics--timed > .wui-lyrics__viewport::after {
+    content: "";
+    display: block;
+    block-size: 40cqb;
+  }
+  .wui-lyrics--timed > .wui-lyrics__viewport::after {
+    block-size: 60cqb;
+  }
+  .wui-lyrics__line {
+    display: block;
+    inline-size: 100%;
+    min-block-size: 44px;
+    padding-block: 0.5em;
+    padding-inline: var(--wui-spacing-2);
+    border: 0;
+    border-radius: var(--wui-shape-radius-md);
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-weight: var(--wui-font-weight-semibold);
+    line-height: var(--wui-font-lineHeight-tight);
+    text-align: start;
+    overflow-wrap: anywhere;
+  }
+  button.wui-lyrics__line {
+    cursor: pointer;
+  }
+  .wui-lyrics__line:focus-visible {
+    outline: 3px solid var(--wui-color-ring);
+    outline-offset: -3px;
+  }
+  /* Drawn faint and small until its turn: neither lays anything out again. */
+  .wui-lyrics--timed .wui-lyrics__line {
+    opacity: 0.45;
+    scale: 0.86;
+    transform-origin: 0 50%;
+  }
+  .wui-lyrics--timed .wui-lyrics__line:dir(rtl) {
+    transform-origin: 100% 50%;
+  }
+  .wui-lyrics--timed .wui-lyrics__line[data-current] {
+    opacity: 1;
+    scale: 1;
+  }
+  .wui-lyrics--timed .wui-lyrics__line[data-eye]:not([data-current]) {
+    opacity: 0.8;
+  }
+  .wui-lyrics .wui-lyrics__line[data-found] {
+    opacity: 1;
+    background-color: color-mix(in oklch, var(--wui-color-primary) 14%, transparent);
+  }
+  @media (hover: hover) {
+    button.wui-lyrics__line:hover {
+      opacity: 0.8;
+    }
+  }
+  .wui-lyrics__text {
+    display: block;
+    white-space: pre-wrap;
+  }
+  .wui-lyrics__translation {
+    display: block;
+    margin-block-start: 0.25em;
+    font-size: 0.6em;
+    font-weight: var(--wui-font-weight-regular);
+    color: var(--wui-color-muted-foreground);
+  }
+  .wui-lyrics__resume {
+    position: absolute;
+    inset-block-end: var(--wui-spacing-4);
+    inset-inline-end: var(--wui-spacing-3);
+    display: inline-flex;
+    align-items: center;
+    gap: var(--wui-spacing-1);
+    min-block-size: 44px;
+    padding-inline: var(--wui-spacing-3);
+    border: 1px solid var(--wui-color-border);
+    border-radius: var(--wui-shape-radius-full);
+    background-color: var(--wui-surface-overlay);
+    color: var(--wui-color-foreground);
+    font: inherit;
+    font-size: var(--wui-font-size-sm);
+    box-shadow: var(--wui-elevation-2);
+    cursor: pointer;
+  }
+  .wui-lyrics__resume:focus-visible {
+    outline: 3px solid var(--wui-color-ring);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .wui-lyrics--timed .wui-lyrics__line {
+      transition:
+        opacity var(--wui-motion-duration-slow),
+        scale var(--wui-motion-duration-slow) var(--wui-motion-easing-standard);
+    }
+  }
+
+  /* ── One series over time ──────────────────────────────────────────────────────────────────── */
+
+  .wui-sparkline {
+    position: relative;
+    block-size: calc(var(--wui-sparkline-height, 48) * 1px);
+    color: var(--wui-color-foreground);
+    /* Time goes from the left to the right in every language. */
+    direction: ltr;
+  }
+  .wui-sparkline--primary {
+    color: var(--wui-color-primary);
+  }
+  .wui-sparkline--success {
+    color: var(--wui-color-success);
+  }
+  .wui-sparkline--warning {
+    color: var(--wui-color-warning);
+  }
+  .wui-sparkline--destructive {
+    color: var(--wui-color-destructive);
+  }
+  .wui-sparkline__plot {
+    position: absolute;
+    inset: 0 6px;
+    touch-action: pan-y pinch-zoom;
+  }
+  .wui-sparkline__plot::before,
+  .wui-sparkline--filled > .wui-sparkline__plot::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-color: currentColor;
+    mask: var(--wui-sparkline-line) 0 0 / 100% 100% no-repeat;
+  }
+  .wui-sparkline--filled > .wui-sparkline__plot::after {
+    opacity: 0.08;
+    mask-image: var(--wui-sparkline-area);
+  }
+  .wui-sparkline__plot:focus-visible {
+    outline: 3px solid var(--wui-color-ring);
+    outline-offset: 3px;
+    border-radius: var(--wui-shape-radius-sm);
+  }
+  .wui-sparkline__mark {
+    position: absolute;
+    z-index: 1;
+    inline-size: 8px;
+    block-size: 8px;
+    translate: -50% -50%;
+    border-radius: var(--wui-shape-radius-full);
+    background-color: currentColor;
+    pointer-events: none;
+  }
+  .wui-sparkline__lowest {
+    position: absolute;
+    z-index: 1;
+    inline-size: 10px;
+    block-size: 10px;
+    translate: -50% -50%;
+    border: 2px solid currentColor;
+    border-radius: var(--wui-shape-radius-full);
+    background-color: var(--wui-color-background);
+    pointer-events: none;
+  }
+  .wui-sparkline--bare > .wui-sparkline__plot {
+    inset-inline: 0;
+    pointer-events: none;
+  }
+  .wui-sparkline__readout {
+    position: absolute;
+    z-index: 2;
+    inset-block-end: 100%;
+    inline-size: 0;
+    display: flex;
+    justify-content: center;
+    pointer-events: none;
+  }
+  .wui-sparkline__readout > span {
+    padding: var(--wui-spacing-0\.5) var(--wui-spacing-2);
+    border-radius: var(--wui-shape-radius-base);
+    background-color: var(--wui-surface-overlay);
+    color: var(--wui-color-foreground);
+    font-size: var(--wui-font-size-xs);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    box-shadow: var(--wui-elevation-2);
+  }
+  /* What a finger takes hold of is its amount, as tall as a finger needs, on the dashed line. */
+  .wui-sparkline__target {
+    position: absolute;
+    z-index: 1;
+    inset-inline: 0;
+    display: flex;
+    align-items: center;
+    block-size: 44px;
+    translate: 0 -50%;
+    pointer-events: none;
+  }
+  .wui-sparkline__target::after {
+    content: "";
+    flex: 1;
+    border-block-start: 1px dashed var(--wui-color-muted-foreground);
+  }
+  .wui-sparkline__target-label {
+    padding: var(--wui-spacing-0\.5) var(--wui-spacing-2);
+    border: 1px solid var(--wui-color-border-control);
+    border-radius: var(--wui-shape-radius-full);
+    background-color: var(--wui-color-background);
+    color: var(--wui-color-foreground);
+    font-size: var(--wui-font-size-xs);
+    font-variant-numeric: tabular-nums;
+  }
+  .wui-sparkline__target[role="slider"] {
+    outline: none;
+    touch-action: none;
+    cursor: ns-resize;
+  }
+  .wui-sparkline__target[role="slider"] > .wui-sparkline__target-label {
+    position: relative;
+    pointer-events: auto;
+  }
+  .wui-sparkline__target[role="slider"] > .wui-sparkline__target-label::before {
+    content: "";
+    position: absolute;
+    inset: -12px -8px;
+  }
+  .wui-sparkline__target:focus-visible > .wui-sparkline__target-label {
+    outline: 3px solid var(--wui-color-ring);
+    outline-offset: 2px;
+  }
+}

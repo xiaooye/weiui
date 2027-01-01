@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/select.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated a4dd2babc8bfb1b1
+// @generated 777c7e1c02101dcc
 "use client";
 import {
   announceFormValue,
@@ -335,6 +335,7 @@ export const SelectContent = /* @__PURE__ */ Object.assign(
       measure: true,
       offset: 4,
       matchWidth: true,
+      onDismiss: () => controller.close(),
     });
     const setRef = useMemo(() => mergeRefs<HTMLDivElement>(ref, contentRef), [ref]);
     const overlayNameRef = useOverlayNameRef<HTMLDivElement>("Select", undefined, setRef);

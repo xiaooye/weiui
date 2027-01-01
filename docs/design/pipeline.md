@@ -139,7 +139,7 @@ Now it is a task of its own, `@weiui/docs#build:registry` (`tsx scripts/build-re
 
 ## CI (G-4)
 
-Pull requests run the affected checks alongside lint, Linux and Windows builds, package size comparisons and the browser matrix. The build jobs check the assembled archives, contracts, types, generated output, runtime parity and application fixtures. Dependabot uses a separate gate described in [Releasing](../../RELEASING.md).
+Pull requests run the affected checks alongside lint, Linux and Windows builds, package size comparisons and the browser matrix. The build jobs check the assembled archives, contracts, types, generated output, runtime parity and application fixtures. Dependabot uses a separate gate described in [Releasing](../../RELEASING.md). Every push to main runs CI to the end, so a release always has the archives of its own commit.
 
 Each matrix job uses Playwright's built-in sharding through `scripts/playwright-guard.mjs`. Chromium runs eight parts because it also covers touch, zoom and preference variants. Firefox and WebKit run four parts each. All three engines block on failure. The report job requires all 16 blobs before merging them into the `playwright-all-engines` artifact.
 
@@ -147,7 +147,7 @@ Each matrix job uses Playwright's built-in sharding through `scripts/playwright-
 
 CI stores successful Turbo outputs from both main and same-repository PRs. A [PR cache belongs to its merge ref](https://docs.github.com/en/actions/reference/workflows-and-actions/dependency-caching). Later pushes to the same PR can reuse it. Main starts with a cold Turbo build and cannot restore PR caches.
 
-Browser jobs use the [Playwright image](https://playwright.dev/docs/docker) pinned to the workspace version and digest. A PR limited to repository Markdown leaves the browser fixtures untouched. For all other PRs, each browser job looks up a successful report by engine, shard, shard count, OS, architecture and the fingerprint from `scripts/browser-inputs.mjs`. The fingerprint includes the workflow, lockfile, tools, runtime sources, fixtures and expected results. It excludes documentation, the docs application source and scripts, and license fields in workspace package manifests. Packaging, docs and type checks remain independent.
+Browser jobs use the [Playwright image](https://playwright.dev/docs/docker) pinned to the workspace version and digest. A PR that changes only repository Markdown or `apps/docs` skips the browser matrix. Otherwise each browser job, on PRs and on main, looks up a successful report by engine, shard, shard count, OS, architecture and the fingerprint from `scripts/browser-inputs.mjs`. The fingerprint includes the workflow, lockfile, tools, runtime sources, fixtures and expected results. It excludes only `apps/docs` and Markdown at the root, in `docs`, `.changeset` and `.github`, and in package READMEs. Packaging, docs and type checks remain independent.
 
 Only exact cache matches qualify. A restored report must match its checksum and is uploaded again for the merged report. The job summary identifies the original run. A rerun executes the shards again. For a merge commit on main, the first attempt may reuse a successful browser report from this repository’s CI run on the PR head. The report must name the exact Git tree now on main. Missing evidence, a changed tree or a failed lookup runs the matrix. Main never executes artifacts from the PR. If a Playwright upgrade changes the installed version, the jobs install matching browsers and withhold new report caches until the image is updated.
 
@@ -241,7 +241,7 @@ Output of all twelve packages' runs, all passing: **1173 lines, 88.5 kB** with V
 
 ### Size budgets: all, or only the lines over
 
-`pnpm size:update` rewrites every budget of `scripts/baselines/size.txt` (and of `treeshake.txt`) to today's size plus 5% (plus 3% for the tree-shaking ones), including the lines that were within their budget. `pnpm size:raise` (`check-size.mjs --write --raise`, then the same flag of `check-treeshake.mjs`) changes only the lines over their budget, by the same rule, keeps every other line and the order, adds new entry points, removes gone ones, and prints each change (`old → new B (measured N B)`); the logic is `scripts/lib/size-budgets.mjs`.
+`pnpm size:update` rewrites every budget of `scripts/baselines/size.txt` (and of `treeshake.txt`) to today's size plus 5% (plus 3% for the tree-shaking ones), including the lines that were within their budget. `pnpm size:raise` (`check-size.mjs --write --raise`, then the same flag of `check-treeshake.mjs`) changes only the lines of `size.txt` over their budget, by the same rule, keeps every other line and the order, adds new entry points, removes gone ones, and prints each change (`old → new B (measured N B)`); the logic is `scripts/lib/size-budgets.mjs`. In `treeshake.txt` it rewrites every line to today's size plus 3%.
 
 ### Which tests cover a file
 

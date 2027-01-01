@@ -138,8 +138,84 @@ function ToolbarBtn({ action, isActive, label, shortcut, disabled, children }: T
   );
 }
 
-// Shared lowlight instance across all Editor mounts (safe — lowlight is stateless).
-const lowlightInstance = createLowlight(common);
+type Lowlight = ReturnType<typeof createLowlight>;
+
+/** A text lowlight has highlighted. */
+interface Highlighted {
+  readonly text: string;
+  readonly root: ReturnType<Lowlight["highlight"]>;
+  /** For a text given no language: its length when lowlight last worked one out. */
+  readonly detectedLength?: number;
+}
+
+/** How many characters of code `remembering` keeps the highlighting of. */
+const REMEMBERED = 100_000;
+
+/** Whether two texts differ in one place, by less than a fifth: one block edited, not two. */
+function edited(a: string, b: string): boolean {
+  const shorter = Math.min(a.length, b.length);
+  let start = 0;
+  while (start < shorter && a[start] === b[start]) start += 1;
+  let end = 0;
+  while (end < shorter - start && a[a.length - 1 - end] === b[b.length - 1 - end]) end += 1;
+  return (shorter - start - end) * 5 < shorter;
+}
+
+/**
+ * lowlight, keeping what it made: each key typed in a code block asks for every block again. One
+ * without a language, slow to detect, keeps the one detected until its length changes by a fifth.
+ */
+function remembering(base: Lowlight): Lowlight {
+  const kept = new Map<string, Highlighted>();
+  let size = 0;
+  const recall = (key: string, make: () => Highlighted) => {
+    const known = kept.get(key);
+    const made = known ?? make();
+    // Asked for last, dropped last: the blocks nobody edits stay.
+    if (known === undefined) size += key.length;
+    else kept.delete(key);
+    kept.set(key, made);
+    for (const oldest of kept.keys()) {
+      if (size <= REMEMBERED || oldest === key) break;
+      kept.delete(oldest);
+      size -= oldest.length;
+    }
+    return made.root;
+  };
+  return {
+    ...base,
+    highlight: (language, text) =>
+      recall(`${language}\n${text}`, () => ({ text, root: base.highlight(language, text) })),
+    highlightAuto: (text) =>
+      recall(`\n${text}`, () => {
+        const before = [...kept.values()]
+          .reverse()
+          .find(
+            ({ text: known, detectedLength }) =>
+              detectedLength !== undefined &&
+              Math.abs(text.length - detectedLength) * 5 < detectedLength &&
+              edited(known, text),
+          );
+        if (before === undefined)
+          return { text, root: base.highlightAuto(text), detectedLength: text.length };
+        const language = before.root.data?.language;
+        // Taken for none, nothing in it is marked: the same empty answer fits the new text.
+        const root = language === undefined ? before.root : base.highlight(language, text);
+        return { ...before, text, root };
+      }),
+  };
+}
+
+const lowlightInstance = remembering(createLowlight(common));
+
+/** Each document's HTML, written once: a document never changes, an edit makes a new one. */
+const htmlByDocument = new WeakMap<object, string>();
+function htmlOf(editor: TipTapEditor): string {
+  const { doc } = editor.state;
+  const html = htmlByDocument.get(doc) ?? editor.getHTML();
+  htmlByDocument.set(doc, html);
+  return html;
+}
 
 // tiptap-markdown attaches a `markdown` storage entry with a `getMarkdown`
 // function, but does not augment Tiptap's Storage type. Narrow it locally.
@@ -217,7 +293,7 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(
       editable: !disabled,
       editorProps: { attributes: editableAttributes(name) },
       onUpdate: ({ editor: e }) => {
-        onValueChange?.(e.getHTML());
+        onValueChange?.(htmlOf(e));
         if (onMarkdownChange) {
           onMarkdownChange(getMarkdownStorage(e)?.getMarkdown() ?? "");
         }
@@ -225,7 +301,7 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(
     });
 
     useEffect(() => {
-      if (editor && value !== undefined && editor.getHTML() !== value) {
+      if (editor && value !== undefined && htmlOf(editor) !== value) {
         editor.commands.setContent(value);
       }
     }, [editor, value]);
@@ -258,7 +334,7 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(
       () => ({
         editor,
         getMarkdown: () => (editor ? (getMarkdownStorage(editor)?.getMarkdown() ?? "") : ""),
-        getHTML: () => editor?.getHTML() ?? "",
+        getHTML: () => (editor ? htmlOf(editor) : ""),
       }),
       [editor],
     );

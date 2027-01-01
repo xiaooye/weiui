@@ -1,0 +1,38 @@
+WuiFeedCardElement	class WuiFeedCardElement extends WuiElement<WuiFeedCardEventMap>
+WuiFeedCardElement.author	author: string | undefined
+WuiFeedCardElement.current	current: boolean
+WuiFeedCardElement.density	density: "row" | "tile" | "full"
+WuiFeedCardElement.disabled	disabled: boolean
+WuiFeedCardElement.expanded	expanded: boolean | undefined
+WuiFeedCardElement.external	external: boolean | undefined
+WuiFeedCardElement.facts	facts: string | undefined
+WuiFeedCardElement.family	static readonly family: Family
+WuiFeedCardElement.feedCardTitle	feedCardTitle: string | undefined
+WuiFeedCardElement.flushMedia	flushMedia: boolean
+WuiFeedCardElement.headingLevel	headingLevel: 1 | 2 | 3 | 4 | 5 | 6 | undefined
+WuiFeedCardElement.href	href: string | undefined
+WuiFeedCardElement.mediaLabel	mediaLabel: string | undefined
+WuiFeedCardElement.mediaRatio	mediaRatio: string | number | undefined
+WuiFeedCardElement.mediaWidth	mediaWidth: string | number | undefined
+WuiFeedCardElement.padding	padding: 0 | 0.5 | 1 | 1.5 | 2 | 2.5 | 3 | 3.5 | 4 | 5 | 6 | 8 | 10 | 12 | 16 | 20 | 24 | undefined
+WuiFeedCardElement.plain	plain: boolean
+WuiFeedCardElement.progress	progress: number | undefined
+WuiFeedCardElement.read	read: boolean
+WuiFeedCardElement.selected	selected: boolean
+WuiFeedCardElement.source	source: string | undefined
+WuiFeedCardElement.swipeEnd	swipeEnd: ListItemAction<string> | undefined
+WuiFeedCardElement.swipeStart	swipeStart: ListItemAction<string> | undefined
+WuiFeedCardElement.text	text: string | undefined
+WuiFeedCardElement.textLines	textLines: number | undefined
+WuiFeedCardElement.textOpen	textOpen: boolean
+WuiFeedCardElement.time	time: string | undefined
+WuiFeedCardElement.tint	tint: string | undefined
+WuiFeedCardElement.titleLines	titleLines: number | undefined
+WuiFeedCardElement.titleRoom	titleRoom: number | undefined
+WuiFeedCardEventMap	interface WuiFeedCardEventMap extends Omit<HTMLElementEventMap, "select">
+WuiFeedCardEventMap."text-open-change"	"text-open-change": CustomEvent<boolean>
+WuiFeedCardEventMap.select	select: CustomEvent<unknown>
+defineFeedCard	function defineFeedCard(): void
+internal:Family	as in elements/index.sig.txt
+internal:ListItemAction	as in core/index.sig.txt
+internal:WuiElement	as in elements/index.sig.txt

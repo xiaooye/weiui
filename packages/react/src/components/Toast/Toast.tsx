@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/toast.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 0a5c117b5029bc1e
+// @generated 66a77291f3780029
 "use client";
 import { type ToastController, toastWords } from "@weiui/core";
 import {
@@ -55,7 +55,7 @@ export interface ToastProps
   total?: number;
   /** Whether the stack is spread out. */
   expanded?: boolean;
-  /** Handles the dismiss event. */
+  /** The toast asks to go: its time ran out, it was swiped away, closed, or its action taken. */
   onDismiss?: () => void;
   /** Handles the action event. */
   onAction?: () => void;

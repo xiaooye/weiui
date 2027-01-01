@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/transfer.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated f455f76529980277
+// @generated eb2803922b7e2b2b
 "use client";
 import {
   announceFormValue,
@@ -90,7 +90,7 @@ export interface TransferProps
   searchable?: boolean;
   /** What each empty search field reads. Default: the strings table's. */
   searchPlaceholder?: string;
-  /** Called with the targetValues an interaction asks for. */
+  /** Called with the target values a move asks for, and both lists as the move leaves them. */
   onTargetValuesChange?: (values: string[], details: TransferChangeDetails<CollectionItem>) => void;
   /** This part has no default content slot; children are not rendered. */
   children?: ReactNode;

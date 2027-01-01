@@ -12,7 +12,7 @@
 
   /* A failed call is marked by its icon's shape and its status word, and by a border. */
   [data-wui-component="tool-call"][data-part="root"][data-status="failed"] {
-    border-color: var(--wui-color-danger);
+    border-color: var(--wui-color-destructive);
   }
 
   [data-wui-component="tool-call"][data-part="trigger"] {

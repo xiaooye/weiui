@@ -23,8 +23,8 @@ export {
 /**
  * What an agent is told about a component, assembled from Core: the registry (status,
  * portability, runtimes) and the specification (parts, roles, state attributes, options). The
- * registry contributes React prop overrides, prose and examples. Used by the MCP tools, the CLI and
- * `apps/docs/scripts/build-llms-txt.ts`, so every surface says the same thing.
+ * published record contributes the React props, prose and examples. Used by the MCP tools, the CLI
+ * and `apps/docs/scripts/build-llms-txt.ts`, so every surface says the same thing.
  */
 
 export interface PartNode {
@@ -118,8 +118,8 @@ function specOptions(entryName: string, specs: readonly ComponentSpec[]): FactOp
   }));
 }
 
-function recordOptions(record: RegistryComponentSchema | undefined): FactOption[] {
-  return (record?.props ?? []).map((prop) => ({
+function recordOptions(record: RegistryComponentSchema): FactOption[] {
+  return record.props.map((prop) => ({
     name: prop.name,
     type: prop.type,
     optional: prop.required !== true,
@@ -129,7 +129,9 @@ function recordOptions(record: RegistryComponentSchema | undefined): FactOption[
 }
 
 /**
- * Merge the component's Core facts with the React props and overrides in its registry record.
+ * The component's Core facts. With its registry record the options are the props React takes:
+ * Core also has options the runtimes fill in themselves. A prop without a default or a description
+ * gets those of Core's option of that name.
  */
 export function componentFacts(
   name: string,
@@ -142,13 +144,11 @@ export function componentFacts(
   const parts: PartNode[] = specified
     ? buildTree(entry.component, specs)
     : entry.parts.map((part) => ({ name: part, roles: [], states: [], children: [] }));
-  const options = specified ? specOptions(entry.name, specs) : [];
-  const known = new Map(options.map((option) => [option.name, option]));
-  for (const option of recordOptions(record)) {
-    const core = known.get(option.name);
-    if (core) Object.assign(core, option);
-    else options.push(option);
-  }
+  const core = specified ? specOptions(entry.name, specs) : [];
+  const known = new Map(core.map((option) => [option.name, option]));
+  const options = record
+    ? recordOptions(record).map((option) => ({ ...known.get(option.name), ...option }))
+    : core;
   return {
     name: entry.name,
     ...(entry.component === undefined ? {} : { component: entry.component }),

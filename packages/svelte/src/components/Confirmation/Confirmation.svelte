@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/ai/confirmation.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated e8b23a231259b8d4 -->
+<!-- @generated 980619de6725277f -->
 <script lang="ts">
 import { focusPart, trapFocus } from "@weiui/core";
 import { createConfirmationController } from "@weiui/core/ai";
@@ -29,6 +29,7 @@ let {
   focusOnAppear = false,
   initialFocus = "deny",
   announce = true,
+  variant = "framed",
   onApprove,
   onDeny,
   onEdit,
@@ -91,7 +92,7 @@ useSync(
 </script>
 
 <div
-  {...partProps(binding.controller.getRootProps(), withListener(rest, "onkeydown", (event: Event) => {
+  {...partProps(binding.controller.getRootProps(), withListener({ ...rest, "data-variant": (variant === "bare") ? "bare" : undefined }, "onkeydown", (event: Event) => {
   if (binding.controller.isDialog()) trapFocus(event as KeyboardEvent, rootElement);
   }))}
   bind:this={rootElement}

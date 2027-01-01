@@ -3,11 +3,12 @@
 import type { Change, Document, Language } from "@weiui/composer-engine";
 import { Button } from "@weiui/react";
 import type { RefObject } from "react";
-import { format, type Messages, messagesOf } from "../../../i18n";
+import { type ComposerMessages, composerMessages } from "../../../i18n/composer";
+import { format } from "../../../i18n/format";
 import { nodeOf } from "./model";
 
 /** One change a load made, said in the workbench's language. */
-export function describeChange(change: Change, t: Messages["composer"]): string {
+export function describeChange(change: Change, t: ComposerMessages): string {
   const show = (value: unknown) =>
     value === undefined ? t.none : typeof value === "string" ? value : JSON.stringify(value);
   const kinds = t.changeKinds;
@@ -33,6 +34,13 @@ export function describeChange(change: Change, t: Messages["composer"]): string 
       return format(kinds.text, { id: change.id, before: change.before, after: change.after });
     case "layout":
       return format(kinds.layout, { id: change.id });
+    case "field":
+      return format(kinds.prop, {
+        id: change.id,
+        key: change.field,
+        before: change.before === undefined ? show(undefined) : JSON.stringify(change.before),
+        after: change.after === undefined ? show(undefined) : JSON.stringify(change.after),
+      });
     case "replaced":
       return format(kinds.replaced, {
         id: change.id,
@@ -73,7 +81,7 @@ export function ChangesPanel({
   onClose(): void;
   onSelect(id: string): void;
 }) {
-  const t = messagesOf(locale).composer;
+  const t = composerMessages(locale);
   return (
     <section
       className="wc-changes"

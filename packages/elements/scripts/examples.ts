@@ -338,6 +338,57 @@ export const examples: Readonly<Record<string, Child>> = {
       part("close", {}, "Close"),
     ),
   ),
+  AppShell: family(
+    "AppShell",
+    {},
+    part(
+      "nav",
+      { $slots: { pinned: part("navItem", { label: "Settings", href: "#settings" }) } },
+      part("navItem", {
+        label: "Home",
+        href: "#home",
+        current: true,
+        $slots: { icon: tag("span", { slot: "icon", "aria-hidden": "true" }, "⌂") },
+      }),
+      part("navItem", {
+        label: "Music",
+        href: "#music",
+        note: "2 new albums",
+        dot: true,
+        $slots: { icon: tag("span", { slot: "icon", "aria-hidden": "true" }, "♪") },
+      }),
+      part("navItem", { label: "Inbox", href: "#inbox", badge: 3, separated: true }),
+    ),
+    part("bar", {}, tag("strong", {}, "Home")),
+    part(
+      "index",
+      {},
+      part("indexItem", { value: "all", label: "All", tail: "128", current: true }),
+      part(
+        "indexGroup",
+        { label: "Sources" },
+        part("indexItem", { value: "harbour", label: "Harbour news", tail: "12" }),
+        part("indexItem", { value: "letters", label: "Letters", action: "Sign in" }),
+      ),
+    ),
+    part("main", {}, tag("p", {}, "The harbour master finds a map.")),
+    part(
+      "pane",
+      { open: true, kind: "read", label: "Pilot", backLabel: "Home" },
+      tag("p", {}, "Low water is at ten."),
+    ),
+    part(
+      "dock",
+      { player: true, "aria-label": "Player" },
+      tag("button", { type: "button" }, "Play"),
+    ),
+    family("AppShellNotice"),
+  ),
+  AppShellNotice: family("AppShellNotice", {
+    open: true,
+    label: "Saved to Later.",
+    action: "Undo",
+  }),
   Sidebar: family(
     "Sidebar",
     {},
@@ -375,6 +426,113 @@ export const examples: Readonly<Record<string, Child>> = {
     part("step", { label: "Account" }),
     part("step", { label: "Shipping" }),
     part("step", { label: "Payment" }),
+  ),
+  ScrollArea: family(
+    "ScrollArea",
+    { axis: "x", label: "Seasons", controls: true, fade: true, inset: 3 },
+    ["Spring", "Summer", "Autumn", "Winter"].map((season) =>
+      tag("a", { href: `#${season.toLowerCase()}`, "data-keep": season.toLowerCase() }, season),
+    ),
+  ),
+  FeedCard: family("FeedCard", {
+    href: "#harbour",
+    title: "The harbour freezes over",
+    author: "Mara Holt",
+    time: "2 hours ago",
+    text: "The first boats are stuck, and the ferry waits outside the breakwater.",
+    facts: "128 points, 42 comments",
+  }),
+  CommentThread: family(
+    "ScrollArea",
+    { label: "Comments" },
+    family("CommentThread", {
+      comments: [
+        {
+          id: "1",
+          author: "Mara",
+          text: "It froze in one night.",
+          replies: [{ id: "2", author: "Jon", text: "As it did in 1963.", writer: true }],
+        },
+        { id: "3", author: "Ines", text: "Is the ferry running?" },
+      ],
+      $host: { id: "comments" },
+    }),
+  ),
+  PagedText: family("PagedText", {
+    chapters: [
+      {
+        id: "1",
+        title: "Fog",
+        blocks: [
+          { id: "1-1", text: "It froze in one night, and in the morning the harbour was still." },
+          { id: "1-2", text: "Nobody had seen that since 1963." },
+        ],
+      },
+    ],
+    label: "Harbour lights",
+    $host: { id: "book" },
+  }),
+  ReaderProgress: family("ReaderProgress", {
+    value: 0.42,
+    chapter: "Chapter 12",
+    remaining: "8 minutes left",
+  }),
+  PosterCard: family("PosterCard", {
+    href: "#harbour",
+    title: "Harbour lights",
+    description: "Played yesterday",
+    progress: 0.4,
+  }),
+  Shelf: family(
+    "ScrollArea",
+    { label: "Games", maxHeight: "24rem" },
+    family("Shelf", {
+      label: "Games",
+      lanes: 3,
+      sections: [
+        { id: "web", items: ["Harbour lights", "Low water"] },
+        { id: "desk", title: "On the desk", collapsible: true, items: ["Ice"] },
+      ],
+      // Printed verbatim into a standalone module, with no enclosing helpers.
+      content: ({ id }: { id: string }) => {
+        const cover = document.createElement("a");
+        cover.href = `#${id}`;
+        cover.textContent = id;
+        return cover;
+      },
+      $host: { id: "games" },
+    }),
+  ),
+  MediaViewer: family("MediaViewer", {
+    items: [
+      { id: "1", src: "/harbour.webp", alt: "The harbour at dawn", ratio: 1.5 },
+      { id: "2", src: "/ice.webp", alt: "Boats in the ice", ratio: 0.8 },
+    ],
+    $host: { id: "pictures" },
+  }),
+  HeroCard: family("HeroCard", {
+    title: "Harbour lights",
+    description: "The harbour master finds a map.",
+    progress: 0.4,
+    progressLabel: "12 minutes left",
+    tint: "teal",
+    $slots: { actions: family("Button", {}, "Continue") },
+  }),
+  VirtualList: family(
+    "ScrollArea",
+    { label: "Episodes", maxHeight: "20rem" },
+    family("VirtualList", {
+      count: 1000,
+      estimateSize: 44,
+      // Printed verbatim into a standalone module, with no enclosing helpers.
+      content: ({ index }: { index: number }) => {
+        const episode = document.createElement("a");
+        episode.href = `#${index + 1}`;
+        episode.textContent = `Episode ${index + 1}`;
+        return episode;
+      },
+      $host: { id: "episodes" },
+    }),
   ),
   TreeView: family("TreeView", { label: "Files", nodes: FILES, $host: { id: "files" } }),
   Toaster: family("Toaster"),
@@ -482,6 +640,13 @@ export const examples: Readonly<Record<string, Child>> = {
     value: march(14),
     presets: [{ label: "End of March", value: march(31) }],
     $host: { id: "due" },
+  }),
+  TimePicker: family("TimePicker", {
+    label: "Starts at",
+    name: "start",
+    clearable: true,
+    value: "14:30",
+    $host: { id: "start" },
   }),
   ColorPicker: family("ColorPicker", {
     variant: "inline",
@@ -629,6 +794,27 @@ export const examples: Readonly<Record<string, Child>> = {
   AspectRatio: family("AspectRatio", { ratio: 16 / 9 }, "Chart area"),
   Badge: family("Badge", { variant: "soft" }, "New"),
   Code: family("Code", {}, "npm install"),
+  Lyrics: family("Lyrics", {
+    lines: [
+      { text: "Low water", at: 0 },
+      { text: "Only the lamps move", at: 4 },
+    ],
+    position: 0,
+    $host: { id: "lyrics" },
+  }),
+  MediaBar: family("MediaBar", {
+    "media-title": "Low water",
+    description: "The Lamps",
+    position: 30,
+    duration: 180,
+  }),
+  PlayingMark: family("PlayingMark", {}),
+  Sparkline: family("Sparkline", {
+    values: [12, 11, 13, 9, 10],
+    label: "Price",
+    $host: { id: "price" },
+  }),
+  Collapse: family("Collapse", { open: true }, "What it shows while it is open."),
   Container: family("Container", { maxWidth: "40rem" }, "Content"),
   Divider: family("Divider"),
   EmptyState: family("EmptyState", {
@@ -650,13 +836,86 @@ export const examples: Readonly<Record<string, Child>> = {
     family("GridItem", { justifySelf: "end" }, "At the end of its column"),
   ),
   Heading: family("Heading", { level: 2 }, "Dashboard"),
+  IconTile: family("IconTile", { color: "#0a7d5a" }, "Aa"),
+  Image: [
+    family(
+      "Image",
+      { src: "/lake.jpg", alt: "A lake at dusk", ratio: "16 / 9", progress: 0.4 },
+      tag("button", { type: "button" }, "Play"),
+    ),
+    family("Image", {
+      ratio: "3 / 4",
+      width: 120,
+      fallbackText: "Sea charts",
+      fallbackTone: "name",
+      badge: "New",
+    }),
+  ],
   Kbd: family("Kbd", {}, "Esc"),
   Label: [
     family("Label", { required: true, for: "email" }, "Email"),
     tag("input", { id: "email", type: "email" }),
   ],
+  List: family(
+    "List",
+    { label: "Recent" },
+    family("ListItem", { href: "#lights", title: "Harbour lights", description: "Opened today" }),
+    family("ListItem", { href: "#tides", title: "Tide tables", current: true }),
+    family("ListItem", { href: "#charts", title: "Sea charts", read: true }),
+  ),
+  ListGroup: family(
+    "ListGroup",
+    { label: "Playback" },
+    family("ListItem", { title: "Quality", $slots: { trailing: "1080p" } }),
+    family("ListItem", {
+      title: "Subtitles",
+      description: "Shown when a language is not yours.",
+      $slots: { trailing: family("Switch", { "aria-label": "Subtitles", name: "subtitles" }) },
+    }),
+  ),
+  ListItem: family(
+    "List",
+    { label: "Episodes" },
+    // A row and its menu, which a right click, a long press or its button opens.
+    family(
+      "Menu",
+      { align: "end" },
+      part(
+        "contextTrigger",
+        {},
+        family("ListItem", {
+          href: "#pilot",
+          title: "Pilot",
+          description: "The harbour master finds a map.",
+          selected: true,
+          $slots: {
+            leading: family("Image", { ratio: "16 / 9", width: 88, fallbackText: "Pilot" }),
+            meta: "42 min",
+            trailing: part("trigger", { "aria-label": "More for Pilot" }, "…"),
+          },
+        }),
+      ),
+      part(
+        "content",
+        { narrow: "sheet", title: "Pilot" },
+        part("item", { $slots: { icon: "☆" } }, "Save"),
+        part("item", { color: "destructive" }, "Remove"),
+      ),
+    ),
+    family(
+      "ListItem",
+      { title: "Low water", description: "Not out yet.", disabled: true },
+      tag("p", {}, "It is announced here first."),
+    ),
+  ),
   Portal: family("Portal", {}, tag("p", {}, "In body")),
   ProgressBar: family("ProgressBar", { value: 40, label: "Upload" }),
+  Prose: family(
+    "Prose",
+    { size: "lg", measure: "36em" },
+    tag("h2", {}, "Low water"),
+    tag("p", {}, "By ten the last boat is in. After that, only the lamps move."),
+  ),
   SearchInput: family("SearchInput", { "aria-label": "Search products" }),
   Skeleton: family("Skeleton", { variant: "text", count: 3 }),
   Spacer: family("Spacer"),

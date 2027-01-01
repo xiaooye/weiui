@@ -14,7 +14,7 @@ import {
   SHARE_KEY,
   type ShareStreams,
 } from "@weiui/composer-engine";
-import { format } from "../../../i18n";
+import { format } from "../../../i18n/format";
 
 export { encodeShare, isShare } from "@weiui/composer-engine";
 export { LONG_LINK, SHARE_KEY };

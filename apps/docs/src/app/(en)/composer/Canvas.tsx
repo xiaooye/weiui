@@ -5,6 +5,7 @@ import {
   type Command,
   type Document as DesignDocument,
   type Issue,
+  isView,
   type Language,
   type LayoutPatch,
   patchLayout,
@@ -30,7 +31,8 @@ import {
   useRef,
   useState,
 } from "react";
-import { format, messagesOf } from "../../../i18n";
+import { composerMessages } from "../../../i18n/composer";
+import { format } from "../../../i18n/format";
 import { lightTokens } from "../../../lib/light-tokens";
 import { PREVIEW_ATTRIBUTE } from "../themes/lib/theme-state";
 import { Handles, type Measured, measureNode } from "./Handles";
@@ -67,6 +69,7 @@ import {
   stepMove,
   stepResize,
 } from "./resize-model";
+import { ViewStage } from "./ViewStage";
 import type { CommitOptions, Modifiers } from "./Workbench";
 
 type GenComponents = NonNullable<ComponentProps<typeof GenUI>["components"]>;
@@ -204,7 +207,7 @@ export function Canvas({
   onWidth,
   commit,
 }: Props) {
-  const t = messagesOf(locale).composer;
+  const t = composerMessages(locale);
   const h = t.handles;
   const selected = selection[0] ?? doc.root;
   const design = useRef<HTMLDivElement>(null);
@@ -1131,23 +1134,34 @@ export function Canvas({
               dir={view.dir}
               style={frameStyle}
             >
-              <div ref={design} className="wc-design" inert>
-                <GenUI
-                  key={`${key}|${ready}`}
-                  catalog={rules}
-                  components={{
-                    ...standardComponents,
-                    ...extendedComponents,
-                    ...integrated.components,
-                  }}
-                  adapters={{ ...extendedAdapters, ...integrated.adapters }}
-                  // A design document is GenUI's own format; only its arrays are typed read-only.
-                  document={shown as GenDocumentInput}
-                  politeness="off"
-                  locale={locale}
-                  // Overlays, portals and toasts stay in the frame, out of the page's top layer.
-                  contained
-                />
+              {/* The canvas is a room: `at` and `show` follow its width, not the window's. */}
+              <div ref={design} className="wc-design" data-wui-room="" inert>
+                {isView(shown) ? (
+                  <ViewStage
+                    key={`${key}|${ready}`}
+                    doc={shown}
+                    locale={locale}
+                    components={integrated.components}
+                    adapters={integrated.adapters}
+                  />
+                ) : (
+                  <GenUI
+                    key={`${key}|${ready}`}
+                    catalog={rules}
+                    components={{
+                      ...standardComponents,
+                      ...extendedComponents,
+                      ...integrated.components,
+                    }}
+                    adapters={{ ...extendedAdapters, ...integrated.adapters }}
+                    // A design document is GenUI's own format; only its arrays are typed read-only.
+                    document={shown as GenDocumentInput}
+                    politeness="off"
+                    locale={locale}
+                    // Overlays, portals and toasts stay in the frame, out of the page's top layer.
+                    contained
+                  />
+                )}
               </div>
             </div>
             <div

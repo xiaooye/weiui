@@ -1,12 +1,14 @@
 /*
  * More contrast (`prefers-contrast: more`): every border at control strength or stronger, the focus
- * ring solid, no see-through surfaces (each translucent component turns opaque in its own file).
- * Declared on `:root` and on `.dark`, so a dark subtree mixes from its own colors.
+ * ring solid, the toast and the color picker on the plain card color (each in its own file).
+ * Declared on `:root`, on `.dark` and on a region with its own theme (`themeToCss`'s `name`), so
+ * that each mixes from its own colors.
  */
 @layer wui-base {
   @media (prefers-contrast: more) {
     :root,
-    .dark {
+    .dark,
+    [data-wui-theme] {
       --wui-color-border-control: color-mix(
         in oklch,
         var(--wui-color-foreground) 65%,

@@ -1,0 +1,34 @@
+WuiCommentThreadElement	class WuiCommentThreadElement extends WuiElement<WuiCommentThreadEventMap>
+WuiCommentThreadElement.branch	branch: string
+WuiCommentThreadElement.branches	branches: boolean
+WuiCommentThreadElement.comments	comments: readonly ThreadComment[]
+WuiCommentThreadElement.content	content: ((scope: { comment: NonNullable<NonNullable<readonly ThreadRow[]> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "comment" extends keyof Each ? Each["comment"] : undefined : never : never; }) => Node | string | null | undefined) | undefined
+WuiCommentThreadElement.estimateSize	estimateSize: ((comment: ThreadComment, width: number) => number) | undefined
+WuiCommentThreadElement.family	static readonly family: Family
+WuiCommentThreadElement.firstReply	firstReply: boolean
+WuiCommentThreadElement.folds	folds: Readonly<Record<string, boolean>>
+WuiCommentThreadElement.hideHeader	hideHeader: boolean
+WuiCommentThreadElement.hideNext	hideNext: boolean
+WuiCommentThreadElement.jump	jump(...given: Parameters<CommentThreadController["jump"]>): void
+WuiCommentThreadElement.label	label: string | undefined
+WuiCommentThreadElement.onAuthor	onAuthor: ((comment: ThreadComment) => void) | undefined
+WuiCommentThreadElement.onLoadMore	onLoadMore: ((id: string) => void) | undefined
+WuiCommentThreadElement.openLevels	openLevels: number | undefined
+WuiCommentThreadElement.overscan	overscan: number
+WuiCommentThreadElement.scrollToComment	scrollToComment(...given: Parameters<CommentThreadController["scrollToComment"]>): void
+WuiCommentThreadElement.sort	sort: string
+WuiCommentThreadElement.sorts	sorts: readonly ThreadSort[] | undefined
+WuiCommentThreadEventMap	interface WuiCommentThreadEventMap extends HTMLElementEventMap
+WuiCommentThreadEventMap."author-press"	"author-press": CustomEvent<{ comment: ThreadComment; }>
+WuiCommentThreadEventMap."branch-change"	"branch-change": CustomEvent<string>
+WuiCommentThreadEventMap."folds-change"	"folds-change": CustomEvent<Readonly<Record<string, boolean>>>
+WuiCommentThreadEventMap."load-more"	"load-more": CustomEvent<{ id: string; }>
+WuiCommentThreadEventMap."sort-change"	"sort-change": CustomEvent<string>
+WuiCommentThreadEventMap.reachEnd	reachEnd: CustomEvent<unknown>
+defineCommentThread	function defineCommentThread(): void
+internal:CommentThreadController	as in core/index.sig.txt
+internal:Family	as in elements/index.sig.txt
+internal:ThreadComment	as in core/index.sig.txt
+internal:ThreadRow	as in core/index.sig.txt
+internal:ThreadSort	as in core/index.sig.txt
+internal:WuiElement	as in elements/index.sig.txt

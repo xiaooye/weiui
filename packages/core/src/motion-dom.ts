@@ -397,3 +397,109 @@ export function playMotionLayout(
   if (cleanups.size === 0) cancel();
   return cancel;
 }
+
+interface ShiftRun {
+  readonly animation: Animation;
+  readonly x: number;
+  readonly y: number;
+}
+
+/** Where a child of `container` is laid out, whatever transform it is drawn with meanwhile. */
+function laidOut(child: Element, container: HTMLElement): { x: number; y: number } | undefined {
+  const { offsetLeft, offsetTop, offsetParent, offsetWidth, offsetHeight } = child as HTMLElement;
+  if (!offsetWidth && !offsetHeight) return undefined;
+  const inside = offsetParent === container;
+  return {
+    x: offsetLeft - (inside ? 0 : container.offsetLeft),
+    y: offsetTop - (inside ? 0 : container.offsetTop),
+  };
+}
+
+/**
+ * Has the children of `container` glide to where an update has moved them. `before` is called as
+ * the update is about to change the page, `after` once it has. A child still on its way starts from
+ * where it is drawn; one that does not move is left alone.
+ */
+export function createShift(container: HTMLElement) {
+  let places = new Map<Element, { x: number; y: number }>();
+  const runs = new Map<Element, ShiftRun>();
+  const before = () => {
+    places = new Map();
+    for (const child of Array.from(container.children)) {
+      const place = laidOut(child, container);
+      if (place) places.set(child, place);
+    }
+  };
+  const stop = () => {
+    for (const { animation } of runs.values()) animation.cancel();
+    runs.clear();
+  };
+  return {
+    before,
+    after: () => {
+      const was = places;
+      // Every place is read before the first effect starts.
+      before();
+      for (const child of runs.keys()) if (child.parentElement !== container) runs.delete(child);
+      const moved = [...places].flatMap(([child, to]) => {
+        const from = was.get(child);
+        const [x, y] = from ? [from.x - to.x, from.y - to.y] : [0, 0];
+        return Math.abs(x) < 1 && Math.abs(y) < 1 ? [] : [{ child, x, y }];
+      });
+      if (moved.length === 0) return;
+      if (readMotionMode(container) !== "full") return stop();
+      for (const { child, x, y } of moved) {
+        const run = runs.get(child);
+        // What was left of the way it was on, with the easing in it.
+        const left = 1 - (run?.animation.effect?.getComputedTiming().progress ?? 1);
+        const start = { x: x + (run?.x ?? 0) * left, y: y + (run?.y ?? 0) * left };
+        run?.animation.cancel();
+        runs.delete(child);
+        if (!child.animate) continue;
+        const animation = child.animate(
+          [{ transform: `translate(${start.x}px, ${start.y}px)` }, { transform: "none" }],
+          { duration: 200, easing: "cubic-bezier(.2,.7,.3,1)", composite: "add" },
+        );
+        runs.set(child, { animation, ...start });
+        animation.onfinish = () => {
+          if (runs.get(child)?.animation === animation) runs.delete(child);
+        };
+      }
+    },
+    destroy: () => {
+      stop();
+      places.clear();
+    },
+  };
+}
+
+/**
+ * `createShift` for a runtime that says nothing before it changes the page: the children's places
+ * are kept from the last change, or the last time one of them or the container took another size.
+ * Returns what stops it.
+ */
+export function watchShift(container: HTMLElement): () => void {
+  const view = container.ownerDocument.defaultView;
+  if (!view?.MutationObserver) return () => {};
+  const shift = createShift(container);
+  const sizes = view.ResizeObserver && new view.ResizeObserver(shift.before);
+  let sized = new Set<Element>();
+  const watchSizes = () => {
+    const now = new Set<Element>([container, ...Array.from(container.children)]);
+    for (const element of sized) if (!now.has(element)) sizes?.unobserve(element);
+    for (const element of now) if (!sized.has(element)) sizes?.observe(element);
+    sized = now;
+  };
+  const changes = new view.MutationObserver(() => {
+    shift.after();
+    watchSizes();
+  });
+  shift.before();
+  watchSizes();
+  changes.observe(container, { childList: true, characterData: true, subtree: true });
+  return () => {
+    changes.disconnect();
+    sizes?.disconnect();
+    shift.destroy();
+  };
+}

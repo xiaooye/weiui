@@ -1,21 +1,30 @@
 WuiCommandPaletteElement	class WuiCommandPaletteElement extends WuiElement<WuiCommandPaletteEventMap>
+WuiCommandPaletteElement.autoFocus	autoFocus: boolean
+WuiCommandPaletteElement.closable	closable: boolean
+WuiCommandPaletteElement.embedded	embedded: boolean
 WuiCommandPaletteElement.emptyText	emptyText: string | undefined
 WuiCommandPaletteElement.family	static readonly family: Family
 WuiCommandPaletteElement.filter	filter: CommandPaletteFilter<CommandPaletteItem<string>> | undefined
+WuiCommandPaletteElement.hotkey	hotkey: string
 WuiCommandPaletteElement.inline	inline: boolean
 WuiCommandPaletteElement.items	items: readonly CommandPaletteItem<string>[]
 WuiCommandPaletteElement.label	label: string | undefined
 WuiCommandPaletteElement.loading	loading: boolean
 WuiCommandPaletteElement.loadingLabel	loadingLabel: string | undefined
+WuiCommandPaletteElement.loop	loop: boolean
 WuiCommandPaletteElement.modal	modal: boolean
+WuiCommandPaletteElement.numbered	numbered: boolean
 WuiCommandPaletteElement.onSelect	onSelect: ((item: CommandPaletteItem<string>) => void) | undefined
 WuiCommandPaletteElement.open	open: boolean
 WuiCommandPaletteElement.placeholder	placeholder: string | undefined
+WuiCommandPaletteElement.query	query: string
 WuiCommandPaletteElement.recent	recent: CommandPaletteRecent | undefined
+WuiCommandPaletteElement.showStatus	showStatus: boolean
 WuiCommandPaletteElement.to	to: string
 WuiCommandPaletteEventMap	interface WuiCommandPaletteEventMap extends HTMLElementEventMap
 WuiCommandPaletteEventMap."interact-outside"	"interact-outside": CustomEvent<MouseEvent>
 WuiCommandPaletteEventMap."open-change"	"open-change": CustomEvent<boolean>
+WuiCommandPaletteEventMap."query-change"	"query-change": CustomEvent<string>
 defineCommandPalette	function defineCommandPalette(): void
 internal:CommandPaletteFilter	as in core/index.sig.txt
 internal:CommandPaletteItem	as in core/index.sig.txt

@@ -8,6 +8,12 @@
 [Upstream repository](https://github.com/xiaooye/weiui)
 WeiUI is an accessible design system that runs natively in React, Vue, Svelte and as Web Components. Behavior, state and accessibility live once in a framework-neutral core; each runtime binds it to its own rendering, and one CSS layer of `wui-` classes and design tokens styles them all. It also ships AI interface components (conversation, prompt input, tool calls) and machine-readable component metadata for coding agents.
 
+## Reading regions
+
+`Prose` accepts a `fontFamily` (sans, serif, mono, display) and `leading` (tight, snug, normal, relaxed, loose). Serif uses local fonts or your `--wui-font-family-serif`.
+
+In React, wrap content in `<LocalTheme surface="sepia" brightness={70} warmth={30}>…</LocalTheme>`. Paper and sepia default to light, grey and black to dark; `appearance` overrides this. Both controls take 0–100. `asChild` applies the colors to one child instead of a div. WeiUI portals keep the nearest region.
+
 ## Install
 
 ```bash
@@ -84,15 +90,15 @@ Resolve bare imports through a bundler or an import map. Elements enhance the HT
 
 ## Preview workflows
 
-- [Motion and application layouts](https://ui.wei-dev.com/docs/patterns/layouts) use optional `/react/motion`, `/vue/motion`, `/svelte/motion` and `/elements/motion` entries. Reduced motion uses a short fade. Use `data-wui-motion="none"` for immediate updates.
-- [Composer](https://ui.wei-dev.com/composer) can review a restricted projection from `@weiui/genui/exchange`. Keep the original on the host and validate selected edits against its current revision. See the [file exchange guide](https://ui.wei-dev.com/docs/ai-guide).
+- [Motion and application layouts](https://ui.wei-dev.com/docs/patterns/layouts) use optional `/react/motion`, `/vue/motion`, `/svelte/motion` and `/elements/motion` entries. Reduced motion uses a short fade. Use `data-wui-motion="none"` for immediate updates. In Svelte, `Presence` renders a `<div>` around your content unless you pass a `child` snippet; React and Vue add no element.
+- [Composer](https://ui.wei-dev.com/composer) can review a restricted projection from `@weiui/genui/exchange`. Keep the original on the host and validate selected edits against its current revision. See the [design exchange guide](https://ui.wei-dev.com/docs/design-exchange).
 
 ## Documentation and agents
 
 - Documentation: https://ui.wei-dev.com
 - For language models: https://ui.wei-dev.com/llms.txt
 - MCP server for coding agents: `npx -y @weiui/mcp` ([setup](https://ui.wei-dev.com/docs/ai-guide))
-- Command line (`weiui`): `npx @weiui/cli --help`, including `weiui migrate --package-names` to move code from the old `@weiui/*` packages
+- Command line (`weiui`): `npx @weiui/cli --help`, including `npx @weiui/cli migrate --package-names` to move code from the old `@weiui/*` packages
 
 ## License
 

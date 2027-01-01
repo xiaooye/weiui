@@ -1,0 +1,47 @@
+@layer wui-elements {
+  /* A row of one track, from nothing to as tall as what it holds: nothing is measured. */
+  .wui-collapse {
+    --wui-collapse-duration: 0s;
+    display: grid;
+    grid-template-rows: 0fr;
+    visibility: hidden;
+    transition:
+      grid-template-rows var(--wui-collapse-duration) var(--wui-motion-easing-standard),
+      visibility var(--wui-collapse-duration);
+  }
+  .wui-collapse[data-still],
+  .wui-collapse[data-still] > .wui-collapse__content {
+    transition: none;
+  }
+  .wui-collapse[data-state="open"] {
+    grid-template-rows: 1fr;
+    visibility: visible;
+  }
+  @starting-style {
+    .wui-collapse[data-state="open"][data-drawn] {
+      grid-template-rows: 0fr;
+    }
+  }
+  .wui-collapse__content {
+    min-inline-size: 0;
+    min-block-size: 0;
+    overflow: hidden;
+  }
+  /* Open, and there: what reaches out of it (a focus ring, a shadow) is cut no more. */
+  .wui-collapse[data-state="open"]:not([data-still]) > .wui-collapse__content {
+    overflow: visible;
+    transition: overflow var(--wui-collapse-duration) step-end;
+    transition-behavior: allow-discrete;
+  }
+  .wui-collapse[data-state="open"][data-still] > .wui-collapse__content {
+    overflow: visible;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .wui-collapse {
+      --wui-collapse-duration: var(--wui-motion-duration-base);
+    }
+    .wui-collapse:is([data-wui-motion="reduced"], [data-wui-motion="reduced"] *) {
+      --wui-collapse-duration: 0s;
+    }
+  }
+}

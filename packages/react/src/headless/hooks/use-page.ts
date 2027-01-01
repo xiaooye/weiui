@@ -9,10 +9,11 @@ import {
   focusFirst,
   focusOrigin,
   notePresses,
+  originOf,
   partSelector,
   returnFocus,
 } from "@weiui/core";
-import { type RefObject, useEffect, useLayoutEffect, useRef } from "react";
+import { type RefObject, useCallback, useEffect, useLayoutEffect, useRef } from "react";
 
 type Ref = RefObject<HTMLElement | null>;
 
@@ -71,18 +72,41 @@ export function useScrollOutside(content: Ref, scrolled: () => void, active: boo
  * (Added 2026-12-17.)
  */
 export function useFollowing(value: unknown, run: () => unknown): void {
+  const [followed, again] = useFollowed(value, run);
+  useEffect(() => {
+    void followed;
+    return again();
+  }, [followed, again]);
+}
+
+/**
+ * `useFollowing` before the page is painted (a blueprint effect that says `beforePaint`): `run`
+ * measures the page, or moves something on it.
+ */
+export function useFollowingBeforePaint(value: unknown, run: () => unknown): void {
+  const [followed, again] = useFollowed(value, run);
+  useLayoutEffect(() => {
+    void followed;
+    return again();
+  }, [followed, again]);
+}
+
+/** `value` as it was when it last changed, and what does the latest `run`. */
+function useFollowed(
+  value: unknown,
+  run: () => unknown,
+): readonly [followed: unknown, again: () => (() => void) | undefined] {
   const latest = useRef(run);
   latest.current = run;
   // A list (`follows: list(a, b)`) is a new array each render: it changes only when an entry does
   // (by `Object.is`), else the effect would run after every render.
   const followed = useRef(value);
   if (!sameEntries(followed.current, value)) followed.current = value;
-  const current = followed.current;
-  useEffect(() => {
-    void current;
+  const again = useCallback(() => {
     const release = latest.current();
     return typeof release === "function" ? (release as () => void) : undefined;
-  }, [current]);
+  }, []);
+  return [followed.current, again];
 }
 
 /** Whether two values are one, or two lists of the same entries. */
@@ -123,7 +147,7 @@ export interface FocusMoves {
   /** Whether focus moves into the content as it opens: to its first focusable element. @default true */
   enter?: boolean;
   /** Where focus returns as it closes. @default where it was as it opened */
-  back?: Ref;
+  back?: Ref | undefined;
   /**
    * Return focus only when it went with the content — to the page itself, or still in it — and
    * not when a press or Tab has already taken it somewhere else (Core's `returnFocus`).
@@ -168,7 +192,7 @@ export function useFocusMoves(open: boolean, content: Ref, moves: FocusMoves = {
       shown.current = element;
       opened.current = true;
       if (enter === false || element === null || !allowed(askEnter, "openautofocus")) return;
-      if (!focusFirst(focusableElements(element))) element.focus();
+      focusFirst([...focusableElements(element), element]);
       return;
     }
     // Focus goes back only from an overlay that was open: not as a closed one first renders.
@@ -202,15 +226,20 @@ export function useFocusFollowsHighlight(
         : element.querySelector<HTMLElement>(
             `${partSelector(component, "item")}[data-highlighted]`,
           );
-    (item ?? element).focus();
+    focusFirst([item ?? element], false);
   }, [open, content, component, highlighted]);
 }
 
-/** A keydown listener: Tab leaves as if from `from` (the trigger), not from what is about to go. */
-export function tabFrom(from: Ref): (event: { key: string; currentTarget?: unknown }) => void {
+/**
+ * A keydown listener: Tab leaves as if from `from` (the trigger), not from what is about to go.
+ * Without one, from what had focus as the content opened.
+ */
+export function tabFrom(
+  from: Ref | undefined,
+): (event: { key: string; currentTarget?: unknown }) => void {
   return (event) => {
     if (event.key !== "Tab") return;
-    from.current?.focus();
+    (from ? from.current : originOf(event.currentTarget as Element | null))?.focus();
     // The content goes as the menu closes; until it is gone, the browser's Tab would go into it from
     // the trigger (Firefox takes an open popover's content to follow the button it opened from).
     // Out of reach for this Tab only: a runtime that keeps it on the page has it back by the next
@@ -353,15 +382,4 @@ export function focusAfterRender(target: Element | string | null | undefined): v
 /** Opens the file chooser of a native file input: its activation, as a click on it is. */
 export function openFilePicker(element: Element | null | undefined): void {
   if (element instanceof HTMLInputElement && element.type === "file") element.click();
-}
-
-/**
- * Puts `files` in a native file input, so its form submits them, where the page can build a file
- * list (`DataTransfer`). The input's own `change` is not sent: nothing was chosen.
- */
-export function setFiles(element: Element | null | undefined, files: readonly unknown[]): void {
-  if (!(element instanceof HTMLInputElement) || typeof DataTransfer !== "function") return;
-  const transfer = new DataTransfer();
-  for (const file of files) if (file instanceof File) transfer.items.add(file);
-  element.files = transfer.files;
 }

@@ -1,13 +1,29 @@
+import { PlayerDemo, ReorderDemo, SparklineDemo } from "../../../../../components/demos/PlayerDemo";
+import { SettingsDemo } from "../../../../../components/demos/PagePartsDemo";
 import { Preview } from "../../../../../components/preview/Preview";
 import { CardDemo } from "../../../../../components/demos/CardDemo";
+import { CardFlatDemo } from "../../../../../components/demos/CardFlatDemo";
 import { BadgeDemo } from "../../../../../components/demos/BadgeDemo";
 import { AvatarDemo } from "../../../../../components/demos/AvatarDemo";
 import { AvatarGroupDemo } from "../../../../../components/demos/AvatarGroupDemo";
+import { IconTileDemo } from "../../../../../components/demos/IconTileDemo";
+import { ImageDemo } from "../../../../../components/demos/ImageDemo";
+import { ListDemo } from "../../../../../components/demos/ListDemo";
+import { ListGroupDemo } from "../../../../../components/demos/ListGroupDemo";
+import { ListItemDemo } from "../../../../../components/demos/ListItemDemo";
 import { SkeletonDemo } from "../../../../../components/demos/SkeletonDemo";
+import { VirtualListDemo } from "../../../../../components/demos/VirtualListDemo";
+import { FeedCardDemo } from "../../../../../components/demos/FeedCardDemo";
+import { CommentThreadDemo } from "../../../../../components/demos/CommentThreadDemo";
+import { HeroCardDemo } from "../../../../../components/demos/HeroCardDemo";
+import { PosterDemo } from "../../../../../components/demos/PosterDemo";
+import { ShelfDemo } from "../../../../../components/demos/ShelfDemo";
+import { MediaViewerDemo } from "../../../../../components/demos/MediaViewerDemo";
+import { PagedTextDemo } from "../../../../../components/demos/PagedTextDemo";
 
 # Data Display
 
-Static surfaces for rendering information — containers, labels, identity, and loading placeholders.
+Surfaces for rendering information — containers, labels, identity, pictures, lists, and loading placeholders.
 
 ## Card
 
@@ -45,10 +61,56 @@ import { Card, CardHeader, CardContent, CardFooter, Button } from "@weiui/react"
 | `elevated`  | Default — subtle shadow, raised feel                |
 | `outlined`  | Border only, no shadow — dense layouts              |
 | `filled`    | Sunken surface — summary panels inside other chrome |
+| `flat`      | No line, no shadow — quiet blocks on a tinted page  |
+
+### Flat cards
+
+A `flat` card is padded itself, so anything can go straight into it. `CardHeader`, `CardContent` and `CardFooter` add no padding of their own there.
+
+<Preview label="Flat cards on a tinted page">
+  <CardFlatDemo />
+</Preview>
+
+```tsx
+import { Button, Card, Heading, Stack, Text } from "@weiui/react";
+
+<Card variant="flat">
+  <Stack direction="row" gap={4} alignItems="center" justifyContent="space-between">
+    <div>
+      <Heading level={3} size={5}>
+        Harbour lights
+      </Heading>
+      <Text size="sm" color="muted" numeric>
+        Chapter 4 · 12 pages left
+      </Text>
+    </div>
+    <Button color="neutral" variant="soft" size="sm">
+      Continue
+    </Button>
+  </Stack>
+</Card>
+```
+
+### A color, or a picture under it
+
+`tint` is a color that shines over the card from one corner: a service's, a cover's. `picture` fills the card behind all of its content. `scheme="dark"` keeps the card dark on a light page as well, so that words on a dark picture can be read. A picture that is the card's first child, or its last, reaches the edges and has the card's corners. In Elements the picture is a child marked `slot="picture"`.
+
+```tsx
+import { Card, CardContent, CardHeader } from "@weiui/react";
+
+<Card
+  tint="oklch(0.62 0.16 30)"
+  scheme="dark"
+  picture={<img src="/covers/harbour-lights.jpg" alt="" />}
+>
+  <CardHeader>Harbour lights</CardHeader>
+  <CardContent>Chapter 4, 12 pages left</CardContent>
+</Card>
+```
 
 ### Interactive cards
 
-Add `asChild` and wrap a link to make the entire card clickable while preserving semantics:
+Add `asChild` and wrap a link to make the entire card clickable while preserving semantics (not together with `picture`):
 
 ```tsx
 <Card variant="outlined" asChild>
@@ -242,6 +304,803 @@ Mirror a real `<Card>` while its data is in-flight:
 - Wrap the skeleton region in a parent `aria-busy="true"` and swap to real content when loaded; screen readers track the change.
 - The shimmer animation is disabled when `prefers-reduced-motion: reduce` — the skeleton remains visible as a static rectangle.
 
+## Image
+
+<Runtimes name="Image" />
+
+<RuntimeTabs component="Image" />
+
+A picture in a frame that never changes size: not while the picture is on its way, not once it is there, and not when it does not come. What lies on it, such as a badge or a progress line, is cut to its corners.
+
+<Preview label="A picture, one that did not load, and one there is none of">
+  <ImageDemo />
+</Preview>
+
+```tsx
+import { Image } from "@weiui/react";
+
+<Image
+  src="/covers/harbour-lights.jpg"
+  alt="Harbour lights"
+  placeholder="#526578"
+  ratio="3 / 4"
+  width={150}
+  badge="3 new"
+  progress={0.4}
+/>
+```
+
+### While the picture loads
+
+Give `placeholder` a color or the `data:` URL of a tiny picture (base64 JPEG, PNG, WebP, GIF or AVIF, up to 16,384 characters). The tiny picture fills the frame, blurred. Set `ratio` to reserve its space. Once decoded, the full picture fades in, or appears at once with reduced motion. There is no second request. A missing or failed picture still uses `fallback`.
+
+### Fit
+
+`ratio` gives the frame its shape. With `fit="auto"`, the default, a picture whose shape is within a tenth of the frame's fills it, and any other is shown whole. `cover` always fills the frame and cuts the picture, around `position`; `contain` always shows all of it. Goods are mostly taken on white: with `ground="white"` the rest of the frame is white, too, and their picture has no edge. Without a `ratio` the picture keeps its own shape.
+
+### When there is no picture
+
+`fallbackText` writes a name in the frame, and `fallbackTone="name"` puts one of eight colors behind it, always the same for the same name. The `fallback` slot takes anything else. With `onRetry`, a press on a picture that did not load asks for it again, and focus goes on to the next control.
+
+```tsx
+import { Image } from "@weiui/react";
+import { useState } from "react";
+
+const [tries, setTries] = useState(0);
+
+<Image
+  src={`/covers/low-tide.jpg?try=${tries}`}
+  alt="Low tide"
+  ratio="3 / 4"
+  width={150}
+  fallbackText="Low tide"
+  fallbackTone="name"
+  fallbackDirection="vertical"
+  onRetry={() => setTries(tries + 1)}
+/>
+```
+
+### On the picture
+
+`badge` is a few words in the top corner, a button once `onBadge` is given. `progress` draws how far the reader has got along the bottom edge. The children are a layer of your own, as large as the picture: a press goes through it, except on a control in it. `scrim` darkens the picture under that layer. In Elements, write the layer yourself, as `<span data-part="layer">`.
+
+```tsx
+import { Button, Image } from "@weiui/react";
+
+<Image src="/stills/pilot.jpg" alt="" ratio="16 / 9" scrim={0.4}>
+  <Button style={{ position: "absolute", insetBlockEnd: 12, insetInlineStart: 12 }}>
+    Play Pilot
+  </Button>
+</Image>
+```
+
+### Image props
+
+<ApiReference component="Image" />
+
+### Accessibility
+
+- `alt` says what the picture shows, and what stands in for a missing one keeps it. Beside a title that says the same, leave it empty: screen readers then pass over the picture.
+- `badge` is read as its own text. `progress` is not read, so say it in words beside the picture.
+- With reduced motion the picture is simply there, instead of fading in.
+
+## List
+
+<Runtimes name="List" />
+
+<RuntimeTabs component="List" />
+
+Items one above another. The rows share their columns, so that times, sizes and buttons at the end stand on one line all the way down, with a thin line between one row and the next. `density` is the room a row takes: `dense` for a line of text, `comfortable` for a picture beside two lines, `relaxed` for longer text.
+
+<Preview label="Swipe a row, hold a finger on it, or right click it">
+  <ListDemo />
+</Preview>
+
+```tsx
+import { Bookmark, MoreHorizontal } from "@weiui/icons/react";
+import {
+  Button,
+  Image,
+  List,
+  ListItem,
+  Menu,
+  MenuContent,
+  MenuContextTrigger,
+  MenuItem,
+  MenuTrigger,
+} from "@weiui/react";
+import { useState } from "react";
+
+const [saved, setSaved] = useState(false);
+const save = {
+  label: saved ? "Remove from saved" : "Save",
+  icon: <Bookmark />,
+  on: saved,
+  onSelect: () => setSaved(!saved),
+};
+
+<List label="Episodes">
+  <Menu align="end">
+    <MenuContextTrigger asChild>
+      <ListItem
+        href="/episodes/pilot"
+        title="Pilot"
+        description="The harbour master finds a map nobody drew."
+        descriptionLines={1}
+        leading={<Image src="/stills/pilot.jpg" alt="" ratio="16 / 9" width={88} />}
+        meta="42 min"
+        swipeStart={save}
+        trailing={
+          <>
+            <MenuTrigger asChild>
+              <Button variant="ghost" color="neutral" iconOnly aria-label="More for Pilot">
+                <MoreHorizontal />
+              </Button>
+            </MenuTrigger>
+            <MenuContent narrow="sheet" title="Pilot">
+              <MenuItem icon={save.icon} onSelect={save.onSelect}>
+                {save.label}
+              </MenuItem>
+            </MenuContent>
+          </>
+        }
+      />
+    </MenuContextTrigger>
+  </Menu>
+  <ListItem href="/episodes/low-water" title="Low water" meta="39 min" read />
+</List>
+```
+
+### An order the reader changes
+
+With `onReorder` a reader moves an item by its `handle`: with a finger or a mouse, the list scrolling on near its ends, or with the arrow keys, Home and End on the handle, which says where the item went. Put your data in the order it tells you. For swiping one away give the item a `swipeEnd`.
+
+<Preview label="A list in the reader's order">
+  <ReorderDemo />
+</Preview>
+
+```tsx
+import { List, ListItem } from "@weiui/react";
+
+const songs = ["Low water", "Morning boat", "Lamps"];
+
+<List label="Up next" onReorder={({ from, to }) => console.log(from, to)}>
+  {songs.map((title) => (
+    <ListItem key={title} title={title} handle />
+  ))}
+</List>
+```
+
+### List props
+
+<ApiReference component="List" />
+
+### Accessibility
+
+- Name the list with `label`. A screen reader then says the name and how many items there are.
+- With nothing to show, render an [EmptyState](/docs/components/feedback#emptystate) instead of an empty list.
+- For hundreds of rows, put the same `ListItem` in a [VirtualList](/docs/components/data-display#virtuallist). Its rows share no columns: give each the same `metaWidth` and `trailingWidth`. `metaWidth` is that of the text: `4ch` has room for four digits.
+
+## ListItem
+
+<Runtimes name="ListItem" />
+
+<RuntimeTabs component="ListItem" />
+
+One item: a row of a list, a setting, what a card holds. Its title is a link with `href` or a button with `onSelect`, and a press anywhere on the item is a press on the title. Controls in the slots (`leading`, `meta`, `trailing`, and the children below them) are never inside that link, so each keeps its own press.
+
+`variant="row"` is inset from its edges, with a thin line over it; `unlined` leaves the line out, for rows that a picture at their start keeps apart. `expanded` says of a row that opens something whether that is open. A link to another site opens in a new tab; `external` says so where `href` does not tell. `variant="bare"` draws nothing: a picture, the title under it, and a last line of small text. `variant="cover"` is its `leading`, a picture, with the words on it.
+
+<Preview label="Bare items as covers">
+  <ListItemDemo />
+</Preview>
+
+```tsx
+import { Image, ListItem } from "@weiui/react";
+
+<ListItem
+  variant="bare"
+  href="/books/harbour-lights"
+  title="Harbour lights"
+  titleLines={2}
+  leading={<Image src="/covers/harbour-lights.jpg" alt="" ratio="3 / 4" progress={0.9} />}
+  meta="12 pages left"
+/>
+```
+
+### States
+
+- `selected` is the one open beside the list. It is tinted, and a screen reader says "Open now" after its title. A bare one in a `ScrollArea` along the line has a ring around its picture instead; a `Card variant="filled"` around that is a sunken ground.
+- `current` is what plays or runs now. Its title takes the accent color.
+- `read` was opened before. Its title is fainter.
+- `status` draws a dot before the description, green, amber or gray, for how the thing itself is. Say it in words there as well.
+- `color="warning"` needs a look. Say why in `description`: the color alone does not.
+- `disabled` can be neither chosen nor swiped.
+
+### Swipes
+
+`swipeStart` and `swipeEnd` each take `{ label, icon, on, onSelect }`: what moving the item towards the end or the start of the line does, by finger or pen. Let go past three tenths of its width and it is done; slide it back first and nothing happens. `on` says that it is in force already, and that doing it again takes it back.
+
+The page still scrolls when a finger moves up or down, and a finger held still opens the item's menu. A mouse, a keyboard and a screen reader cannot swipe, so put the same actions in that [menu](/docs/components/overlays#context-menu), as the list above does.
+
+In Elements, `swipeStart` and `swipeEnd` are properties, set from a script, not attributes. What goes below the rest of the item is written in a `<div data-part="content">` there.
+
+### ListItem props
+
+<ApiReference component="ListItem" />
+
+### Accessibility
+
+- The title comes first in the reading order, whatever is drawn before it. Tab goes from it to the controls in the slots.
+- `current` sets `aria-current` on the title.
+- With reduced motion a swiped item follows the finger, and is back at once when it is let go.
+
+## ListGroup
+
+<Runtimes name="ListGroup" />
+
+<RuntimeTabs component="ListGroup" />
+
+Items that belong together, under a name, on one raised surface: the settings of one thing, or the accounts that are signed in.
+
+<Preview label="A group of settings">
+  <ListGroupDemo />
+</Preview>
+
+```tsx
+import { ListGroup, ListItem, Switch } from "@weiui/react";
+import { useState } from "react";
+
+const [subtitles, setSubtitles] = useState(true);
+
+<ListGroup label="Playback">
+  <ListItem title="Quality" meta="1080p" href="/settings/quality" />
+  <ListItem
+    title="Subtitles"
+    description="Shown when the spoken language is not yours."
+    trailing={
+      <Switch
+        aria-label="Subtitles"
+        checked={subtitles}
+        onChange={(event) => setSubtitles(event.target.checked)}
+      />
+    }
+  />
+</ListGroup>
+```
+
+Values (`meta`) and what follows them (`trailing`) stand in two columns that all the rows share. A row with a control and no `meta`, a row of choices for one, takes the room it needs and leaves the others theirs.
+
+In Elements, write the items in a `<div data-part="items">`.
+
+### Settings
+
+With `checked` a ListItem is a switch: a press anywhere on it asks for the other state. `value` says what a setting is now, `chevron` that a press goes on from here, and `trailing` holds a button of its own.
+
+<Preview label="Settings">
+  <SettingsDemo />
+</Preview>
+```tsx
+import { Button, ListGroup, ListItem } from "@weiui/react";
+
+<ListGroup label="Notifications" description="Sent once a day at most.">
+  <ListItem title="By mail" checked onCheckedChange={(on) => console.log(on)} />
+  <ListItem title="Time" value="08:00" chevron onSelect={() => console.log("time")} />
+  <ListItem title="Help" href="/help" chevron />
+  <ListItem title="Test message" trailing={<Button size="sm">Send</Button>} />
+</ListGroup>
+```
+
+For one of several give a ListItem its `options`, the `choice` and `onChoiceChange`: few short ones stand side by side where there is room, others open in the browser's own list, a press anywhere on the row. Set `arrived` on the ListItem or the ListGroup a reader came for, from a link or a search: it scrolls into view and is marked for a moment.
+
+### ListGroup props
+
+<ApiReference component="ListGroup" />
+
+### Accessibility
+
+- `label` names the list for a screen reader too. Where it is a heading of the page, put a `Heading` in the `label` slot.
+- A row that holds one switch needs no `onSelect`. The switch is then its only control, named after the row.
+
+## IconTile
+
+<Runtimes name="IconTile" />
+
+<RuntimeTabs component="IconTile" />
+
+An icon on a small ground of its color: the sign of a service, or of a group of settings. `color` is any CSS color, and the icon on it is white: pick one dark enough for that. `variant="soft"` leaves the color to the icon alone. It comes in 18, 38 and 48 pixels (`size`), as a rounded box or a circle (`shape`).
+
+<Preview label="Signs of settings">
+  <IconTileDemo />
+</Preview>
+
+```tsx
+import { Bell, Globe } from "@weiui/icons/react";
+import { IconTile, ListGroup, ListItem } from "@weiui/react";
+
+<ListGroup label="This device">
+  <ListItem
+    title="Language"
+    meta="English"
+    href="/settings/language"
+    leading={
+      <IconTile color="#0a7d5a">
+        <Globe />
+      </IconTile>
+    }
+  />
+  <ListItem
+    title="Notifications"
+    description="On for replies"
+    status="success"
+    href="/settings/notifications"
+    leading={
+      <IconTile variant="soft">
+        <Bell />
+      </IconTile>
+    }
+  />
+</ListGroup>
+```
+
+<ApiReference component="IconTile" />
+
+It is decoration, and a screen reader passes it by: write what it stands for beside it.
+
+## VirtualList
+
+<Runtimes name="VirtualList" />
+
+<RuntimeTabs component="VirtualList" />
+
+A list of hundreds or thousands of rows, of which only those near the view are on the page. It stands in a [ScrollArea](/docs/components/layout#scrollarea), in one column or in several. A row is as tall as it needs to be. When a picture above the view comes late and makes its row taller, what the reader is looking at does not move.
+
+<Preview label="A thousand logbooks, under a heading for each decade">
+  <VirtualListDemo />
+</Preview>
+
+```tsx
+import { ListItem, ScrollArea, VirtualList } from "@weiui/react";
+
+const episodes = Array.from({ length: 1200 }, (_, at) => ({
+  id: `episode-${at + 1}`,
+  title: `Episode ${at + 1}`,
+}));
+
+<ScrollArea label="Episodes" restoreKey="episodes">
+  <VirtualList
+    label="Episodes"
+    count={episodes.length}
+    getKey={(index) => episodes[index]?.id ?? index}
+    estimateSize={44}
+  >
+    {({ index }) => (
+      <ListItem title={episodes[index]?.title} href={`#${episodes[index]?.id}`} />
+    )}
+  </VirtualList>
+</ScrollArea>
+```
+
+`getKey` gives each row its ID, so that rows that come in before the others are known as new. Without it a row is known by its index, which is right only for a list that never changes. `estimateSize` is how tall a row is taken to be until it has been measured: a number, or a function of its index and the width of its column. The nearer the guess, the steadier the scroll bar.
+
+### Columns
+
+`lanes={3}` makes three columns. With `minLaneWidth` there are as many as fit, `maxLanes` at most. `gap` is the room between two columns, in pixels, and `rowGap` that between two rows. Each new row goes to the shortest column, and stays in it: with cards of unequal height this is a masonry wall, and [FeedCard](/docs/components/data-display#feedcard) shows one. Rows that are measured late never move what is being read; the columns start level again as the reader comes back to the top. When the window changes how many columns there are, the row the reader was at is still at the top. In an AppShell the list tells where its columns end, so that a pane that opens over them leaves whole ones. A row that `isWide` names takes all columns and goes with the others: a large first card.
+
+### Headings
+
+A row that `isHeading` names takes all columns, and stays at the top of the view for as long as the rows under it show. While it is held there it has the background of the page, and always in a browser that cannot tell: on another one, set `--wui-virtual-list-surface` on the list.
+
+### Going to a row
+
+`scrollToKey` brings a row into view, by the least scrolling that shows it, or to the top with `{ align: "start" }` and to the middle with `"center"`. `{ focus: true }` moves the focus there as well.
+
+```tsx
+import { Button, ScrollArea, VirtualList, type VirtualListHandle } from "@weiui/react";
+import { useRef } from "react";
+
+const list = useRef<VirtualListHandle>(null);
+
+<Button onClick={() => list.current?.scrollToKey("episode-600")}>Episode 600</Button>
+<ScrollArea label="Episodes" maxHeight={320}>
+  <VirtualList ref={list} count={1200} getKey={(index) => `episode-${index + 1}`}>
+    {({ index }) => `Episode ${index + 1}`}
+  </VirtualList>
+</ScrollArea>
+```
+
+It is on the component's `ref` in React and Vue, on its instance in Svelte (`bind:this`), and on the element itself in Elements. There a row is what the `content` property gives: a function of `{ index }` that returns a node.
+
+### VirtualList props
+
+<ApiReference component="VirtualList" />
+
+### Accessibility
+
+- It is a list, and each row says which one of how many it is, though most are not on the page. Name it with `label`.
+- With focus in a row, Arrow Up and Arrow Down go to the row before or after, Arrow Left and Arrow Right to the nearest one in the next column, Page Up and Page Down go a screen, and Home and End to the first row and the last. What stands above the list comes into view along with the first row. Focus only moves: Enter opens.
+- The row that has the focus stays on the page, however far the list is scrolled.
+- A screen reader reads the rows in the order of the data, whatever column they stand in.
+- With nothing to show, render an [EmptyState](/docs/components/feedback#emptystate) instead of an empty list.
+
+## FeedCard
+
+<Runtimes name="FeedCard" />
+
+<RuntimeTabs component="FeedCard" />
+
+One entry of a feed: who wrote it, its title, a text that folds, its pictures or its clip, small facts and what can be done with it. A press anywhere on it is that of its title, as in a [ListItem](/docs/components/data-display#listitem); the controls in its slots keep theirs, and it swipes the same way.
+
+<Preview label="A wall of four hundred entries">
+  <FeedCardDemo />
+</Preview>
+
+```tsx
+import { Avatar, Button, FeedCard, Image } from "@weiui/react";
+
+<FeedCard
+  density="tile"
+  title="The harbour freezes over"
+  href="/entries/12"
+  author="Mara Holt"
+  time="2 hours ago"
+  avatar={<Avatar name="Mara Holt" size="sm" />}
+  text="The first boats are stuck, and the ferry waits outside the breakwater."
+  textLines={3}
+  mediaRatio={3 / 2}
+  media={<Image src="/ice.webp" alt="Boats in the ice" fit="cover" />}
+  facts="128 points"
+  actions={<Button size="sm" variant="ghost">Save</Button>}
+/>
+```
+
+### Densities
+
+`row` is a line of a list with a small picture at its end, `tile` a card of a wall with its picture over the words, and `full` one entry at reading width with its picture large. `tile` and `full` are surfaces of their own: do not put them in a Card. Each is laid out by the width it has itself. A `row` is dense: its picture is 72 to 96 pixels wide (`mediaWidth`), and its buttons stand on the line of its facts. `plain` leaves out the surface and its padding, and `headingLevel` makes the title a heading, both for an article that is open.
+
+### Text and media
+
+With `textLines` the text is folded to that many lines. A longer one gets its button on the last of them, so nothing moves when it appears. The place of the `media` has the shape `mediaRatio` gives it before a picture is there. Two pictures share it, of three the first is the large one, and from four on four show: say how many are left in `mediaLabel`, which also takes the length of a clip. `flushMedia` has the media of a `tile` reach the card's edges, and `titleRoom` keeps a number of lines for the title, so that cards beside each other end level.
+
+What fills the `cover` slot lies over the card and hides the rest at the same size: an entry that was put away, with a way back.
+
+### FeedCard props
+
+<ApiReference component="FeedCard" />
+
+## CommentThread
+
+<Runtimes name="CommentThread" />
+
+<RuntimeTabs component="CommentThread" />
+
+Comments and the answers to them, however deep and however many: only those near the view are on the page. It stands in a [ScrollArea](/docs/components/layout#scrollarea).
+
+<Preview label="Eighty threads, up to six deep">
+  <CommentThreadDemo />
+</Preview>
+
+```tsx
+import { CommentThread, ScrollArea } from "@weiui/react";
+
+<ScrollArea label="Comments" maxHeight={480}>
+  <CommentThread
+    comments={[
+      {
+        id: "1",
+        author: "Mara",
+        text: "It froze in one night.",
+        replies: [{ id: "2", author: "Jon", text: "As it did in 1963.", writer: true }],
+        more: 12,
+      },
+    ]}
+    onLoadMore={(id) => console.log("load the answers to", id)}
+  />
+</ScrollArea>
+```
+
+Give a new array when comments come in: the same objects are not read again. `more` says how many answers are not there yet, `onLoadMore` brings them, and `loading` says that they are on their way. `openLevels` folds what is deeper until the reader opens it. The children are the words of one comment, a function of its `comment`; `avatar` and `actions` are functions as well.
+
+`sorts` offers orders. One with `compare` is put in order here, at every level; without it, order the comments yourself in `onSortChange`. `scrollToComment(id)`, on its reference, opens what a comment is folded into and goes to it. `firstReply` shows only the first answer at first. `branches` lets a reader see one branch alone, with a way back. `onAuthor` takes over a press on a name, and `byline` holds what stands after it: a floor, a tag, a small button. In React only the comments that changed are drawn again, as long as the functions you give stay the same.
+
+### CommentThread props
+
+<ApiReference component="CommentThread" />
+
+### Accessibility
+
+- A line beside a comment folds its branch; the button under the comment does the same for the keyboard and a screen reader.
+- With focus in the thread, N goes to the next comment that answers none, and P to the one before. The arrow keys go from row to row.
+- Who a comment answers is always read, and shown where there is no room for all the lines.
+
+## HeroCard
+
+<Runtimes name="HeroCard" />
+
+<RuntimeTabs component="HeroCard" />
+
+The card a page opens with: a picture as its ground, a large title, a few words, how far along it is, and up to three things to do.
+
+<Preview label="What to continue with">
+  <HeroCardDemo />
+</Preview>
+
+```tsx
+import { Button, HeroCard, Image } from "@weiui/react";
+
+<HeroCard
+  title="Harbour lights"
+  description="The harbour master finds a map."
+  progress={0.4}
+  progressLabel="12 minutes left"
+  picture={<Image src="/harbour.webp" alt="" fit="cover" priority />}
+  actions={<Button size="lg">Continue</Button>}
+/>
+```
+
+Its letters and its room grow with its own width, from a phone's to that of a wall screen. A cover that is to be seen whole goes in `leading`, and `soft` makes the picture behind it a ground of colour. `size="md"` is as tall as its words. Without a picture, `tint` gives the ground a color. Its default content stands below, across the card. In an `md` card the cover stands beside the words however narrow it is, as wide as `leadingWidth`. `logo` shows the name as a picture; the title is still what is read. `end` shows at the end of a wide card only.
+
+### HeroCard props
+
+<ApiReference component="HeroCard" />
+
+## PosterCard
+
+<Runtimes name="PosterCard" />
+
+<RuntimeTabs component="PosterCard" />
+
+An upright cover: a game, a film, a book. The picture fills its frame. Without one, and while it loads, a cover drawn from the title stands there, in a color the title always has.
+
+```tsx
+import { Button, Image, PosterCard } from "@weiui/react";
+
+<PosterCard
+  title="Harbour lights"
+  description="Played yesterday"
+  href="/games/12"
+  progress={0.4}
+  badge="New"
+  picture={<Image src="/cover.webp" alt="" fit="cover" />}
+  action={<Button size="sm">Play</Button>}
+/>
+```
+
+A press anywhere is that of the title. With an `action`, a press on the cover is the action's: it shows itself under a pointer or with the focus. `trailing` holds the button of a menu, `titleAt="on"` puts the title on the cover, and `ratio` gives it another shape. If a picture fails, leave `picture` out.
+
+A touch screen has no pointer to hover: `showAction` has the action always seen. `controls` holds buttons that stay at the cover's lower end, `aside` a score or a mark at the end of the title's line, and the children are quiet lines below, one each: an author, when it is on, how far. `stills` holds pictures a finger swipes through and a mouse shows one after the other; a press on them is still that of the cover. `titleRoom` keeps lines for the title, so that a row ends level. `read` makes the title fainter, and with `lift` the cover rises a little under a pointer.
+
+<Preview label="A film, a series and a book">
+  <PosterDemo />
+</Preview>
+
+```tsx
+<PosterCard
+  title="The last boat in"
+  aside="8.1"
+  picture={<Image src="/film.webp" alt="" fit="cover" />}
+  stills={["/film-1.webp", "/film-2.webp"].map((src) => <Image key={src} src={src} alt="" fit="cover" />)}
+  controls={<><Button size="sm">Stills</Button><Button size="sm">Play</Button></>}
+/>
+
+<PosterCard title="A dry rope" titleRoom={2} progress={0.4}>
+  <span>Mara Holt</span>
+  <span>40% read</span>
+</PosterCard>
+```
+
+### PosterCard props
+
+<ApiReference component="PosterCard" />
+
+## Shelf
+
+<Runtimes name="Shelf" />
+
+<RuntimeTabs component="Shelf" />
+
+Covers in as many columns as fit, in sections that fold. Only those near the view are on the page. It stands in a [ScrollArea](/docs/components/layout#scrollarea).
+
+<Preview label="Three hundred covers in two sections">
+  <ShelfDemo />
+</Preview>
+
+```tsx
+import { PosterCard, ScrollArea, Shelf } from "@weiui/react";
+
+<ScrollArea label="Games" maxHeight={560}>
+  <Shelf
+    label="Games"
+    minItemWidth={150}
+    sections={[
+      { id: "browser", items: ["Harbour lights", "Low water"] },
+      { id: "desk", title: "On the desk", collapsible: true, items: ["Ice"] },
+    ]}
+  >
+    {({ id }) => <PosterCard title={id} />}
+  </Shelf>
+</ScrollArea>
+```
+
+A section names its entries by their IDs, and the children draw one of them. The heading of a section stays at the top while its covers show. `folds` holds what is folded, to be kept for the next visit; `scrollToKey(id)` opens a folded section first. Give new arrays when entries change.
+
+In one column it is the contents of a book: thousands of chapters, volumes that fold. The section of `current` stays open, and the list opens with that chapter in its middle.
+
+```tsx
+import { ListItem, ScrollArea, Shelf } from "@weiui/react";
+
+<ScrollArea label="Contents" maxHeight={480}>
+  <Shelf
+    label="Contents"
+    lanes={1}
+    gap={0}
+    estimateSize={() => 44}
+    current="12"
+    sections={[
+      { id: "one", title: "Part one", collapsible: true, folded: true, items: ["1", "2"] },
+      { id: "two", title: "Part two", collapsible: true, items: ["11", "12"] },
+    ]}
+  >
+    {({ id }) => (
+      <ListItem density="dense" title={`Chapter ${id}`} read={Number(id) < 12} current={id === "12"} />
+    )}
+  </Shelf>
+</ScrollArea>
+```
+
+### Shelf props
+
+<ApiReference component="Shelf" />
+
+## MediaViewer
+
+<Runtimes name="MediaViewer" />
+
+<RuntimeTabs component="MediaViewer" />
+
+Pictures as large as the window. It stands in a [Dialog](/docs/components/overlays#dialog) of `size="screen"`, which holds the focus, or in any box with a height.
+
+<Preview label="Press a picture">
+  <MediaViewerDemo />
+</Preview>
+
+```tsx
+import { Dialog, DialogContent, MediaViewer } from "@weiui/react";
+
+<Dialog defaultOpen>
+  <DialogContent size="screen" swipeable={false} aria-label="Pictures">
+    <MediaViewer
+      items={[
+        { id: "1", src: "/harbour.webp", alt: "The harbour at dawn", ratio: 1.5 },
+        { id: "2", src: "/ice.webp", alt: "Boats in the ice", ratio: 0.8 },
+      ]}
+      onClose={() => console.log("closed")}
+      rail
+    />
+  </DialogContent>
+</Dialog>
+```
+
+Two fingers, a double tap or the wheel make a picture larger about the point they are at; one finger then moves it. Otherwise a finger turns to the next, or pulls it down to close it. While a finger moves, nothing is rendered: only the `transform` of the picture changes.
+
+### Layouts
+
+`single` shows one after the other, `spread` two side by side (a wide one alone, and the first with `coverAlone`), and `strip` one below the other, which scrolls. `rtl` has the next one at the left. Set `--wui-media-viewer-column` for the width of a strip and `--wui-media-viewer-row-gap` for the room between its pictures. `stripSpeed` has a strip go on by so many pixels a second, and wait as the text of a [PagedText](/docs/components/data-display#pagedtext) does; `paused` holds the slideshow as well.
+
+`panes` has a `single` page read in parts, in the order of reading: `halves` divides a wide one only, `rows` any in two, and `quarters` in four. Two fingers, a double tap or the wheel with Ctrl widen a strip, and what is under the finger stays there; `scale` is how wide it is. With `stripStep={0.5}` a press at a side and Page Down go half a screen. `pages` shows the button that opens the grid of all pictures, and `overview` says whether that is open.
+
+### What the host decides
+
+- `preload`: how many on either side are loaded ahead, 0 for none. What is farther away is taken off the page. A strip counts views: 0 loads what is seen.
+- `ambient`: a soft blur of the picture itself behind it, from its `thumbnail`; the `ground` slot stands in with a small picture of your own.
+- `chrome`: whether the buttons and words over the pictures show, for you to hold. `chromeDelay` has them go by themselves after so many milliseconds, and while a picture is larger. `framed` stands the picture between the bars on a large screen. The room kept is as tall as what stands in the bars, whatever you put there.
+- `top` and `bottom` draw a whole bar yourself, `count` only the number; each is given `item`, `index`, `pane` and `panes`. `thumb` draws a small picture of the rail. A single picture has no number.
+- `defaultPlace` and `onPlaceChange`: which picture, which part of it and which share of a long one the reader is at, to be kept and given back; `goTo(at, { pane, share })` on the reference goes there.
+- `apart`: the IDs of pictures that stand alone in a `spread`; those after them pair anew.
+- `stripGap` is the room between the pictures of a strip, and `getScroller()` the element that scrolls. `stripStart` and `stripEnd` are the room for the bars over its first picture and under its last; with `framed` that is as tall as they are.
+- `origin`: the element a picture was opened from. It comes out of that and goes back into it.
+- Children: draw a picture yourself, for its `item` and `index`. `overlay` lies exactly over a picture (a translation), `caption` and `actions` over all of them.
+- `onTap`: a single press, at a share of the width and height. Return `true` to take it over. `tapSides` turns at the sides. With `quickTap` a press is answered at once and a second one is another press, not a larger picture, for who goes on by pressing. `onLargeChange` says whether a picture is larger.
+- `onPastEnd`: a turn past an end, for another chapter.
+
+### MediaViewer props
+
+<ApiReference component="MediaViewer" />
+
+### Accessibility
+
+- Arrow Left and Right turn, Home and End go to the ends, plus and minus change the size, 0 fits it again, and Escape goes back a step. Once larger, the arrow keys move the picture.
+- The scrubber leads to every picture with one stop of the Tab key; the rail is for the pointer.
+- The number is read as it changes. Give every picture an `alt`.
+- With reduced motion nothing glides.
+
+## PagedText
+
+<Runtimes name="PagedText" />
+
+<RuntimeTabs component="PagedText" />
+
+A long text to read, a chapter at a time: as pages, as two side by side, or as one scroll. Give it a height.
+
+<Preview label="Twelve chapters, with marks and another size of letters">
+  <PagedTextDemo />
+</Preview>
+
+```tsx
+import { PagedText } from "@weiui/react";
+
+<div style={{ height: 480 }}>
+  <PagedText
+    label="Harbour lights"
+    chapters={[
+      {
+        id: "1",
+        title: "Fog",
+        blocks: [
+          { id: "1-1", text: "It froze in one night." },
+          { id: "1-2", kind: "picture", src: "/ice.webp", alt: "Boats in the ice", ratio: 1.5 },
+        ],
+      },
+      { id: "2", title: "Ice" },
+    ]}
+    onNeed={(chapter) => console.log("load", chapter)}
+    onPlaceChange={(place) => console.log("keep", place)}
+  />
+</div>
+```
+
+The browser sets each chapter in columns as tall as the view, so the pages are right with any font, size and line height. To turn moves that row and renders nothing. The chapters before and after are laid out as well: one without `blocks` is asked for with `onNeed`.
+
+### The place of the reader
+
+A place is a chapter, a block and how many signs into it, so it holds whatever the letters are. `onPlaceChange` gives it as the reader comes to rest; keep it, and give it back as `defaultPlace`. `onProgress` says the page, the share of the chapter and the signs that are left. On the reference are `goTo(place)`, `goToShare(chapter, share)` and `turn(1)`. The second argument of `onPlaceChange` says why: `hand`, `auto` (by itself), `voice`, `goTo`, or `layout`, when only the letters or the size changed. As a rule only the first two are worth keeping. In a scroll the place is the line at the top of the view, or farther down with `line`, such as `0.33`.
+
+### Going on by itself
+
+`pace`, in signs a minute, has the text go on: a scroll moves evenly, and pages turn after as long as their signs take. `speed` is the same in pixels a second. It waits while a finger is down, words are selected, a menu is open or the page is hidden, and for 1.2 seconds after the reader scrolled or pressed a key. `paused` has it wait for as long as you say. It goes on into the next chapter, and at the end it stops and calls `onPastEnd(1)`. With reduced motion it goes on by whole views.
+
+### Marks, search and voice
+
+`marks`, `hits` and `spoken` are pieces of blocks (`chapter`, `block`, `from`, `to`). They are drawn over the words without touching them, by the browser's own highlights where it has them. The pages follow `spoken`, but for four seconds after the reader turned by hand. The `selection` slot shows what can be done with selected words; it has their `text` and `spans`, ready to be marks. `onPress` gives the place of the letter that was pressed; answer `true` and nothing is turned, to read aloud from there. The `title` of a mark shows as the mouse rests on it. `onPress` and `onMiddle` are also given where in the view that was (`x` and `y`, 0 to 1) and whether by `mouse`, `touch` or `pen` (`pointer`).
+
+### Setting
+
+`fontSize`, `lineHeight`, `fontFamily`, `measure` (letters to a line) and `margin` set the page; its colors are the theme's. A Chinese chapter begins its paragraphs two letters in, unless `indent` says otherwise. Set `lang` for the right line breaks. `tapZones="forward"` turns forward at both sides, for one hand. The children draw a block's words themselves, for a link or a note: keep its letters those of `text`, or places and marks no longer fit. `fontFamily` can be `sans` or `serif`, the theme's. Where the name of a chapter is to be spoken, marked or set in two sizes, give it as a first block of `kind: "title"`. A picture without a `ratio` tells its shape once it is there, and the line that is read stays where it is.
+
+### PagedText props
+
+<ApiReference component="PagedText" />
+
+### Accessibility
+
+- With focus in the text, Arrow Left and Right, Page Up and Down and Space turn; Home and End go to the ends of the chapter.
+- A screen reader reads the whole chapter on, whatever page shows. A link reached by the Tab key brings its page.
+- With reduced motion the pages change at once.
+
+## ReaderProgress
+
+<Runtimes name="ReaderProgress" />
+
+<RuntimeTabs component="ReaderProgress" />
+
+The lowest line of a reader: the chapter, what is left, how far it is, and all of the text as a thread. With `onSeek` the thread can be pulled: it says where that would be (`formatValue`) and goes there once it is let go. `quiet` leaves only the thread. `onPull` is called as it is pulled, and with nothing once it is let go. `step` is the least it moves by, for a book of many chapters.
+
+```tsx
+import { ReaderProgress } from "@weiui/react";
+
+<ReaderProgress
+  value={0.42}
+  chapter="Chapter 12"
+  remaining="8 minutes left in this chapter"
+  formatValue={(value) => `Chapter ${Math.floor(value * 30) + 1}`}
+  onSeek={(value) => console.log("go to", value)}
+/>
+```
+
+### ReaderProgress props
+
+<ApiReference component="ReaderProgress" />
+
 ## When to use which
 
 | Need                                 | Use                              |
@@ -250,7 +1109,110 @@ Mirror a real `<Card>` while its data is in-flight:
 | Show a count, status, or category    | **Badge**                        |
 | Identify a person or entity          | **Avatar** (or **AvatarGroup**)  |
 | Hint that content is loading         | **Skeleton**                     |
+| Show a picture that may come late, or not at all | **Image**            |
+| Show entries one above another       | **List** with **ListItem**       |
+| Show hundreds of them, or more       | **VirtualList** in a **ScrollArea** |
+| Group a few settings or accounts     | **ListGroup** with **ListItem**  |
+| Give a service or a setting its sign | **IconTile**                    |
 | A transient foreground alert         | See [Feedback](/docs/components/feedback) → Alert |
 | A dismissible pill with actions      | See [Chip](/docs/components/toast-chip-progress#chip) |
 
 Avoid using a Card as a page section — semantic `<section>` with a heading is cheaper and more accessible. Reach for Card when you need the visual affordance of "grouped, separable unit" (e.g. a list of projects, feed items).
+
+## MediaBar
+
+<Runtimes name="MediaBar" />
+
+<RuntimeTabs component="MediaBar" />
+
+What plays, in one bar: its cover, its name, how far it is and a few buttons. A press opens the player (`onOpen`), a swipe sideways asks for `onPrevious` or `onNext`, and in an AppShellDock a pull upwards opens it too. Give both `position` and `rate` only as playing starts, stops or jumps: they go on by themselves, and nothing renders meanwhile.
+
+<Preview label="A player">
+  <PlayerDemo />
+</Preview>
+
+```tsx
+import { Button, MediaBar } from "@weiui/react";
+
+<MediaBar title="Low water" description="The Lamps" position={30} duration={180} rate={1} showTime onOpen={() => {}} onNext={() => {}}>
+  <Button variant="ghost">Pause</Button>
+</MediaBar>
+```
+
+On a computer the main buttons go in `middle`, and stay in the middle; `aside` stands beside the title, for a heart, and `coverSize` makes the cover larger. The line ends before the buttons, or goes the whole way under a `middle`; a pointer over it is shown the time. Give another `trackKey` for something else to play: its clock is set anew, and the buttons keep their focus. `formatValueText` says a time in words for a screen reader.
+
+<ApiReference component="MediaBar" />
+
+## Lyrics
+
+<Runtimes name="Lyrics" />
+
+<RuntimeTabs component="Lyrics" />
+
+The words of a song. The line that is sung stays where the eye is until the reader scrolls, with a button back; a press on a line goes there. Lines may have a `translation` and the time of each of their `words`; without times they simply stand there.
+
+```tsx
+import { Lyrics } from "@weiui/react";
+
+<Lyrics
+  lines={[
+    { text: "Low water", at: 0, translation: "潮水退去" },
+    { text: "Only the lamps", at: 4, words: [{ text: "Only ", at: 4 }, { text: "the lamps", at: 5 }] },
+  ]}
+  position={30}
+  rate={1}
+  onSeek={(seconds) => console.log(seconds)}
+/>
+```
+
+`foundLine` brings a line to the eye and marks it, for a search in the words, timed or not. `onEyeLineChange` says which line the reader has scrolled to the eye, which is marked, to play from there. Only a new `position` or `rate` sets the clock, so a translation or an `offset` may come at any time; another song has another `trackKey`. `resume()` on its handle goes back to the line that is sung. It fills the room it is given: in a column as wide as its content (`fit-content`) it has no width.
+
+<ApiReference component="Lyrics" />
+
+## PlayingMark
+
+<Runtimes name="PlayingMark" />
+
+<RuntimeTabs component="PlayingMark" />
+
+Three bars that move while something plays, for the cover or the item of what is current.
+
+```tsx
+import { ListItem, PlayingMark } from "@weiui/react";
+
+<ListItem title="Low water" current trailing={<PlayingMark />} />
+```
+
+<ApiReference component="PlayingMark" />
+
+## Sparkline
+
+<Runtimes name="Sparkline" />
+
+<RuntimeTabs component="Sparkline" />
+
+One series over time as a small line that a server draws. With `interactive` a press, a mouse or the arrow keys read its points; `target` is a dashed line, moved by hand or by keys where `onTargetChange` listens. For axes, legends and several series use a Chart.
+
+<Preview label="Sparkline">
+  <SparklineDemo />
+</Preview>
+
+```tsx
+import { Sparkline } from "@weiui/react";
+
+<Sparkline
+  label="Price this year"
+  values={[79, 74, 69, 59, 64]}
+  labels={["Jan", "Feb", "Mar", "Apr", "May"]}
+  shape="step"
+  height={160}
+  filled
+  interactive
+  target={55}
+  onTargetChange={(price) => console.log(price)}
+/>
+```
+
+`markLowest` puts a ring at the lowest value. A dragged target catches on the values of `targetSnap`, `targetLabel` says what it is, and `floor` keeps room under the line. `bare` is the drawing alone, from edge to edge, for a curve over a time line.
+
+<ApiReference component="Sparkline" />

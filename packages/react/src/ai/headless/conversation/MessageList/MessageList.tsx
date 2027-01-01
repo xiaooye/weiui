@@ -19,6 +19,7 @@ import {
   useMemo,
   useRef,
 } from "react";
+import { useSteady } from "../../../../headless/hooks/use-core-controller";
 import { domProps } from "../../../../headless/utils/dom-props";
 import { getFocusableElements } from "../../../../headless/utils/focus";
 import { mergeRefs } from "../../../../headless/utils/merge-refs";
@@ -27,7 +28,10 @@ import { type UseMessageListOptions, useMessageList } from "./use-message-list";
 
 export interface MessageListContextValue {
   controller: MessageListController;
-  /** The list's state: a new context value when it changes, so every message renders again. */
+  /**
+   * The list's state. The context value is new when it changes, and when the list's length does:
+   * every message renders again then.
+   */
   state: MessageListState;
   /** Whether the message at `index`, mounting now, arrived live (not history, not hydration). */
   arrival(index: number): boolean;
@@ -129,8 +133,8 @@ const MessageListInner = forwardRef<HTMLDivElement, MessageListProps>(
 
     const ids = useRef(new Map<string, number>());
     const state = controller.getState();
-    const context = useMemo<MessageListContextValue>(
-      () => ({
+    const context = useSteady<MessageListContextValue>(
+      {
         controller,
         state,
         arrival: (index) => controller.arrival(index),
@@ -152,8 +156,8 @@ const MessageListInner = forwardRef<HTMLDivElement, MessageListProps>(
             else ids.current.delete(messageId);
           };
         },
-      }),
-      [controller, state],
+      },
+      [controller, state, count, total, moreHistory],
     );
 
     const historyText = controller.getHistoryStatusText();

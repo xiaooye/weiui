@@ -8,7 +8,8 @@ import {
 } from "@weiui/composer-engine";
 import { Badge, Button, Input } from "@weiui/react";
 import { Fragment, type PointerEvent, useEffect, useMemo, useState } from "react";
-import { format, messagesOf } from "../../../i18n";
+import { type ComposerMessages, composerMessages } from "../../../i18n/composer";
+import { format } from "../../../i18n/format";
 import { contextual, paletteGroups } from "./model";
 
 interface Props {
@@ -20,7 +21,7 @@ interface Props {
   dragged(): boolean;
 }
 
-const groups = paletteGroups();
+const groups = paletteGroups(true);
 
 let summaries: Promise<Readonly<Record<string, string>>> | undefined;
 /** The Chinese summary of each component, derived when the site is built from its translated
@@ -32,9 +33,8 @@ function chineseSummaries() {
   return summaries;
 }
 
-type Strings = ReturnType<typeof messagesOf>["composer"];
 /** What a component is besides stable and in every runtime, in words: preview, React only. */
-export const marksOf = (component: Component, t: Strings) => [
+export const marksOf = (component: Component, t: ComposerMessages) => [
   ...(catalog[component].status === "preview" ? [t.statusPreview] : []),
   ...(catalog[component].reactOnly ? [t.reactOnly] : []),
 ];
@@ -57,7 +57,7 @@ function Entry({
   onPress(e: PointerEvent): void;
   dragged(): boolean;
 }) {
-  const t = messagesOf(locale).composer;
+  const t = composerMessages(locale);
   const id = `wc-entry-${component}${slot ? `-${slot}` : ""}`.replace(/\W/g, "-");
   const marks = marksOf(component, t);
   return (
@@ -100,7 +100,7 @@ function Entry({
 
 /** Every catalog name that is not a part, by kind; the parts of the selection's owner first. */
 export function Palette({ doc, selected, locale, onAdd, onPress, dragged }: Props) {
-  const t = messagesOf(locale).composer;
+  const t = composerMessages(locale);
   const [query, setQuery] = useState("");
   const [local, setLocal] = useState<Readonly<Record<string, string>>>({});
   useEffect(() => {
@@ -162,6 +162,7 @@ export function Palette({ doc, selected, locale, onAdd, onPress, dragged }: Prop
       {shown.map(([kind, names]) => (
         <section key={kind} aria-labelledby={`wc-group-${kind}`} className="wc-group">
           <h3 id={`wc-group-${kind}`}>{kinds[kind] ?? kind}</h3>
+          {kind === "host" && <p className="wc-help">{t.data.hostHint}</p>}
           <ul>
             {names.map((name) => (
               <Entry

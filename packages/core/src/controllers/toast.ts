@@ -9,12 +9,16 @@ import {
   holdsFocus,
   type Live,
   live,
+  lostPointer,
   type Point,
   pageTimers,
   pointOf,
   releasePointer,
   type Scheduler,
+  takePointer,
   timeOf,
+  visibleTimers,
+  watchHidden,
 } from "./shared";
 
 /* The queue: the toasts waiting to be shown, in the order they came. */
@@ -148,7 +152,9 @@ export interface ShowToast<Content = string> {
  * queue of its own). Creating it reads no clock and touches no page: importing Core is safe
  * anywhere. Its content is whatever the runtime's `toast()` was given.
  */
-export const toastQueue: ToastQueue<PageToast<unknown>> = createToastQueue<PageToast<unknown>>();
+export const toastQueue: ToastQueue<PageToast<unknown>> = createToastQueue<PageToast<unknown>>({
+  scheduler: visibleTimers,
+});
 
 const showToast =
   (variant: ToastVariant) =>
@@ -345,7 +351,7 @@ export function createToasterController<Content = string>(
 /* One toast: its timer, its swipe, its parts. */
 
 export interface ToastState {
-  /** Whether its timer stands still: the pointer is over it, or focus is in it. */
+  /** Whether its timer stands still: the pointer over it, focus in it, or the page hidden. */
   paused: boolean;
   /** How far a swipe has carried it from where it sits, while one is under way. */
   offset: Point | null;
@@ -432,43 +438,58 @@ export function createToastController(options: ToastOptions): ToastController {
   let cancel: (() => void) | undefined;
   let startedAt: number | undefined;
   let remaining = 0;
-  /** Why the timer stands still: the pointer over the toast, focus inside it. */
+  /** Why the timer stands still: the pointer over the toast, focus inside it, the page hidden. */
   let hovered = false;
   let focused = false;
+  let hidden = false;
+  let unwatch: (() => void) | undefined;
   let swipe: Swipe | null = null;
 
-  const stop = () => {
+  const disarm = () => {
     cancel?.();
     cancel = undefined;
+    startedAt = undefined;
   };
   const arm = (ms: number) => {
-    stop();
+    disarm();
     if (ms <= 0) return;
     startedAt = now();
     cancel = schedule(() => {
-      cancel = undefined;
+      disarm();
       options.onDismiss();
     }, ms);
-  };
-  const start = (duration = live(options.duration ?? 0)) => {
-    remaining = duration;
-    arm(remaining);
   };
   const pause = () => {
     // A timer that never ran has nothing to keep.
     if (startedAt === undefined || store.getState().paused) return;
-    remaining = Math.max(0, remaining - (now() - startedAt));
-    stop();
+    // Something is always left: a timer overdue on a frozen page still has to run out.
+    remaining = Math.max(1, remaining - (now() - startedAt));
+    disarm();
     patch({ paused: true });
   };
   const resume = () => {
     arm(remaining);
     patch({ paused: false });
   };
-  /** The timer runs while neither the pointer nor focus is on the toast. */
+  /** The timer runs while neither the pointer nor focus is on the toast, and the page is seen. */
   const settle = () => {
-    if (hovered || focused) pause();
+    if (hovered || focused || hidden) pause();
     else if (store.getState().paused) resume();
+  };
+  const start = (duration = live(options.duration ?? 0)) => {
+    remaining = duration;
+    if (store.getState().paused) patch({ paused: false });
+    arm(remaining);
+    unwatch ??= watchHidden((isHidden) => {
+      hidden = isHidden;
+      settle();
+    });
+    settle();
+  };
+  const stop = () => {
+    disarm();
+    unwatch?.();
+    unwatch = undefined;
   };
 
   const endSwipe = (event: WeiUIEvent, canceled = false) => {
@@ -549,6 +570,8 @@ export function createToastController(options: ToastOptions): ToastController {
             settle();
           },
           pointerdown: (event) => {
+            // Shown over a drawer, it may be in it: its press is not the drawer's.
+            takePointer(event);
             if (swipe || options.reducedMotion?.()) return;
             const { pointerId, pointerType, button } = event as WeiUIEvent & EventFields;
             if (pointerType === "mouse" && button !== 0) return;
@@ -581,7 +604,9 @@ export function createToastController(options: ToastOptions): ToastController {
             patch({ offset: { x: point.x - swipe.start.x, y: point.y - swipe.start.y } });
           },
           pointerup: (event: WeiUIEvent) => endSwipe(event),
-          lostpointercapture: (event: WeiUIEvent) => endSwipe(event, true),
+          lostpointercapture: (event: WeiUIEvent) => {
+            if (lostPointer(event)) endSwipe(event, true);
+          },
           pointercancel: (event: WeiUIEvent) => endSwipe(event, true),
         },
         style: stackStyle(placement),

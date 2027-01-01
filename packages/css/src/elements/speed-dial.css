@@ -124,7 +124,7 @@
       transition-timing-function: var(--wui-motion-easing-standard);
       /* Stagger entrance: each action enters 50ms apart. */
       animation-name: wui-speed-dial-enter;
-      animation-duration: var(--wui-motion-duration-medium, 180ms);
+      animation-duration: var(--wui-motion-duration-base);
       animation-timing-function: var(--wui-motion-easing-standard);
       animation-delay: calc(var(--wui-speed-dial-index, 0) * 50ms);
       animation-fill-mode: both;

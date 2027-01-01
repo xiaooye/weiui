@@ -1,0 +1,131 @@
+# Edit part of an app's design
+
+This page is for developers whose app stores its layout as a [Composer](/composer) or GenUI design. It shows how to let a person or a coding agent change the parts you allow, and nothing else. If you only want to use WeiUI components, you do not need it.
+
+The API is in Preview and may change in a minor release. Import it from `@wx-dev/ui/genui/exchange`. It does not render anything and never calls a model.
+
+## How it works
+
+1. Your app makes a cut-down copy of the design with only the parts that may be edited.
+2. Someone edits that copy, in Composer or through an agent, and sends back a list of changes.
+3. You show the changes and let the user choose which to accept.
+4. Your app checks the accepted changes against the original and saves.
+
+The API uses these names:
+
+| Name | Meaning |
+|------|---------|
+| original | the complete design. It stays in your app |
+| policy | your rules for what may be edited. It also stays in your app |
+| projection | the cut-down copy you share (`weiui-projection`) |
+| proposal | the list of changes that comes back (`weiui-proposal`) |
+| revision | the version of the original that a projection was made from |
+
+## Choose what can be edited
+
+This policy lets others reorder what is inside `stage`, change its spacing, and pick one of three sizes for the lyrics.
+
+```ts
+import { createCatalog } from "@wx-dev/ui/genui";
+import { type ExchangePolicy, projectDesign } from "@wx-dev/ui/genui/exchange";
+
+const policy: ExchangePolicy = {
+  scope: "layout-b",
+  revision: "17",
+  catalog: "music",
+  catalogRevision: "2",
+  rules: createCatalog({ components: ["Stack", "Text"], layout: true }),
+  editable: {
+    stage: ["children", "props.gap"],
+    lyrics: ["props.size"],
+  },
+  choices: { lyrics: { "props.size": ["sm", "base", "lg"] } },
+  protectedNodes: ["account"],
+};
+
+const opened = projectDesign(original, policy);
+if (opened.ok) sharePublicFile(opened.projection);
+else showIssues(opened.issues);
+```
+
+| Field | What it does |
+|-------|--------------|
+| `scope` | an ID for this grant. It should not identify a user. Change it when permissions change |
+| `revision` | the current version of the original |
+| `catalog`, `catalogRevision` | which set of components you allow, and its version. Raise the version when the set changes |
+| `rules` | the allowed components, from `createCatalog`. Pass `layout: true` if layout fields may be edited |
+| `editable` | what may change on each node: `props.<name>`, `layout.<name>`, `children` for the order, or `remove` |
+| `choices` | the values allowed for an editable field. Without it, any value the component accepts is allowed |
+| `insertable`, `containers` | the components that may be added, and which of those may hold others |
+| `protectedNodes` | nodes shown only as a locked placeholder, with everything inside them left out |
+| `mappings` | the frameworks each component can be exported to |
+| `packageVersion` | the WeiUI version your app uses |
+
+If you narrow `choices` later, a saved design may hold a value that is no longer allowed. In versions after 0.5.4 the design still opens: the field shows its default, and `issues` has a `reset-choice` entry with the node, the field and the allowed values. The original keeps the old value until someone picks a new one. Earlier versions refuse the whole design.
+
+Nothing is editable by default. Share the projection only. Keep the original, the policy, user data and event handlers in your app.
+
+## Review the changes
+
+An editor or agent builds a proposal from the projection:
+
+```ts
+import { proposeChanges, readProjection } from "@wx-dev/ui/genui/exchange";
+
+const opened = readProjection(publicFile);
+if (opened.ok) {
+  const proposal = proposeChanges(opened.projection, [
+    { op: "move", node: "lyrics", parent: "stage", before: "cover" },
+    { op: "set", node: "lyrics", path: "props.size", value: "lg" },
+  ]);
+  sendBack(proposal);
+}
+```
+
+When the proposal comes back, pass the positions of the changes the user picked, counting from zero. This accepts the second change only:
+
+```ts
+import { reviewSelection } from "@wx-dev/ui/genui/exchange";
+
+const review = reviewSelection(projection, proposalFile, [1]);
+if (review.ok) showForApproval(review.proposal, review.diff);
+else showIssues(review.issues);
+```
+
+Leave out the list to review every change. Changes are applied in their original order, so one that depends on another needs both selected. Each issue says what went wrong and, where possible, which node it is about. `reviewSelection` was added in 0.5; on 0.4, use `readProposal` and `reviewProposal`.
+
+## Save
+
+Review does not give permission to save. Check again in your app with the current policy:
+
+```ts
+import { applyProposal } from "@wx-dev/ui/genui/exchange";
+
+const result = applyProposal(original, currentPolicy, approvedProposal);
+if (result.ok) await saveIfUnchanged(result.file, currentPolicy.revision);
+else showIssues(result.issues);
+```
+
+Save only if the stored version is still the one you checked. If it has changed, keep the original, share a new projection and ask for the changes again. Each design is approved and saved on its own.
+
+A saved design may still lack support for one of the frameworks. Export and compile each one you need.
+
+## Edit it in Composer
+
+1. Open [Composer](/composer) and choose **Host exchange**. You can try the music sample first.
+2. Open the projection file and edit it, or open a proposal from an agent. You can also paste the result of `edit_design`.
+3. Tick the changes to keep, accept them and download the file. Import it into your app.
+
+Everything happens in the browser. Composer does not send the file anywhere.
+
+## Edit it with an agent
+
+Connect the [MCP server](/docs/ai-guide), then:
+
+1. Give `read_design` the projection as `projection`. It returns the editable fields, the allowed values and the items that can move.
+2. Give `edit_design` the same projection and a `changes` list. Add `selected` to keep only some of them, counting from zero.
+3. Take the `proposal` from the result and review it in Composer or in your app.
+
+The policy fields and operations are also listed as `workflows` in the [registry](/registry/index.json), and in the output of `describe_design` and `npx @wx-dev/ui-cli context`.
+
+For a working layout to copy, see [Layout Recipes](/docs/patterns/layouts). For moving from 0.4, see [Upgrading](/docs/migration/upgrading).

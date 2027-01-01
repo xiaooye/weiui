@@ -47,6 +47,22 @@ import "@weiui/css";
 5. `wui-elements` —— 组件类
 6. `wui-utilities` —— 工具类
 
+下表列出现有的工具类，可用于纯 HTML，也可用于任何接受类名的组件。没有列出的档位并不存在。
+
+| 类名 | 作用 |
+|------|------|
+| `wui-gap-1`、`wui-gap-2`、`wui-gap-3`、`wui-gap-4`、`wui-gap-5`、`wui-gap-6`、`wui-gap-8` | `gap`，取间距刻度的一档 |
+| `wui-p-0`、`wui-p-1`、`wui-p-2`、`wui-p-3`、`wui-p-4`、`wui-p-5`、`wui-p-6`、`wui-p-8` | `padding`，取间距刻度的一档 |
+| `wui-m-0`、`wui-m-auto` | `margin` |
+| `wui-text-xs`、`wui-text-sm`、`wui-text-base`、`wui-text-lg`、`wui-text-xl`、`wui-text-2xl`、`wui-text-3xl` | 字号 |
+| `wui-font-regular`、`wui-font-medium`、`wui-font-semibold`、`wui-font-bold` | 字重 |
+| `wui-text-foreground`、`wui-text-muted`、`wui-text-primary`、`wui-text-destructive`、`wui-text-success` | 文字颜色 |
+| `wui-text-start`、`wui-text-center`、`wui-text-end` | 文字对齐 |
+| `wui-truncate` | 单行显示，放不下时以省略号结尾；完整文字写进 `title`。用在 Text、Heading、Link、Button 或普通元素上；用 Elements 时写在 `<wui-text>` 或 `<wui-heading>` 上，不写在里面的标签上 |
+| `wui-sr-only` | 画面上隐藏，读屏软件仍会读出 |
+
+[布局组件](/docs/components/layout)（Stack、Grid、Container 等）的规则也在这一层。
+
 ## 命名约定
 
 WeiUI 的类名采用带 `wui-` 前缀的 BEM（Block、Element、Modifier）约定，分别用于组件主体、内部元素和样式变体。
@@ -113,6 +129,11 @@ wui-{block}--{modifier}   Modifier
 <button class="wui-button wui-button--outline">Outline</button>
 <button class="wui-button wui-button--ghost">Ghost</button>
 <button class="wui-button wui-button--soft">Soft</button>
+
+<!-- Color modifiers, for any variant -->
+<button class="wui-button wui-button--solid wui-button--destructive">Delete</button>
+<button class="wui-button wui-button--outline wui-button--success">Approve</button>
+<button class="wui-button wui-button--ghost wui-button--warning">Pause</button>
 
 <!-- Size modifiers -->
 <button class="wui-button wui-button--solid wui-button--sm">Small</button>

@@ -1,3 +1,7 @@
+Stack.paddingInline: the node's `layout.padding` says it
+Stack.paddingBlock: the node's `layout.padding` says it
+Stack.at: a node's `at` says it
+Stack.tone: it is for what lies over a picture, and a document lays nothing over one
 Stack.children: a node's children are its `children`
 Stack.asChild: clones a child element, and a document has none
 Grid.templateColumns: a free CSS string: a document sets columns
@@ -5,10 +9,17 @@ Grid.templateRows: a free CSS string: a document never writes CSS
 Grid.templateAreas: a free CSS string: a document never writes CSS
 Grid.autoColumns: a free CSS string: a document never writes CSS
 Grid.autoRows: a free CSS string: a document never writes CSS
+Grid.paddingInline: the node's `layout.padding` says it
+Grid.paddingBlock: the node's `layout.padding` says it
+Grid.at: a node's `at` says it
 Grid.children: a node's children are its `children`
 Grid.asChild: clones a child element, and a document has none
 Container.children: a node's children are its `children`
 Container.asChild: clones a child element, and a document has none
+Card.tint: it is a service's or a cover's color, which the host picks
+Card.scheme: it is for what is shown by its own light, and a document shows no such thing
+Card.padding: a union of types a document cannot tell apart
+Card.picture: a document lays nothing over a picture
 Card.children: a node's children are its `children`
 Card.asChild: clones a child element, and a document has none
 Card.header.children: a node's children are its `children`
@@ -18,7 +29,9 @@ Card.content.asChild: clones a child element, and a document has none
 Card.footer.children: a node's children are its `children`
 Card.footer.asChild: clones a child element, and a document has none
 Divider.children: a node's children are its `children`
+Heading.at: a node's `at` says it
 Heading.children: a node's children are its `children`
+Text.focus: which line's turn it is changes as something plays: a document stands still
 Text.children: a node's children are its `children`
 Code.children: a node's children are its `children`
 Kbd.children: a node's children are its `children`
@@ -39,6 +52,7 @@ Skeleton.children: a node's children are its `children`
 EmptyState.action: a slot: a child node fills it
 EmptyState.children: a node's children are its `children`
 Avatar.children: a node's children are its `children`
+Button.at: a node's `at` says it
 Button.children: a node's children are its `children`
 Button.asChild: clones a child element, and a document has none
 ButtonGroup.children: a node's children are its `children`
@@ -60,6 +74,8 @@ Input.purpose: autocomplete hints for credentials and one-time codes: a generate
 Input.value: its state: bind `value` to data
 Input.defaultValue: its state: bind `value` to data
 Input.onValueChange: a function
+Input.onEnter: a function
+Input.onEscape: a function
 Input.children: a node's children are its `children`
 Input.id: ids in the page belong to the host
 Input.describedBy: ids in the page belong to the host
@@ -70,6 +86,8 @@ Input.strings: no JSON form in the specification
 Textarea.value: its state: bind `value` to data
 Textarea.defaultValue: its state: bind `value` to data
 Textarea.onValueChange: a function
+Textarea.onEnter: a function
+Textarea.onEscape: a function
 Textarea.children: a node's children are its `children`
 Textarea.id: ids in the page belong to the host
 Textarea.describedBy: ids in the page belong to the host
@@ -113,11 +131,24 @@ Select.closedContent: not a prop of Select/SelectTrigger/SelectValue
 Select.loop: not a prop of Select/SelectTrigger/SelectValue
 Slider.value: its state: bind `value` to data
 Slider.defaultValue: its state: bind `value` to data
+Slider.variant: a line is a player's: a document plays nothing
+Slider.buffered: a line is a player's: a document plays nothing
+Slider.marks: a line is a player's: a document plays nothing
+Slider.rate: a line is a player's: a document plays nothing
+Slider.trackKey: a union of types a document cannot tell apart
 Slider.formatValueText: a function
+Slider.formatHint: a function
+Slider.mediaTime: a function
+Slider.lineWidth: a line is a player's: a document plays nothing
+Slider.handleSize: a line is a player's: a document plays nothing
 Slider.form: names a form element of the host page
+Slider.handle: a line is a player's: a document plays nothing
 Slider.onValueChange: a function
+Slider.onValueCommit: a function
+Slider.hint: no JSON form (ReactNode | ((scope: { value: number; label: string | undefined; }) => ReactNode))
 Slider.children: a node's children are its `children`
 Slider.id: ids in the page belong to the host
+Slider.showHint: not a prop of Slider
 Slider.labelledBy: ids in the page belong to the host
 Slider.describedBy: ids in the page belong to the host
 Slider.measure: a function or accessor in the specification
@@ -318,6 +349,17 @@ DatePicker.id: ids in the page belong to the host
 DatePicker.labelledBy: ids in the page belong to the host
 DatePicker.describedBy: ids in the page belong to the host
 DatePicker.strings: no JSON form in the specification
+TimePicker.value: its state: bind `value` to data
+TimePicker.defaultValue: its state: bind `value` to data
+TimePicker.form: names a form element of the host page
+TimePicker.locale: the document's locale applies
+TimePicker.onValueChange: a function
+TimePicker.children: a node's children are its `children`
+TimePicker.id: ids in the page belong to the host
+TimePicker.labelledBy: ids in the page belong to the host
+TimePicker.describedBy: ids in the page belong to the host
+TimePicker.now: a function or accessor in the specification
+TimePicker.strings: no JSON form in the specification
 Pagination.page: its state: bind `page` to data
 Pagination.defaultPage: its state: bind `page` to data
 Pagination.pageSizeOptions: changing the page size needs a handler of the host's own
@@ -359,8 +401,12 @@ Dialog.children: a node's children are its `children`
 Dialog.trigger.children: a node's children are its `children`
 Dialog.trigger.asChild: clones a child element, and a document has none
 Dialog.trigger.disabled: the Button it holds is disabled or not
+Dialog.content.tone: it is for a film or a picture that fills the window
+Dialog.content.keepDock: the dock is the host's
+Dialog.content.swipeable: only a dialog that covers the window is pulled down
 Dialog.content.onInteractOutside: a function
 Dialog.content.onEscapeKeyDown: a function
+Dialog.content.placement: it is for a search, whose height follows what is typed
 Dialog.content.to: where the content renders is the host's page, not the document's
 Dialog.content.inline: where the content renders is the host's page, not the document's
 Dialog.content.children: a node's children are its `children`
@@ -378,17 +424,26 @@ Dialog.ignoreHandledEscape: not a prop of Dialog
 Dialog.locale: the document's locale applies
 Dialog.strings: no JSON form in the specification
 Drawer.id: ids in the page belong to the host
+Drawer.anchor: no JSON form (DrawerAnchor | null | undefined)
+Drawer.dirty: no JSON form (boolean | (() => boolean) | undefined)
+Drawer.snapPoints: how much of the page it covers is the host's to say
+Drawer.snap: how much of the page it covers is the host's to say
+Drawer.dragFrom: how a finger pulls it is the host's to say
 Drawer.open: its state: bind `open` to data
 Drawer.defaultOpen: its state: bind `open` to data
+Drawer.onSnapChange: a function
 Drawer.onOpenChange: a function
+Drawer.onDismissBlocked: a function
 Drawer.children: a node's children are its `children`
 Drawer.trigger.children: a node's children are its `children`
 Drawer.trigger.asChild: clones a child element, and a document has none
 Drawer.trigger.disabled: the Button it holds is disabled or not
+Drawer.content.title: `label` names it, and a Heading in it is its title
 Drawer.content.onInteractOutside: a function
 Drawer.content.onEscapeKeyDown: a function
 Drawer.content.to: where the content renders is the host's page, not the document's
 Drawer.content.inline: where the content renders is the host's page, not the document's
+Drawer.content.onBack: a function
 Drawer.content.children: a node's children are its `children`
 Drawer.content.asChild: clones a child element, and a document has none
 Drawer.close.children: a node's children are its `children`
@@ -437,6 +492,8 @@ Menu.id: ids in the page belong to the host
 Menu.open: its state: bind `open` to data
 Menu.defaultOpen: its state: bind `open` to data
 Menu.onOpenChange: a function
+Menu.onAction: a function
+Menu.onStepChange: a function
 Menu.children: a node's children are its `children`
 Menu.trigger.children: a node's children are its `children`
 Menu.trigger.asChild: clones a child element, and a document has none
@@ -447,6 +504,7 @@ Menu.content.inline: where the content renders is the host's page, not the docum
 Menu.content.children: a node's children are its `children`
 Menu.content.asChild: clones a child element, and a document has none
 Menu.item.onSelect: a function
+Menu.item.icon: a mark the component draws: a document carries no icons
 Menu.item.children: a node's children are its `children`
 Menu.separator.children: a node's children are its `children`
 Menu.label.children: a node's children are its `children`
@@ -457,6 +515,9 @@ Menu.loop: not a prop of Menu
 Menu.highlightOnOpen: not a prop of Menu
 Menu.triggerAction: not a prop of Menu
 Menu.closedContent: not a prop of Menu
+Menu.scheduler: a function or accessor in the specification
+Menu.locale: the document's locale applies
+Menu.strings: no JSON form in the specification
 Spacer.children: a node's children are its `children`
 AspectRatio.children: a node's children are its `children`
 AspectRatio.asChild: clones a child element, and a document has none
@@ -468,6 +529,8 @@ SearchInput.defaultValue: its state: bind `value` to data
 SearchInput.id: ids in the page belong to the host
 SearchInput.children: a node's children are its `children`
 SearchInput.value: its state: bind `value` to data
+SearchInput.onEnter: a function
+SearchInput.onEscape: a function
 SearchInput.onValueChange: a function
 SearchInput.purpose: autocomplete hints for credentials and one-time codes: a generated form never asks the browser to fill them
 SearchInput.type: not a prop of SearchInput
@@ -538,11 +601,13 @@ CommandPalette.onSelect: a function
 CommandPalette.filter: a function
 CommandPalette.recent: no JSON form (CommandPaletteRecent | undefined)
 CommandPalette.loading: commands load through the host, which a document has none of
+CommandPalette.autoFocus: focus is the person's: a document never moves it
 CommandPalette.loadingLabel: commands load through the host, which a document has none of
 CommandPalette.onInteractOutside: a function
 CommandPalette.to: where the content renders is the host's page, not the document's
 CommandPalette.inline: where the content renders is the host's page, not the document's
 CommandPalette.onOpenChange: a function
+CommandPalette.onQueryChange: a function
 CommandPalette.emptyState: emptyText says it
 CommandPalette.children: a node's children are its `children`
 CommandPalette.id: ids in the page belong to the host

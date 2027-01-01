@@ -1,0 +1,23 @@
+WuiShelfElement	class WuiShelfElement extends WuiElement<WuiShelfEventMap>
+WuiShelfElement.content	content: ((scope: { id: string; }) => Node | string | null | undefined) | undefined
+WuiShelfElement.current	current: string | undefined
+WuiShelfElement.estimateSize	estimateSize: ((width: number) => number) | undefined
+WuiShelfElement.family	static readonly family: Family
+WuiShelfElement.folds	folds: Readonly<Record<string, boolean>>
+WuiShelfElement.gap	gap: number
+WuiShelfElement.headingLevel	headingLevel: 2 | 3 | 4 | 5 | 6
+WuiShelfElement.label	label: string | undefined
+WuiShelfElement.lanes	lanes: number | undefined
+WuiShelfElement.maxLanes	maxLanes: number | undefined
+WuiShelfElement.minItemWidth	minItemWidth: number
+WuiShelfElement.overscan	overscan: number | undefined
+WuiShelfElement.scrollToKey	scrollToKey(...given: Parameters<ShelfController["scrollToKey"]>): void
+WuiShelfElement.sections	sections: readonly ShelfSection[]
+WuiShelfEventMap	interface WuiShelfEventMap extends HTMLElementEventMap
+WuiShelfEventMap."folds-change"	"folds-change": CustomEvent<Readonly<Record<string, boolean>>>
+WuiShelfEventMap.reachEnd	reachEnd: CustomEvent<unknown>
+defineShelf	function defineShelf(): void
+internal:Family	as in elements/index.sig.txt
+internal:ShelfController	as in core/index.sig.txt
+internal:ShelfSection	as in core/index.sig.txt
+internal:WuiElement	as in elements/index.sig.txt

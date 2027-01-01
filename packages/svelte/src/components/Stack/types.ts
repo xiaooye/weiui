@@ -1,5 +1,6 @@
 // Generated from packages/core/src/blueprint/components/stack.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file.
-// @generated 9d5f35ff9c90657f
+// @generated 14e07cdc64e9d24e
+import type { SpacingInset, StackAt } from "@weiui/core";
 import type { Snippet } from "svelte";
 import type { SvelteHTMLElements } from "svelte/elements";
 
@@ -13,10 +14,14 @@ export interface StackProps
     | "gap"
     | "rowGap"
     | "columnGap"
+    | "paddingInline"
+    | "paddingBlock"
     | "justifyContent"
     | "alignItems"
     | "alignContent"
+    | "at"
     | "inline"
+    | "tone"
     | "child"
   > {
   /**
@@ -43,6 +48,16 @@ export interface StackProps
    * Over `gap` for the columns.
    */
   columnGap?: 0 | 0.5 | 1 | 1.5 | 2 | 2.5 | 3 | 3.5 | 4 | 5 | 6 | 8 | 10 | 12 | 16 | 20 | 24;
+  /**
+   * The room between its edges and its items, CSS `padding-inline`: a step of the spacing scale
+   * for both sides, or two for its start and its end (`[5, 2.5]`; as an attribute, `"5 2.5"`).
+   */
+  paddingInline?: SpacingInset;
+  /**
+   * The room between its edges and its items, CSS `padding-block`: a step of the spacing scale
+   * for both sides, or two for its top and its bottom (`[5, 2.5]`; as an attribute, `"5 2.5"`).
+   */
+  paddingBlock?: SpacingInset;
   /**
    * How the free space on the main axis is shared out, CSS `justify-content`. Unset: `normal`
    * (packed at the start).
@@ -90,10 +105,20 @@ export interface StackProps
     | "space-around"
     | "space-evenly";
   /**
+   * Its props by the size of the room it stands in (the shell's content or pane, a dialog, a
+   * drawer, or `data-wui-room`; the window outside them): `xs` from 400px, `sm` 640, `md` 768,
+   * `lg` 1024, `xl` 1280, `2xl` 1536, `3xl` 2048. A size applies from its width up; what it
+   * leaves unset comes from the next smaller one, then from the component's own props. It may set
+   * `direction`, `wrap`, the gaps, the paddings, `alignItems` and `justifyContent`.
+   */
+  at?: StackAt;
+  /**
    * Whether it lays out inline with the text around it, CSS `display: inline-flex`, rather than
    * as a block (`display: flex`).
    */
   inline?: boolean;
+  /** `dark` has what it holds in the dark theme, whatever the page's: controls over a picture. */
+  tone?: "dark";
   /** The content. */
   children?: Snippet;
   /**

@@ -5,6 +5,7 @@ import { RadioGroupDemo } from "../../../../../components/demos/RadioGroupDemo";
 import { FieldDemo } from "../../../../../components/demos/FieldDemo";
 import { SelectDemo } from "../../../../../components/demos/SelectDemo";
 import { ToggleGroupDemo } from "../../../../../components/demos/ToggleGroupDemo";
+import { ToggleGroupPlainDemo } from "../../../../../components/demos/ToggleGroupPlainDemo";
 import { ButtonGroupDemo } from "../../../../../components/demos/ButtonGroupDemo";
 
 # 表单控件
@@ -301,6 +302,35 @@ import { ToggleGroup, ToggleGroupItem } from "@weiui/react";
 </ToggleGroup>
 ```
 
+### 无托盘样式与始终选中一项
+
+`variant="plain"` 的按钮各自独立，按下的按钮带有浅色底。设置 `deselectable={false}` 后，再次点击唯一按下的按钮不会取消它，适合始终需要一个值的选择，例如播放速度和字号。`fullWidth` 让按钮平分全部宽度，两种样式都适用。
+
+<Preview label="播放速度">
+  <ToggleGroupPlainDemo />
+</Preview>
+
+```tsx
+import { useState } from "react";
+import { ToggleGroup, ToggleGroupItem } from "@weiui/react";
+
+const [speed, setSpeed] = useState("1");
+
+<ToggleGroup
+  type="single"
+  variant="plain"
+  deselectable={false}
+  label="Playback speed"
+  value={speed}
+  onValueChange={(value) => setSpeed(String(value))}
+>
+  <ToggleGroupItem value="0.75">0.75×</ToggleGroupItem>
+  <ToggleGroupItem value="1">1×</ToggleGroupItem>
+  <ToggleGroupItem value="1.5">1.5×</ToggleGroupItem>
+  <ToggleGroupItem value="2">2×</ToggleGroupItem>
+</ToggleGroup>
+```
+
 ### ToggleGroup 属性
 
 <ApiReference component="ToggleGroup" />
@@ -309,8 +339,7 @@ import { ToggleGroup, ToggleGroupItem } from "@weiui/react";
 
 - ArrowLeft / ArrowRight（或 ArrowUp / ArrowDown）移动焦点；Home / End 跳到首项或末项。
 - Enter / Space 切换获得焦点的项。
-- `type="single"`：`role="radiogroup"` + `role="radio"`，带 `aria-checked`。
-- `type="multiple"`：`role="group"` + `role="button"`，带 `aria-pressed`。
+- 两种 `type` 都是由 `label` 命名的 `role="group"`，其中每一项是带 `aria-pressed` 的按钮。
 - 整组只有一个 Tab 停靠点，位于当前焦点项或第一项。
 - 方向键导航时跳过禁用的项。
 

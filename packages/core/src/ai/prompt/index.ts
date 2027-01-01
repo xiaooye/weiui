@@ -2,6 +2,7 @@
  * Group B (Prompt input, docs/design/ai-components.md §7, §12.2): its controllers, re-exported from
  * `@weiui/core/ai`.
  */
+export { isComposingKey } from "../../controllers/shared";
 export {
   createPromptAttachmentsController,
   filesOf,
@@ -15,7 +16,6 @@ export { type CaretMeasure, caretRect } from "./caret";
 export {
   createPromptInputController,
   editText,
-  isComposingKey,
   type PromptEdit,
   type PromptInputController,
   type PromptInputOptions,

@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/combobox.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 2c11ce6384eff9d3
+// @generated ea4288f4b49b9dd7
 import {
   type ComboboxController,
   createComboboxController,
@@ -239,7 +239,12 @@ export const ComboboxContent = /* @__PURE__ */ defineComponent({
       () => root.read().isOpen(),
       () => content.value,
       (element: HTMLElement) =>
-        showOverlay(element, { anchor: root.input.value, offset: 4, matchWidth: true }),
+        showOverlay(element, {
+          anchor: root.input.value,
+          offset: 4,
+          matchWidth: true,
+          onDismiss: () => root.read().close(),
+        }),
     );
     return () => {
       const controller = root.read();

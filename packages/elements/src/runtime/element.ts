@@ -48,12 +48,16 @@ export type Match = readonly [tag: string, part?: string, own?: 1];
  */
 export type PropSpec = readonly [kinds: number, absent?: unknown, text?: Match, model?: string];
 
-/** A model of the root: its kinds, its change event, Core's value of it, the prop it starts from. */
+/**
+ * A model of the root: its kinds, its change event, Core's value of it, the prop it starts from,
+ * and what starts it again in Core as it becomes true.
+ */
 export type Model = readonly [
   kinds: number,
   event: string,
   current: (x: X) => unknown,
   from?: string,
+  renewed?: (x: X) => unknown,
 ];
 
 /** A page behavior, made once per part instance with its spec. */
@@ -487,6 +491,11 @@ export class State {
 
   /** Connected. */
   on(): void {
+    // Put in again by a move that left it as it was (`disconnectedCallback`).
+    if (this.#on) {
+      this.u();
+      return;
+    }
     if (!this.#ready) {
       // A model's attribute written in the HTML (a command palette's `open`), heard before the
       // element was ready, is the page's value, as the same attribute changed later is (`attr`).
@@ -809,11 +818,12 @@ export class State {
       (n === this.r && n.d.fw !== undefined && n.d.fw[0] === tag && n.d.fw[1] === part);
     if (!part && !byTag) return null;
     for (const node of Array.from(n.e.querySelectorAll(part ? "*" : tag))) {
-      if (claimed.has(node) || this.I.has(node) || isGen(node)) continue;
       const marked = consumerAttribute(node, "data-part");
-      if (ownerOf(node, marked) !== this.h || this.#nearest(node) !== n) continue;
-      if (part && marked === part) return node;
-      if (byTag && marked === null && node.localName === tag) return node;
+      // What it is, before whose it is: that walks up the page, for each node of a long list.
+      if (!(part && marked === part) && !(byTag && marked === null && node.localName === tag))
+        continue;
+      if (claimed.has(node) || this.I.has(node) || isGen(node)) continue;
+      if (ownerOf(node, marked) === this.h && this.#nearest(node) === n) return node;
     }
     return null;
   }
@@ -890,7 +900,15 @@ export class WuiElement<Events extends object = HTMLElementEventMap> extends Bas
   }
 
   disconnectedCallback(): void {
+    // On the page still: Core moved the page's toasts (`hosted.ts`) in a browser without
+    // `moveBefore`. A toast's timer goes on, and it is not read out a second time.
+    if (this.isConnected && this.closest("[data-wui-toast-host]")) return;
     states.get(this)?.off();
+  }
+
+  /** Moved in one piece (`moveBefore`): nothing in it starts over; what is around it may differ. */
+  connectedMoveCallback(): void {
+    states.get(this)?.u();
   }
 
   /** Brings every part up to date with its controller and the page. */

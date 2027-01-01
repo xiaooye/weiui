@@ -6,8 +6,32 @@
  * consumer. The AI components are under `@weiui/svelte/ai`.
  */
 
+export type {
+  AppShellDockPull,
+  AppShellPartName,
+  At,
+  GridAt,
+  GridItemAt,
+  LyricsLine,
+  ReorderMove,
+  RoomSize,
+  ScrollPlace,
+  SpacingInset,
+  StackAt,
+  StackItemAt,
+} from "@weiui/core";
 // The page's toasts are Core's: `toast()` adds one to the queue every `Toaster` shows.
-export { toast } from "@weiui/core";
+export {
+  appShellPart,
+  appShellParts,
+  formatClock,
+  imagePart,
+  ROOM_SIZES,
+  scrollViewportOf,
+  sheetDrag,
+  toast,
+} from "@weiui/core";
+export { type UseAppShellReturn, useAppShell } from "./binding/app-shell.svelte.ts";
 export {
   bindController,
   type CoreBinding,

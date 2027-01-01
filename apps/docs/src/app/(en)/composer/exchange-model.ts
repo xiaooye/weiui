@@ -8,7 +8,8 @@ import {
   reviewProposal,
   reviewSelection,
 } from "@weiui/genui/exchange";
-import { format, type Messages } from "../../../i18n";
+import type { ComposerMessages } from "../../../i18n/composer";
+import { format } from "../../../i18n/format";
 
 export const FILE_LIMIT = 1_000_000;
 export const TARGETS = {
@@ -18,7 +19,7 @@ export const TARGETS = {
   elements: "Elements",
 } as const;
 
-type Words = Messages["composer"]["exchange"];
+type Words = ComposerMessages["exchange"];
 
 export interface Revision {
   projection: Projection;

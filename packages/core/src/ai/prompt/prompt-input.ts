@@ -8,6 +8,7 @@
 import {
   type Controller,
   fieldValue,
+  isComposingKey,
   type Live,
   live,
   prevent,
@@ -139,35 +140,10 @@ export interface PromptInputController extends Controller<PromptInputState> {
   getSubmitProps(): WeiDOMProps;
 }
 
-/** What Core reads off a key event to know an input method is composing. */
-interface CompositionFields {
-  isComposing?: unknown;
-  keyCode?: unknown;
-  nativeEvent?: { isComposing?: unknown; keyCode?: unknown } | null;
-  shiftKey?: unknown;
-  ctrlKey?: unknown;
-  metaKey?: unknown;
-  altKey?: unknown;
-}
+type ModifierKey = "shiftKey" | "ctrlKey" | "metaKey" | "altKey";
 
-/**
- * Whether a key event belongs to an input method's composition (D12): `isComposing`, or the
- * `keyCode` 229 a browser gives every key an input method takes — Safari's committing Enter too,
- * which comes after `compositionend` with `isComposing` false. A runtime's wrapped event is read
- * through its `nativeEvent` as well.
- */
-export function isComposingKey(event: WeiUIEvent): boolean {
-  const fields = event as WeiUIEvent & CompositionFields;
-  return (
-    fields.isComposing === true ||
-    fields.keyCode === 229 ||
-    fields.nativeEvent?.isComposing === true ||
-    fields.nativeEvent?.keyCode === 229
-  );
-}
-
-const flag = (event: WeiUIEvent, name: "shiftKey" | "ctrlKey" | "metaKey" | "altKey") =>
-  (event as WeiUIEvent & CompositionFields)[name] === true;
+const flag = (event: WeiUIEvent, name: ModifierKey) =>
+  (event as WeiUIEvent & { [Key in ModifierKey]?: unknown })[name] === true;
 
 /** `text` written over `selection` of `value`, the selection kept inside the text. */
 export function editText(value: string, selection: PromptSelection, text: string): PromptEdit {

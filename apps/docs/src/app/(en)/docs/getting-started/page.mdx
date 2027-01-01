@@ -48,25 +48,27 @@ Without the elements or a runtime, anything that needs behavior (an open dialog,
 
 ## What an import costs
 
-The package tree-shakes: an import brings in what it uses. CI bundles apps that import one thing from the packed package (minified, frameworks left out, third-party dependencies counted) and holds each to a budget. The budgets, in bytes, from `scripts/baselines/treeshake.txt`:
+The package tree-shakes: an import brings in what it uses. This table shows the most that a single import may add, in bytes, minified. Third-party dependencies are counted and the framework is not.
 
 | Import | Budget |
 |--------|--------|
-| React `Button` | 6,100 |
-| React `Dialog` | 5,000 |
-| React `Select` | 12,000 |
-| React headless `useDialog` | 4,500 |
+| React `Button` | 9,500 |
+| React `Dialog` | 5,300 |
+| React `Select` | 13,700 |
+| React headless `useDialog` | 4,800 |
 | Core `createAccordionController` | 3,500 |
 | Icons for React, `Check` | 800 |
-| Vue `Button` | 6,700 |
-| Elements `defineButton` | 21,000 |
+| Vue `Button` | 9,900 |
+| Elements `defineButton` | 25,300 |
 
-These are CI limits; your bundler's output can differ, and the shared parts are counted in each entry, so two imports may share code.
+Your bundler's output can differ. Components share code, so do not add the numbers up.
+
+Generate a theme while you build, not as the app starts: `createTheme` takes tens of milliseconds to solve its colors, longer on a phone or tablet, and its code need not ship with your app. See [Theming](/docs/theming).
 
 ## Next steps
 
 - [Components](/docs/components): every component, its props, keyboard behavior and the runtimes it is in.
 - [Theming](/docs/theming): your brand color, density, motion, dark mode.
 - [AI components](/docs/ai-components): conversation, prompt input, tool calls and confirmations.
-- [Building with AI agents](/docs/ai-guide): `weiui init`, the MCP server, `llms.txt`.
+- [Building with AI agents](/docs/ai-guide): rule files, the MCP server and usage checks.
 - [Accessibility statement](/docs/accessibility-statement) and [browser support](/docs/browser-support).

@@ -10,10 +10,12 @@ PresenceMotionOptions.returnFocus	returnFocus?: () => HTMLElement | null | undef
 PresenceMotionOptions.source	source?: Element | null
 captureMotionLayout	function captureMotionLayout(container: HTMLElement, items: readonly MotionLayoutItem[]): MotionLayoutSnapshot | null
 createPresenceMotion	function createPresenceMotion(node: HTMLElement, onExitComplete: () => void): { update: (present: boolean, options?: PresenceMotionOptions) => void; destroy(): void; }
+createShift	function createShift(container: HTMLElement): { before: () => void; after: () => void; destroy: () => void; }
 inheritMotionMode	function inheritMotionMode(node: Element, source: Element): () => void
 playMotionLayout	function playMotionLayout(before: MotionLayoutSnapshot | null, container: HTMLElement, items: readonly MotionLayoutItem[], options?: MotionOptions): () => void
 readMotionMode	function readMotionMode(node?: Element | null, local?: MotionPreference, source?: Element | null): MotionMode
 watchMotionMode	function watchMotionMode(node: Element, listener: (mode: MotionMode) => void, local?: MotionPreference, source?: Element | null): () => void
+watchShift	function watchShift(container: HTMLElement): () => void
 internal:LayoutPosition	interface LayoutPosition extends MotionLayoutItem
 internal:LayoutPosition.height	height: number
 internal:LayoutPosition.width	width: number

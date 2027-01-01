@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/file-upload.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 3ddaccf7d37e94d1 -->
+<!-- @generated e0ded1c47171d5c6 -->
 <script lang="ts">
 import {
   announceFormValue,
@@ -7,13 +7,14 @@ import {
   fieldValidityProps,
   fileNames,
   fileUploadStrings as fileUploadDefaults,
+  fillFileInput,
   formFieldInvalid,
   keyedEntries,
 } from "@weiui/core";
 import { stringsOf, useConfig } from "../../binding/config.svelte.ts";
 import { bindController, ownerModel, partProps } from "../../binding/core.svelte.ts";
 import { diagnosed } from "../../binding/diagnostics.svelte.ts";
-import { openFilePicker, setFiles, useFormReset, useSync } from "../../binding/page.svelte.ts";
+import { openFilePicker, useFormReset, useSync } from "../../binding/page.svelte.ts";
 import { FieldContext } from "../Field/context.ts";
 import { FormContext } from "../Form/context.ts";
 import { FileUploadContext } from "./context.ts";
@@ -62,6 +63,7 @@ const binding = bindController(
       maxFiles: () => maxFiles,
       disabled: () => disabled,
       label: () => label ?? ariaLabelAttribute,
+      hint: () => hint,
       labelledBy: () => ariaLabelledbyAttribute ?? undefined,
       describedBy: () => ariaDescribedbyAttribute ?? undefined,
       files: () => filesModel.current,
@@ -91,7 +93,7 @@ useFormReset(
 );
 useSync(
   () => binding.controller.getFiles(),
-  () => setFiles(inputElement, binding.controller.getFiles()),
+  () => fillFileInput(inputElement, binding.controller.getFiles()),
 );
 useSync(
   () => binding.controller.getFiles(),
@@ -134,7 +136,7 @@ useSync(
     <span class="wui-file-upload__text">
       {(label ?? ariaLabelAttribute) ?? stringsOf(env, "fileUpload", fileUploadDefaults).dropzone}
     </span>{#if hint !== undefined}
-      <span class="wui-file-upload__hint">
+      {" "}<span class="wui-file-upload__hint">
         {hint}
       </span>
     {/if}

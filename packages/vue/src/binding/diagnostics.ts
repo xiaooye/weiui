@@ -91,7 +91,7 @@ function ownerHeldDev(
           ),
         );
       // A native control's own events keep an owner's value too (`@change`, `@input`).
-      const listens = [`onUpdate:${model}`, "onChange", "onInput"].some(
+      const listens = [`onUpdate:${model}`, "onChange", "onInput", "onValueCommit"].some(
         (name) => given[name] !== undefined,
       );
       if (isHeld && !fixed && !listens)

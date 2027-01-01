@@ -1,0 +1,9 @@
+WuiCollapseElement	class WuiCollapseElement extends WuiElement<WuiCollapseEventMap>
+WuiCollapseElement.discard	discard: boolean
+WuiCollapseElement.family	static readonly family: Family
+WuiCollapseElement.maxAnimated	maxAnimated: number
+WuiCollapseElement.open	open: boolean
+WuiCollapseEventMap	interface WuiCollapseEventMap extends HTMLElementEventMap
+defineCollapse	function defineCollapse(): void
+internal:Family	as in elements/index.sig.txt
+internal:WuiElement	as in elements/index.sig.txt

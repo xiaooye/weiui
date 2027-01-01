@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/command-palette.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 66812db440ba2c2f
+// @generated db4f649ca12f3646
 "use client";
 import {
   type CommandPaletteController,
@@ -7,6 +7,7 @@ import {
   type CommandPaletteItem,
   type CommandPaletteRecent,
   commandPaletteStrings as commandPaletteDefaults,
+  focusPart,
   formatShortcut,
   isShortcutDefinition,
   kbdStrings as kbdDefaults,
@@ -49,22 +50,32 @@ const CommandPaletteContext = /* @__PURE__ */ createContext<{
 export interface CommandPaletteProps
   extends Omit<
     ComponentPropsWithoutRef<"dialog">,
+    | "autoFocus"
     | "children"
+    | "closable"
+    | "defaultQuery"
+    | "embedded"
     | "emptyState"
     | "emptyText"
     | "filter"
+    | "hotkey"
     | "inline"
     | "items"
     | "label"
     | "loading"
     | "loadingLabel"
+    | "loop"
     | "modal"
+    | "numbered"
     | "onInteractOutside"
     | "onOpenChange"
+    | "onQueryChange"
     | "onSelect"
     | "open"
     | "placeholder"
+    | "query"
     | "recent"
+    | "showStatus"
     | "to"
   > {
   items: readonly CommandPaletteItem<ReactNode>[];
@@ -73,6 +84,23 @@ export interface CommandPaletteProps
    * `onOpenChange`, the owner holds it.
    */
   open?: boolean;
+  /**
+   * The owner's query, while it holds one: shown as given, and changes are only reported. With
+   * `onQueryChange`, the owner holds it.
+   */
+  query?: string;
+  /** What is searched for as it opens. */
+  defaultQuery?: string;
+  embedded?: boolean;
+  /**
+   * The key that opens and closes it anywhere on the page, as a command's `shortcut` is written;
+   * `"none"` for none.
+   */
+  hotkey?: string;
+  /** Alt+1 to Alt+9 run the first nine commands as they are listed, and each shows its key. */
+  numbered?: boolean;
+  /** The arrow keys go from the last command on to the first, and back. */
+  loop?: boolean;
   /** A command was chosen: by a press, Enter, or its shortcut. */
   onSelect?: (item: CommandPaletteItem<ReactNode>) => void;
   /**
@@ -96,6 +124,15 @@ export interface CommandPaletteProps
   placeholder?: string;
   /** What the list reads when no command matches. Default: the strings table's. */
   emptyText?: string;
+  /**
+   * Focus goes to the search field as an `embedded` palette appears. One in a dialog of its own
+   * always does so.
+   */
+  autoFocus?: boolean;
+  /** A button beside the search field closes it, for a thumb. */
+  closable?: boolean;
+  /** A line under the list says what Enter would run, and the keys. */
+  showStatus?: boolean;
   /** What it says while `loading`. Default: the strings table's. */
   loadingLabel?: string;
   /** Called when a press lands outside the palette. Call `event.preventDefault()` to keep it open. */
@@ -109,6 +146,8 @@ export interface CommandPaletteProps
   inline?: boolean;
   /** Called with the open an interaction asks for. */
   onOpenChange?: (open: boolean) => void;
+  /** Called with the query an interaction asks for. */
+  onQueryChange?: (query: string) => void;
   /** The content of its `emptyState` slot. */
   emptyState?: ReactNode;
   /** This part has no default content slot; children are not rendered. */
@@ -124,6 +163,12 @@ export const CommandPalette = /* @__PURE__ */ Object.assign(
     {
       items,
       open,
+      query,
+      defaultQuery,
+      embedded = false,
+      hotkey = "mod+k",
+      numbered = false,
+      loop = false,
       onSelect,
       filter,
       recent,
@@ -132,11 +177,15 @@ export const CommandPalette = /* @__PURE__ */ Object.assign(
       modal = true,
       placeholder,
       emptyText,
+      autoFocus = false,
+      closable = false,
+      showStatus = false,
       loadingLabel,
       onInteractOutside,
       to = "body",
       inline = false,
       onOpenChange,
+      onQueryChange,
       emptyState,
       children,
       className,
@@ -155,6 +204,13 @@ export const CommandPalette = /* @__PURE__ */ Object.assign(
       items,
       open,
       onOpenChange,
+      query,
+      defaultQuery,
+      onQueryChange,
+      embedded,
+      hotkey,
+      numbered,
+      loop,
       onSelect,
       filter,
       recent,
@@ -163,7 +219,7 @@ export const CommandPalette = /* @__PURE__ */ Object.assign(
       modal,
     });
     const portalTarget = usePortalTarget(to, inline);
-    const shown = controller.isOpen() && portalTarget !== undefined;
+    const shown = controller.isOpen() && !controller.isEmbedded() && portalTarget !== undefined;
     useOutsidePress([elementRef], controller, shown, onInteractOutside, "release");
     useFocusMoves(shown, elementRef);
     const overlayRef = useRef<HTMLDivElement>(null);
@@ -180,13 +236,19 @@ export const CommandPalette = /* @__PURE__ */ Object.assign(
       const release: unknown = controller.opened();
       return typeof release === "function" ? (release as () => void) : undefined;
     }, [controller, effect0]);
-    const effect1 = controller.isOpen() && loading;
-    const effect1Arg0 = loadingLabel ?? commandPaletteStrings.loading;
+    const effect1 = embedded && autoFocus;
     useEffect(() => {
       if (!effect1) return undefined;
-      const release: unknown = sayInRegion(statusRef.current, effect1Arg0);
+      const release: unknown = focusPart(elementRef.current, "command-palette", "input");
       return typeof release === "function" ? (release as () => void) : undefined;
-    }, [effect1, effect1Arg0]);
+    }, [effect1]);
+    const effect2 = controller.isOpen() && loading;
+    const effect2Arg0 = loadingLabel ?? commandPaletteStrings.loading;
+    useEffect(() => {
+      if (!effect2) return undefined;
+      const release: unknown = sayInRegion(statusRef.current, effect2Arg0);
+      return typeof release === "function" ? (release as () => void) : undefined;
+    }, [effect2, effect2Arg0]);
     const setRef = useMemo(() => mergeRefs<HTMLDialogElement>(ref, elementRef), [ref]);
     const overlayNameRef = useOverlayNameRef<HTMLDialogElement>(
       "CommandPalette",
@@ -234,6 +296,29 @@ export const CommandPalette = /* @__PURE__ */ Object.assign(
                 })}
                 className="wui-command__input"
               />
+              {closable ? (
+                <button
+                  {...domProps<ComponentPropsWithoutRef<"button">>(controller.getCloseProps())}
+                  className="wui-command__close"
+                >
+                  {
+                    <svg
+                      viewBox="0 0 24 24"
+                      width="14"
+                      height="14"
+                      aria-hidden="true"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <path d="M18 6 6 18" />
+                      <path d="m6 6 12 12" />
+                    </svg>
+                  }
+                </button>
+              ) : null}
             </div>
             <div
               {...domProps<ComponentPropsWithoutRef<"div">>(controller.getListProps())}
@@ -271,35 +356,47 @@ export const CommandPalette = /* @__PURE__ */ Object.assign(
                                 </span>
                               ) : null}
                               <span className="wui-command__item-label">{entry.item?.label}</span>
-                              {entry.item?.shortcut != null ? (
-                                <span className="wui-command__item-shortcut">
-                                  {isShortcutDefinition(entry.item?.shortcut) ? (
-                                    <>
-                                      <span aria-hidden="true">
-                                        {
-                                          formatShortcut(
-                                            entry.item?.shortcut,
-                                            platform,
-                                            kbdStrings,
-                                            format,
-                                          )?.text
-                                        }
-                                      </span>
-                                      <span className="wui-sr-only">
-                                        {
-                                          formatShortcut(
-                                            entry.item?.shortcut,
-                                            platform,
-                                            kbdStrings,
-                                            format,
-                                          )?.label
-                                        }
-                                      </span>
-                                    </>
-                                  ) : (
-                                    entry.item?.shortcut
+                              {!(controller.getDisabledReason(entry.index) === "") ? (
+                                <span
+                                  {...domProps<ComponentPropsWithoutRef<"span">>(
+                                    controller.getReasonProps(entry.index),
                                   )}
+                                  className="wui-command__item-reason"
+                                >
+                                  {controller.getDisabledReason(entry.index)}
                                 </span>
+                              ) : null}
+                              {!(controller.getShortcut(entry.index) === "") ? (
+                                controller.getShortcut(entry.index) != null ? (
+                                  <span className="wui-command__item-shortcut">
+                                    {isShortcutDefinition(controller.getShortcut(entry.index)) ? (
+                                      <>
+                                        <span aria-hidden="true">
+                                          {
+                                            formatShortcut(
+                                              controller.getShortcut(entry.index),
+                                              platform,
+                                              kbdStrings,
+                                              format,
+                                            )?.text
+                                          }
+                                        </span>
+                                        <span className="wui-sr-only">
+                                          {
+                                            formatShortcut(
+                                              controller.getShortcut(entry.index),
+                                              platform,
+                                              kbdStrings,
+                                              format,
+                                            )?.label
+                                          }
+                                        </span>
+                                      </>
+                                    ) : (
+                                      controller.getShortcut(entry.index)
+                                    )}
+                                  </span>
+                                ) : null
                               ) : null}
                             </div>
                           </Fragment>
@@ -309,6 +406,14 @@ export const CommandPalette = /* @__PURE__ */ Object.assign(
                   ))
                 : null}
             </div>
+            {showStatus && !(controller.getStatusText() === "") ? (
+              <div
+                {...domProps<ComponentPropsWithoutRef<"div">>(controller.getStatusProps())}
+                className="wui-command__status"
+              >
+                {controller.getStatusText()}
+              </div>
+            ) : null}
             {loading ? (
               <div className="wui-command-palette__loading">
                 <span aria-hidden="true">

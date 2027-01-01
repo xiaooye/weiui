@@ -1,17 +1,35 @@
 // Generated from packages/core/src/blueprint/components/app-bar.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 8d2640a93e72c4e5
+// @generated f1a2d0c7583df21b
 import { defineAppBar } from "../../app-bar";
 import { familyTests } from "../run";
 import { visualTests } from "../visual";
 
 familyTests("AppBar");
 visualTests("AppBar", defineAppBar, {
-  props: { position: ["position", "sticky"], color: ["color", "surface"] },
+  props: {
+    padding: ["padding", null],
+    position: ["position", "sticky"],
+    color: ["color", "surface"],
+  },
   cases: [
     {
       attributes: {},
       written: {
         classes: ["wui-app-bar"],
+        attributes: {
+          role: "banner",
+          "data-wui-component": "app-bar",
+          "data-part": "root",
+          "data-position": "sticky",
+          "data-color": "surface",
+        },
+        style: {},
+      },
+    },
+    {
+      attributes: { padding: "none" },
+      written: {
+        classes: ["wui-app-bar", "wui-p-0"],
         attributes: {
           role: "banner",
           "data-wui-component": "app-bar",

@@ -8,6 +8,7 @@ import {
   fixed,
   get,
   labelOf,
+  method,
   model,
   not,
   or,
@@ -119,7 +120,12 @@ export const select = blueprint({
       },
       // In the top layer, below the trigger and at least as wide, where the browser can; measured
       // otherwise.
-      layer: { anchor: element("trigger"), offset: 4, matchWidth: true },
+      layer: {
+        anchor: element("trigger"),
+        offset: 4,
+        matchWidth: true,
+        dismiss: method("close"),
+      },
       // A press in the list keeps focus where it is: on the trigger, which takes the keys.
       on: { mousedown: preventDefault },
     },

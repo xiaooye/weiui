@@ -1,0 +1,2 @@
+WuiIconTileElement	value
+defineIconTile	value

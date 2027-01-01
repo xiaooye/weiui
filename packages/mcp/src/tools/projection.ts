@@ -45,9 +45,11 @@ export function inspectProjection(input: unknown) {
   if (!result.ok) return result;
   const { nodes, ...identity } = result.projection;
   const byId = new Map(nodes.map((node) => [node.id, node]));
+  const issues = result.issues.filter((issue) => issue.code !== "unverified-target");
   return {
     ok: true,
     ...identity,
+    ...(issues.length && { issues }),
     nodes: nodes.map((node) => {
       const { id, component, children, slot, editable, choices } = node;
       const fields = editable.filter((path) => path.includes("."));

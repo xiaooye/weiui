@@ -11,12 +11,14 @@ import {
   call,
   each,
   el,
+  eq,
   fallback,
   from,
   get,
   invoke,
   item,
   model,
+  not,
   omit,
   prop,
   provided,
@@ -27,17 +29,16 @@ import {
   when,
 } from "../format";
 
-/** The day's number in its month, as the grid shows it. */
-const dayNumber = invoke(get(item("date"), "getDate"));
-
 export const calendar = blueprint({
   name: "Calendar",
   controller: "Calendar",
   options: {
     value: asModel({ current: call("getValue") }),
     mode: asProp({ default: "single" }),
+    granularity: asProp(),
     range: asProp(),
     onRangeChange: asProp(),
+    openEnded: asProp(),
     min: asProp(),
     max: asProp(),
     isDateDisabled: asProp(),
@@ -85,23 +86,25 @@ export const calendar = blueprint({
                 el("div", {
                   class: ["wui-calendar__dropdowns"],
                   children: [
-                    el("select", {
-                      part: "monthSelect",
-                      class: ["wui-calendar__select"],
-                      children: [
-                        each(
-                          call("getMonthOptions"),
-                          "option",
-                          [
-                            el("option", {
-                              attrs: { value: get(item("option"), "month") },
-                              children: [text(get(item("option"), "label"))],
-                            }),
-                          ],
-                          get(item("option"), "month"),
-                        ),
-                      ],
-                    }),
+                    when(not(eq(prop("granularity"), "month")), [
+                      el("select", {
+                        part: "monthSelect",
+                        class: ["wui-calendar__select"],
+                        children: [
+                          each(
+                            call("getMonthOptions"),
+                            "option",
+                            [
+                              el("option", {
+                                attrs: { value: get(item("option"), "month") },
+                                children: [text(get(item("option"), "label"))],
+                              }),
+                            ],
+                            get(item("option"), "month"),
+                          ),
+                        ],
+                      }),
+                    ]),
                     el("select", {
                       part: "yearSelect",
                       class: ["wui-calendar__select"],
@@ -137,27 +140,29 @@ export const calendar = blueprint({
           part: "grid",
           class: ["wui-calendar__grid"],
           children: [
-            el("thead", {
-              children: [
-                el("tr", {
-                  children: [
-                    each(
-                      call("getWeekdays"),
-                      "weekday",
-                      [
-                        el("th", {
-                          part: "weekday",
-                          args: [item("weekday")],
-                          class: ["wui-calendar__weekday"],
-                          children: [text(get(item("weekday"), "label"))],
-                        }),
-                      ],
-                      get(item("weekday"), "day"),
-                    ),
-                  ],
-                }),
-              ],
-            }),
+            when(not(eq(prop("granularity"), "month")), [
+              el("thead", {
+                children: [
+                  el("tr", {
+                    children: [
+                      each(
+                        call("getWeekdays"),
+                        "weekday",
+                        [
+                          el("th", {
+                            part: "weekday",
+                            args: [item("weekday")],
+                            class: ["wui-calendar__weekday"],
+                            children: [text(get(item("weekday"), "label"))],
+                          }),
+                        ],
+                        get(item("weekday"), "day"),
+                      ),
+                    ],
+                  }),
+                ],
+              }),
+            ]),
             el("tbody", {
               children: [
                 each(
@@ -187,7 +192,7 @@ export const calendar = blueprint({
                                         date: item("date"),
                                         state: call("getDayState", item("date")),
                                       },
-                                      fallback: [text(dayNumber)],
+                                      fallback: [text(call("getDayLabel", item("date")))],
                                     }),
                                   ],
                                 }),

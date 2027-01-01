@@ -7,7 +7,8 @@
 import type { Catalog } from "./catalog/catalog";
 import type { CatalogComponent, PropType } from "./catalog/types";
 import { describeOps } from "./expr";
-import { GENUI_FORMAT } from "./format";
+import { atPropsOf, MOTION_MAX_STAGGER, MOTION_WORDS } from "./fields";
+import { GENUI_FORMAT, ROOM_SIZE_NAMES } from "./format";
 import { boxlessReason, LAYOUT_MAX_LAYER, LAYOUT_MAX_SPAN, LAYOUT_MAX_UNITS } from "./layout/rules";
 import type { ParamsSchema } from "./params";
 
@@ -42,6 +43,10 @@ function typeText(type: PropType): string {
             .join(", ")}}`;
     case "dateOrRange":
       return "date, or {start,end} in range mode";
+    case "union":
+      return type.of.map(typeText).join("|");
+    case "json":
+      return "any JSON";
   }
 }
 
@@ -93,6 +98,28 @@ function layoutText(entries: readonly CatalogComponent[]): string {
   ].join("");
 }
 
+/** `at` and `show`, said once. */
+function roomText(entries: readonly CatalogComponent[]): string {
+  const takes = entries.flatMap((entry) => {
+    const props = atPropsOf(entry);
+    return props.length === 0 ? [] : [`${entry.name}: ${props.join(", ")}`];
+  });
+  return [
+    `Layout follows the width of the room a node stands in, not of the window. Sizes: ${ROOM_SIZE_NAMES.join(", ")} (from 400, 640, 768, 1024, 1280, 1536, 2048px up). "show":{"from"?:size,"until"?:size} shows a node only from, or only below, a size.`,
+    takes.length > 0
+      ? ` "at":{"md":{…}} sets props from a size up, over the node's own (${takes.join("; ")}).`
+      : "",
+  ].join("");
+}
+
+const MOTION_TEXT = `"motion" says how a node comes and goes with its when or each: {${Object.entries(
+  MOTION_WORDS,
+)
+  .map(([key, words]) => `"${key}"?: ${words.join("|")}`)
+  .join(
+    ", ",
+  )}, "appear"?: bool (also when first shown), "stagger"?: ms 0-${MOTION_MAX_STAGGER} between items of each, "shift"?: bool (on a Stack, Grid or List: children glide when reordered)}.`;
+
 /** The catalog, described for a model. */
 export function describeCatalog(catalog: Catalog): string {
   const entries = [...catalog.components.values()];
@@ -103,13 +130,14 @@ export function describeCatalog(catalog: Catalog): string {
   );
   const lines: string[] = [
     `Write the interface as JSON: {"version":"${GENUI_FORMAT}","locale"?:"en","root":id,"nodes":[…],"data":{…}}.`,
-    `A node: {"id","component","slot"?,"when"?,"each"?,"props"?,"bind"?,"children"?,"on"?,"loading"?,"error"?,"live"?${catalog.layout ? ',"layout"?' : ""}}, fields in this order. Ids start with a letter (letters, digits, _ -). children: a node's text, or the ids of its child nodes in order.`,
+    `A node: {"id","component","slot"?,"when"?,"each"?,"props"?,"bind"?,"children"?,"on"?,"loading"?,"error"?,"live"?${catalog.layout ? ',"layout"?,"at"?,"show"?' : ""}${catalog.motion ? ',"motion"?' : ""}}, fields in this order. Ids start with a letter (letters, digits, _ -). children: a node's text, or the ids of its child nodes in order.`,
     'Write root first and parents before their children. Values the user edits go in data; bind a prop to them with a reference: "bind":{"value":"/form/email"}. A (state) prop binds only to a reference.',
     'Events name a declared action: "on":{"press":{"action":"save","params":{…}}}; a param may be an expression. A node with on.submit is a form: its handler gets the values of the controls inside. Nothing else runs.',
     'Repeat a node per item of a list: "each":{"in":"/items","key":"/id","as":"item","empty":"no-items"}. Inside it, "0/name" (or "$item/name") reads the item, "0#" its index, "1/…" the item of the repeat around it. key: a pointer into each item that stays the same; empty: a node shown instead when there are no items.',
     'Compute with expressions, never code: {"ref":"/path"} reads data, {"op":name,"args":[…],"options":{…}} computes, {"literal":…} is a value as written; a string in args is text. Use them in bind, in when (shown while true), loading (a placeholder while true), error (text shown instead, or true), and in params.',
     '"live":"polite"|"assertive" reads a node\'s changes aloud.',
-    ...(catalog.layout ? [layoutText(entries)] : []),
+    ...(catalog.layout ? [layoutText(entries), roomText(entries)] : []),
+    ...(catalog.motion ? [MOTION_TEXT] : []),
     "No HTML, no scripts, no styles: text is shown as text. Links: absolute " +
       catalog.links.allowedProtocols.map((protocol) => protocol.replace(/:$/, "")).join("/") +
       " URLs only." +

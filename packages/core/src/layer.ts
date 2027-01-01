@@ -3,9 +3,9 @@
  * one through `<dialog>.showModal()`, every other one through the Popover API — and is placed
  * against its trigger by CSS anchor positioning. Where it does not, the overlay stays where the
  * runtime rendered it (a portal, a fixed position, a z-index from the stylesheet) and is placed by
- * measuring. Either way Core alone decides when it opens and closes: a popover is `manual`, a
- * modal's own close requests are refused, so Escape, a press outside and the owner's veto go
- * through the controllers as they always have.
+ * measuring. Either way Core alone decides when it opens and closes: a popover is `manual`, and a
+ * close request of the browser's own (Android's back) is refused and put to the owner, so Escape,
+ * a press outside and the owner's veto go through the controllers as they always have.
  *
  * A runtime calls these with elements already on the page, from an effect: nothing here runs at
  * import, and nothing reads the page outside these calls.
@@ -22,6 +22,7 @@ import {
   placeFloating,
   type RectLike,
 } from "./positioning";
+import { holdToasts, inToasts, toastHost } from "./toast-host";
 
 /** What this page's browser can do for an overlay. */
 export interface LayerSupport {
@@ -41,6 +42,16 @@ export interface LayerSupport {
  * root element, as React and Vue's teleported overlays are rendered outside the component.
  */
 export const OVERLAY_FALLBACK_ATTRIBUTE = "data-wui-overlay";
+
+/**
+ * The attribute that leaves Android's back button and gesture to the page, for an overlay it is on
+ * and every one inside it: `<html data-wui-back="off">`. Without it, where the browser can tell,
+ * back closes the overlay on top and goes nowhere. For a page whose own navigation closes them, or
+ * steps back inside one: with an entry in the history for each, or in an app around the page that
+ * handles the button. Read as an overlay opens, from the nearest element that has it: `"on"` gives
+ * back to what is inside.
+ */
+export const OVERLAY_BACK_ATTRIBUTE = "data-wui-back";
 
 const NONE: LayerSupport = { modal: false, popover: false, anchor: false };
 
@@ -83,6 +94,15 @@ export function layerSupport(node: unknown): LayerSupport {
   };
 }
 
+/**
+ * Where a runtime renders `viewport`, the box a page's toasts show in, once it is on the page: into
+ * the element that goes into the modal on top (`toastHost`). `undefined` is where it is written, as
+ * no modal of WeiUI's makes the page behind it inert there.
+ */
+export function toastPlace(viewport: Element): HTMLElement | undefined {
+  return layerSupport(viewport).modal ? toastHost(viewport.ownerDocument) : undefined;
+}
+
 /** How an overlay is shown and placed. */
 export interface LayerOptions {
   /**
@@ -111,9 +131,11 @@ export interface LayerOptions {
    */
   measure?: boolean;
   /**
-   * Called when the browser closed a modal on its own, refusing to let the close request be
-   * refused again (it does so for a page that refuses one twice without user activation in
-   * between). The owner hears of it as of an Escape; the content is out of the top layer by then.
+   * Called when the browser asks for the overlay to close (Android's back, unless the page keeps
+   * that: `OVERLAY_BACK_ATTRIBUTE`), or has closed a modal on its own: it does so for a page that
+   * refuses one request after another without user activation in between. The owner hears of it as
+   * of an Escape, and closes the layer or leaves it open: a modal the browser closed is then shown
+   * again. Without this, back is the page's.
    */
   onDismiss?: () => void;
   /**
@@ -144,6 +166,32 @@ export interface Layer {
   update(): void;
   /** Takes it out of the top layer and stops measuring. Safe to call more than once. */
   close(): void;
+}
+
+/** The point on an anchor its overlay opens at, from the top left of its box (`anchorAt`). */
+const anchorPoints = new WeakMap<Element, { readonly x: number; readonly y: number }>();
+/** The gap between that point and the overlay, in pixels: the pointer does not cover it. */
+const POINT_OFFSET = 2;
+
+/**
+ * From now on an overlay placed against `anchor` opens at a point of it, below and towards the end
+ * of the line, whatever its side: at `at`, in client coordinates (a pointer), or under the start of
+ * the element `at` (what has focus). The point stays where it is on the anchor as the page scrolls.
+ */
+export function anchorAt(
+  anchor: unknown,
+  at: { readonly x: number; readonly y: number } | Element,
+): void {
+  const element = elementOf(anchor);
+  if (element === undefined) return;
+  let { x, y } = at as { x: number; y: number };
+  if ("getBoundingClientRect" in at) {
+    const box = at.getBoundingClientRect();
+    x = readRtl(at) ? box.right : box.left;
+    y = box.bottom;
+  }
+  const { left, top } = element.getBoundingClientRect();
+  anchorPoints.set(element, { x: x - left, y: y - top });
 }
 
 /** The anchor name each anchor element was given, so that every overlay on it shares one. */
@@ -185,6 +233,16 @@ export function positionArea(side: FloatingSide, align: FloatingAlign): string {
   return `${side} ${block}`;
 }
 
+/** The side across from each, logical ones too. */
+const FAR_SIDE: Record<FloatingSide, FloatingSide> = {
+  top: "bottom",
+  bottom: "top",
+  start: "end",
+  end: "start",
+  left: "right",
+  right: "left",
+};
+
 /** The margin that holds the gap, on the content's side that faces the anchor. */
 function gapMargin(side: FloatingSide): string {
   switch (side) {
@@ -220,10 +278,11 @@ function popoverOpen(element: HTMLElement): boolean {
  * Returns the `Layer`, whose `close()` takes it out again; a runtime that unmounts the content
  * calls it all the same, before or after.
  *
- * In the top layer a `<dialog>` is shown with `showModal()` and `closedby="none"`, its `cancel`
- * refused: Core's Escape handling, and the owner's veto, decide. Any other overlay gets
- * `popover="manual"`: never dismissed by the browser itself, and stacked by the order of opening.
- * On the fallback path a `<dialog>` gets the `open` attribute, and nothing else changes.
+ * In the top layer a `<dialog>` is shown with `showModal()`, and the page's toasts with it. Any
+ * other overlay gets `popover="manual"`: never dismissed by the browser itself, and stacked by the
+ * order of opening. Core's Escape handling, and the owner's veto, decide when either closes; a
+ * close request of the browser's own goes to `onDismiss`. On the fallback path a `<dialog>` gets
+ * the `open` attribute, and nothing else changes.
  *
  * `data-wui-layer` on the content says which path it took (`modal`, `popover`, `fallback`), and
  * `data-wui-position` how it is placed (`anchor`, `measured`), for a stylesheet.
@@ -264,11 +323,162 @@ const exiting = new WeakSet<Element>();
 /** A layer kept for its CSS exit keeps the trigger's scope until that exit settles. */
 const motionScopes = new WeakMap<Element, () => void>();
 
+/** Whether the browser's close requests go to the owner of `content`. */
+const answersBack = (content: Element, { onDismiss }: LayerOptions) =>
+  onDismiss !== undefined &&
+  content.closest(`[${OVERLAY_BACK_ATTRIBUTE}]`)?.getAttribute(OVERLAY_BACK_ATTRIBUTE) !== "off";
+
+/** The documents where a close request was answered just now, or an Escape heard. */
+const answered = new WeakSet<Document>();
+
+/** Two tasks long: a browser may make its request in a task of its own, queued after the key's. */
+function answer(document: Document): void {
+  answered.add(document);
+  setTimeout(() => setTimeout(() => answered.delete(document), 0), 0);
+}
+
+/**
+ * Puts a close request of the browser's to an overlay's owner. One request reaches every overlay
+ * that opened without user activation in between, the last one first: only that one hears of it.
+ */
+function ask(document: Document, { onDismiss }: LayerOptions): void {
+  if (answered.has(document)) return;
+  answer(document);
+  onDismiss?.();
+}
+
+/**
+ * An Escape pressed in `content` is its controller's, which may leave the key's default alone: what
+ * the browser then asks, of this overlay or one below, goes to no owner. One pressed in a toast the
+ * modal holds does: the modal's controller may not hear that key (React's does not).
+ */
+function hearEscape(content: HTMLElement): () => void {
+  return listen(
+    content,
+    "keydown",
+    (event) => {
+      if ((event as KeyboardEvent).key === "Escape" && !inToasts(content, event.target))
+        answer(content.ownerDocument);
+    },
+    true,
+  );
+}
+
+/** The contents of the layers open on each document that something may close, the last one last. */
+const dismissible = new WeakMap<Document, HTMLElement[]>();
+
+/**
+ * Has an Escape reach `content`, the layer on top, though focus is on nothing: what had it is gone
+ * from the page, say. The browser may ask for a close then, but not everywhere, nor where the page
+ * keeps that to itself; and a key pressed on the page is heard by no controller. The key is asked
+ * of the content as if it had been pressed there, so that its owner may refuse it as ever.
+ */
+function hearLostEscape(content: HTMLElement): () => void {
+  const document = content.ownerDocument;
+  const layers = dismissible.get(document) ?? [];
+  dismissible.set(document, layers);
+  layers.push(content);
+  const stop = listen(document, "keydown", (event) => {
+    const { key, target, defaultPrevented } = event as KeyboardEvent;
+    const view = document.defaultView;
+    if (key !== "Escape" || defaultPrevented || view === null) return;
+    if (target !== document.body && target !== document.documentElement) return;
+    if (layers[layers.length - 1] !== content) return;
+    const asked = new view.KeyboardEvent("keydown", event as KeyboardEvent);
+    content.dispatchEvent(asked);
+    if (asked.defaultPrevented) event.preventDefault();
+  });
+  return () => {
+    stop();
+    layers.splice(layers.indexOf(content), 1);
+  };
+}
+
+/** Shows a modal `<dialog>` in the top layer. Returns what hides it. */
+function showModal(
+  content: HTMLDialogElement,
+  options: LayerOptions,
+  isClosed: () => boolean,
+  cleanups: (() => void)[],
+): () => void {
+  const document = content.ownerDocument;
+  const back = answersBack(content, options);
+  // The browser closes it for a close request of its own at most (where it understands this)...
+  content.setAttribute("closedby", back ? "closerequest" : "none");
+  /** A request the browser closes the dialog for, refused or not: its owner is not asked again. */
+  let told: { readonly focused: Element | null } | undefined;
+  // ...and that is refused: Core heard an Escape already, and the owner hears of any other.
+  const requested = (event: Event) => {
+    // (A file input in it, closed without a choice, says so with a `cancel` that bubbles.)
+    if (event.target && event.target !== content) return;
+    event.preventDefault();
+    if (!back) return;
+    told = event.cancelable === false ? { focused: document.activeElement } : undefined;
+    ask(document, options);
+  };
+  let releaseToasts = () => {};
+  const show = () => {
+    if (!content.open) content.showModal();
+    releaseToasts();
+    releaseToasts = holdToasts(content);
+  };
+  const dismissed = () => {
+    if (isClosed()) return;
+    const request = told;
+    told = undefined;
+    if (request === undefined) options.onDismiss?.();
+    // The owner may have left it open: shown again, with focus where it was.
+    document.defaultView?.requestAnimationFrame?.(() => {
+      if (isClosed() || content.open || !content.isConnected) return;
+      show();
+      const focused = request?.focused as HTMLElement | null | undefined;
+      if (focused && content.contains(focused)) focused.focus({ preventScroll: true });
+    });
+  };
+  cleanups.push(listen(content, "cancel", requested), listen(content, "close", dismissed));
+  cleanups.push(() => releaseToasts());
+  show();
+  return () => {
+    if (content.open) content.close();
+  };
+}
+
+/** The browser's `CloseWatcher`, as far as it is used here: TypeScript has no type for it. */
+type CloseWatcher = EventTarget & { destroy(): void };
+
+/**
+ * Hears the browser's close requests for an overlay that is not a modal `<dialog>`, where the
+ * browser has `CloseWatcher`. Returns what stops it.
+ */
+function watchCloseRequests(
+  document: Document,
+  options: LayerOptions,
+  isClosed: () => boolean,
+): () => void {
+  const view = document.defaultView as (Window & { CloseWatcher?: new () => CloseWatcher }) | null;
+  const Watcher = view?.CloseWatcher;
+  if (Watcher === undefined) return () => {};
+  let watcher: CloseWatcher;
+  const start = () => {
+    watcher = new Watcher();
+    watcher.addEventListener("close", () => {
+      ask(document, options);
+      // It hears one request: an overlay the owner left open needs another.
+      view?.requestAnimationFrame(() => {
+        if (!isClosed()) start();
+      });
+    });
+  };
+  start();
+  return () => watcher.destroy();
+}
+
 function open(content: HTMLElement, options: LayerOptions, place: Placer | undefined): Layer {
   const support = layerSupport(content);
   const document = content.ownerDocument;
   const view = document.defaultView;
-  const cleanups: (() => void)[] = [];
+  const cleanups = [hearEscape(content)];
+  if (options.onDismiss !== undefined) cleanups.push(hearLostEscape(content));
   let closed = false;
   if (exiting.has(content)) {
     exiting.delete(content);
@@ -298,18 +508,7 @@ function open(content: HTMLElement, options: LayerOptions, place: Placer | undef
   if (options.modal && isDialog(content) && support.modal) {
     path = "native";
     content.setAttribute("data-wui-layer", "modal");
-    // The browser closes nothing on its own (where it understands this)...
-    content.setAttribute("closedby", "none");
-    // ...and where it does not, its close request is refused: Core heard the Escape already.
-    const refuse = (event: Event) => event.preventDefault();
-    const dismissed = () => {
-      if (!closed) options.onDismiss?.();
-    };
-    cleanups.push(listen(content, "cancel", refuse), listen(content, "close", dismissed));
-    if (!content.open) content.showModal();
-    hide = () => {
-      if (content.open) content.close();
-    };
+    hide = showModal(content, options, () => closed, cleanups);
   } else if (support.popover) {
     path = "native";
     content.setAttribute("data-wui-layer", "popover");
@@ -318,6 +517,8 @@ function open(content: HTMLElement, options: LayerOptions, place: Placer | undef
     const opened = isDialog(content) && !content.hasAttribute("open");
     if (opened) content.setAttribute("open", "");
     if (!popoverOpen(content)) content.showPopover();
+    if (answersBack(content, options))
+      cleanups.push(watchCloseRequests(document, options, () => closed));
     hide = () => {
       if (popoverOpen(content)) content.hidePopover();
       if (opened) content.removeAttribute("open");
@@ -403,13 +604,14 @@ const placeAgainstAnchor: Placer = (content, options, support, isClosed, cleanup
     typeof options.anchor === "string"
       ? document.getElementById(options.anchor)
       : (options.anchor ?? null);
-  const side = options.side ?? "bottom";
-  const align = options.align ?? "start";
-  const offset = options.offset ?? 8;
+  const point = anchor === null ? undefined : anchorPoints.get(anchor);
+  const side = point ? "bottom" : (options.side ?? "bottom");
+  const align = point ? "start" : (options.align ?? "start");
+  const offset = point ? POINT_OFFSET : (options.offset ?? 8);
   const style = content.style;
   let placement: Layer["placement"] = "none";
   let update = () => {};
-  if (anchor !== null && support.anchor && "style" in anchor) {
+  if (anchor !== null && support.anchor && "style" in anchor && point === undefined) {
     placement = "anchor";
     const name = anchorNameOf(anchor as HTMLElement);
     style.setProperty("position", "fixed");
@@ -417,6 +619,9 @@ const placeAgainstAnchor: Placer = (content, options, support, isClosed, cleanup
     style.setProperty("inset", "auto");
     style.setProperty("margin", "0");
     style.setProperty(gapMargin(side), `${offset}px`);
+    // Away from the anchor it stays inside the window's padding, as measured. Along its side a
+    // margin would move it off the anchor's edge.
+    style.setProperty(gapMargin(FAR_SIDE[side]), `${options.padding ?? 8}px`);
     style.setProperty("position-area", positionArea(side, align));
     // Flipped to the other side when there is no room, and to the other alignment.
     const [first, second] =
@@ -435,10 +640,16 @@ const placeAgainstAnchor: Placer = (content, options, support, isClosed, cleanup
     style.setProperty("position", "fixed");
     style.setProperty("inset", "auto");
     style.setProperty("margin", "0");
+    // Content that stays on the page may have been anchored by the browser the last time.
+    for (const name of ["position-anchor", "position-area", "position-try-fallbacks"])
+      style.removeProperty(name);
     update = () => {
-      if (isClosed()) return;
+      // What it was pressed on may go while it is open: it stays where it is then.
+      if (isClosed() || (point !== undefined && !anchor.isConnected)) return;
       const box: RectLike = (() => {
         const rect = anchor.getBoundingClientRect();
+        if (point !== undefined)
+          return { x: rect.left + point.x, y: rect.top + point.y, width: 0, height: 0 };
         return { x: rect.left, y: rect.top, width: rect.width, height: rect.height };
       })();
       if (options.matchWidth) style.setProperty("min-inline-size", `${box.width}px`);
@@ -719,6 +930,9 @@ export function pressedOutside(
       event.clientX <= box.right &&
       event.clientY >= box.top &&
       event.clientY <= box.bottom;
+    // Content that covers the page around a sheet is itself that sheet's backdrop.
+    const sheet = region.querySelector?.(':scope > [data-part="sheet"]');
+    if (within && (sheet?.getClientRects().length ?? 0) > 0) continue;
     // A press on the element's own box is inside; one beside it, on its backdrop, is not.
     if (within || (box.width === 0 && box.height === 0)) return false;
   }
@@ -811,6 +1025,27 @@ export function controlOf(content: Element): Element | null {
     document.querySelector(`[aria-controls~=${quoted}]`) ??
     document.querySelector(`[aria-describedby~=${quoted}]`)
   );
+}
+
+/**
+ * Calls `done` once `content`, which has just closed, is out of sight: when what its stylesheet
+ * plays for that has ended, or at once where it plays nothing. For content that is taken off the
+ * page as it closes. Returns what calls it off, for content that opens again meanwhile.
+ */
+export function afterExit(content: Element | null | undefined, done: () => void): () => void {
+  let isOff = false;
+  // A hidden page plays nothing, and would keep a film in it playing.
+  const leaving = content?.ownerDocument.hidden ? [] : (content?.getAnimations?.() ?? []);
+  if (leaving.length === 0) {
+    done();
+    return () => {};
+  }
+  void Promise.allSettled(leaving.map(({ finished }) => finished)).then(() => {
+    if (!isOff) done();
+  });
+  return () => {
+    isOff = true;
+  };
 }
 
 /** How `showOverlay` shows an overlay: `openLayer`'s options, and two more. */

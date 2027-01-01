@@ -39,7 +39,8 @@
 //  2. `packages/css/src/elements/<x>.css` → the blueprints that use a class the file styles, and
 //     every runtime component that names one; every runtime, every project. Any other file of
 //     `@weiui/css` (base, reset, utilities, a11y, the build) and all of `@weiui/tokens` →
-//     everything: they style every page.
+//     everything: they style every page. `src/requires.generated.json`, which only the on-demand
+//     bundle tool reads → nothing.
 //  3. `packages/browser-tests`: `known/findings.json` → the audits whose entries differ from the
 //     base, in their own project; `tests/<x>.spec.ts` → that spec, in the projects that run it;
 //     `pages/<runtime>.html` → that runtime; `src/**` → rule 7; anything else (the config, the
@@ -413,6 +414,8 @@ export function decide(file, model, index, context = {}) {
   const isRuntime = model.runtimes.includes(pkg);
 
   if (pkg === "css") {
+    if (inside === "src/requires.generated.json")
+      return none(2, "only the on-demand bundle tool reads it: no page loads it");
     const element = /^src\/elements\/[^/]+\.css$/.test(inside);
     if (!element)
       return full(

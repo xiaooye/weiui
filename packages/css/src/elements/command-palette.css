@@ -26,6 +26,20 @@
     inline-size: calc(100% - 2rem);
     max-block-size: calc(85dvh - 2rem - var(--wui-keyboard-inset, 0px));
   }
+  /* A phone's keyboard takes the lower half: it starts at the top, and may fill the rest. */
+  @media (max-width: 40rem) {
+    .wui-command[data-wui-layer="modal"],
+    .wui-command[data-wui-layer="fallback"] {
+      inset-block-start: calc(1rem + env(safe-area-inset-top, 0px));
+      max-block-size: calc(
+        100dvh -
+        2rem -
+        env(safe-area-inset-top, 0px) -
+        env(safe-area-inset-bottom, 0px) -
+        var(--wui-keyboard-inset, 0px)
+      );
+    }
+  }
   .wui-command-overlay > .wui-command {
     position: static;
     margin: 0;
@@ -40,14 +54,57 @@
     border: 1px solid var(--wui-color-border);
     border-radius: var(--wui-shape-radius-lg);
     box-shadow: var(--wui-elevation-4);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
     overflow: hidden;
   }
-  @supports not (backdrop-filter: blur(8px)) {
-    .wui-command {
-      background-color: var(--wui-color-card);
-    }
+  /* Only while it is open: a closed `<dialog>` stays `display: none`. */
+  .wui-command[open] {
+    display: flex;
+    flex-direction: column;
+  }
+  /* Where it is written: as wide as what is around it, on its ground. */
+  .wui-command[data-embedded] {
+    position: static;
+    margin: 0;
+    min-block-size: 0;
+    max-inline-size: none;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    background: none;
+  }
+  .wui-command[data-embedded] > .wui-command__list {
+    flex: 0 1 auto;
+    max-block-size: none;
+  }
+  .wui-command__close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    inline-size: 44px;
+    block-size: 44px;
+    margin-inline-end: calc(-1 * var(--wui-spacing-2));
+    border: 0;
+    border-radius: var(--wui-shape-radius-md);
+    background: none;
+    color: var(--wui-color-muted-foreground);
+    cursor: pointer;
+  }
+  .wui-command__close > svg {
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+  }
+  .wui-command__close:focus-visible {
+    outline: 3px solid var(--wui-color-ring);
+    outline-offset: -3px;
+  }
+  .wui-command__status {
+    flex: none;
+    padding-block: var(--wui-spacing-2);
+    padding-inline: var(--wui-spacing-4);
+    border-block-start: 1px solid var(--wui-color-border);
+    color: var(--wui-color-muted-foreground);
+    font-size: var(--wui-font-size-xs);
   }
   .wui-command__input-wrapper {
     display: flex;
@@ -79,8 +136,12 @@
     color: var(--wui-color-muted-foreground);
   }
   .wui-command__list {
+    /* It shrinks where the palette has less room, and still scrolls to its last command. */
     max-block-size: 320px;
+    /* overflow-block is not in every engine yet: the physical axis, horizontal writing assumed. */
+    overflow-y: auto;
     overflow-block: auto;
+    overscroll-behavior: contain;
     padding-block: var(--wui-spacing-2);
   }
   /* Loading, or nothing matching: the message beside it says so, and the empty list takes no room. */
@@ -106,6 +167,10 @@
     cursor: pointer;
     font-size: var(--wui-font-size-sm);
     color: var(--wui-color-foreground);
+    /* A command out of view is not laid out or drawn, yet stays in the list for assistive
+       technology and the keyboard; one line of text holds its place. */
+    content-visibility: auto;
+    contain-intrinsic-block-size: auto 1.5em;
   }
   .wui-command__item:hover,
   .wui-command__item[data-highlighted] {
@@ -114,6 +179,16 @@
   .wui-command__item[data-disabled] {
     opacity: 0.5;
     cursor: not-allowed;
+  }
+  /* One that says why can be read: it is muted, not faded. */
+  .wui-command__item[data-disabled]:has(> .wui-command__item-reason) {
+    opacity: 1;
+    color: var(--wui-color-muted-foreground);
+  }
+  .wui-command__item-reason {
+    flex: 0 1 auto;
+    font-size: var(--wui-font-size-xs);
+    text-align: end;
   }
   .wui-command__item-icon {
     display: inline-flex;

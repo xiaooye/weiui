@@ -21,6 +21,9 @@
       var(--wui-spacing-4) +
       max(env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px))
     );
+    /* A toast comes in from the edge its stack sits at. */
+    --wui-toast-flip: 1;
+    --wui-toast-from: calc(100% * var(--wui-toast-flip)) 0;
     position: fixed;
     z-index: var(--wui-zIndex-toast);
     display: flex;
@@ -41,8 +44,8 @@
   }
   .wui-toaster--top-center {
     inset-block-start: var(--wui-toaster-block-start);
-    inset-inline-start: 50%;
-    transform: translateX(-50%);
+    inset-inline: 0;
+    margin-inline: auto;
     align-items: center;
   }
   .wui-toaster--top-right {
@@ -57,14 +60,27 @@
   }
   .wui-toaster--bottom-center {
     inset-block-end: var(--wui-toaster-block-end);
-    inset-inline-start: 50%;
-    transform: translateX(-50%);
+    inset-inline: 0;
+    margin-inline: auto;
     align-items: center;
   }
   .wui-toaster--bottom-right {
     inset-block-end: var(--wui-toaster-block-end);
     inset-inline-end: var(--wui-toaster-inline);
     align-items: flex-end;
+  }
+  .wui-toaster:dir(rtl) {
+    --wui-toast-flip: -1;
+  }
+  .wui-toaster--top-left,
+  .wui-toaster--bottom-left {
+    --wui-toast-from: calc(-100% * var(--wui-toast-flip)) 0;
+  }
+  .wui-toaster--top-center {
+    --wui-toast-from: 0 -100%;
+  }
+  .wui-toaster--bottom-center {
+    --wui-toast-from: 0 100%;
   }
 
   .wui-toast {
@@ -81,18 +97,11 @@
     border: 1px solid var(--wui-color-border);
     border-radius: var(--wui-shape-radius-lg);
     box-shadow: var(--wui-elevation-4);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
     touch-action: pan-y;
     user-select: none;
   }
   .wui-toast[data-dragging] {
     transition: none;
-  }
-  @supports not (backdrop-filter: blur(8px)) {
-    .wui-toast {
-      background-color: var(--wui-color-card);
-    }
   }
 
   .wui-toast--success {
@@ -182,14 +191,11 @@
       transition-timing-function: var(--wui-motion-easing-standard);
     }
   }
+  /* `translate`, and no end written: the inline transform of its place in the stack holds meanwhile. */
   @keyframes wui-toast-slide-in {
     from {
-      transform: translateX(100%);
+      translate: var(--wui-toast-from, 100% 0);
       opacity: 0;
-    }
-    to {
-      transform: translateX(0);
-      opacity: 1;
     }
   }
 
@@ -230,12 +236,10 @@
     inset: min(0px, calc((100% - var(--wui-size-target) * 1.1) / 2));
   }
 
-  /* No see-through surface when the user asks for less transparency or more contrast. */
+  /* The plain card color, without a variant's 6% tint, for more contrast or less transparency. */
   @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
     .wui-toast {
       background-color: var(--wui-color-card);
-      backdrop-filter: none;
-      -webkit-backdrop-filter: none;
     }
   }
 }

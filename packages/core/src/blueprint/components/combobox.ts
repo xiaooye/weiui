@@ -8,6 +8,7 @@ import {
   fixed,
   labelOf,
   math,
+  method,
   model,
   omit,
   preventDefault,
@@ -86,7 +87,12 @@ export const combobox = blueprint({
             "Called when a press lands outside the list and its field. Call `event.preventDefault()` to keep it open.",
         },
       },
-      layer: { anchor: element("input"), offset: 4, matchWidth: true },
+      layer: {
+        anchor: element("input"),
+        offset: 4,
+        matchWidth: true,
+        dismiss: method("close"),
+      },
       // A press in the list keeps focus in the field.
       on: { mousedown: preventDefault },
     },

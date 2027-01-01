@@ -242,7 +242,7 @@ describe("canonicalize", () => {
     ).tree as GenTree;
     expect(toDocument(tree).nodes.map((node) => node.id)).toEqual(["r", "t"]);
     expect(canonicalize(tree, catalog)).toBe(
-      '{"nodes":[{"children":["t"],"component":"Stack","id":"r"},{"children":"Hi","component":"Text","id":"t"}],"root":"r","version":"1.1"}',
+      '{"nodes":[{"children":["t"],"component":"Stack","id":"r"},{"children":"Hi","component":"Text","id":"t"}],"root":"r","version":"1.2"}',
     );
   });
 });

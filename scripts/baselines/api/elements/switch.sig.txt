@@ -5,6 +5,7 @@ WuiSwitchElement.family	static readonly family: Family
 WuiSwitchElement.invalid	invalid: boolean | undefined
 WuiSwitchElement.label	label: string | undefined
 WuiSwitchElement.size	size: "sm" | "md" | "lg"
+WuiSwitchElement.wrap	wrap: "anywhere" | "pre-wrap" | undefined
 WuiSwitchEventMap	interface WuiSwitchEventMap extends HTMLElementEventMap
 WuiSwitchEventMap."checked-change"	"checked-change": CustomEvent<boolean>
 defineSwitch	function defineSwitch(): void

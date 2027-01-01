@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/radio-group.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 228e6d6c93a95291
+// @generated 122f0a6bcddb99ab
 "use client";
 import {
   announceFormValue,
@@ -171,12 +171,17 @@ export const RadioGroup = /* @__PURE__ */ Object.assign(
 export interface RadioGroupItemProps
   extends Omit<
     ComponentPropsWithoutRef<"input">,
-    "children" | "description" | "disabled" | "label" | "value"
+    "children" | "description" | "disabled" | "label" | "value" | "wrap"
   > {
   /** The value the group takes when it is chosen. */
   value: string;
   /** The visible label; the default slot can stand in for it. */
   label?: string;
+  /**
+   * How it breaks: `anywhere` also inside a word that is too long for the line (an address, a file
+   * name); `pre-wrap` keeps its own line breaks and spaces. Unset: between words.
+   */
+  wrap?: "anywhere" | "pre-wrap";
   /** Text under the label that describes the radio; the `description` slot can stand in for it. */
   description?: string | ReactNode;
   /** Out of reach. While absent, the radio follows the group. */
@@ -190,6 +195,7 @@ export const RadioGroupItem = /* @__PURE__ */ Object.assign(
     {
       value,
       label,
+      wrap,
       description,
       disabled,
       id: attrId,
@@ -232,7 +238,15 @@ export const RadioGroupItem = /* @__PURE__ */ Object.assign(
             className="wui-radio__input"
           />
           {children != null || label != null ? (
-            <label {...labelProps} htmlFor={labelProps.htmlFor} className="wui-radio__label">
+            <label
+              {...labelProps}
+              htmlFor={labelProps.htmlFor}
+              className={cn(
+                "wui-radio__label",
+                wrap === "anywhere" && "wui-wrap-anywhere",
+                wrap === "pre-wrap" && "wui-wrap-pre",
+              )}
+            >
               {children ?? label}
             </label>
           ) : null}

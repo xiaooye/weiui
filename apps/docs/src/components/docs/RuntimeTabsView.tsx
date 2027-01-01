@@ -3,7 +3,7 @@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@weiui/react";
 import { useEffect, useState } from "react";
 import { useLocale, useMessages } from "../../i18n/client";
-import { format } from "../../i18n/index";
+import { format } from "../../i18n/format";
 import type { BoundPart } from "../../lib/api-reference-types";
 import { readStorage, writeStorage } from "../../lib/safe-storage";
 import { CodeBlock } from "../mdx/CodeBlock";
@@ -36,10 +36,20 @@ export interface RuntimeTab {
 
 const STORAGE_KEY = "wui-runtime";
 
-function NativeParts({ parts }: { parts: BoundPart[] }) {
+/** Held above the tabs: only the chosen runtime's folds are rendered, and a switch keeps them. */
+interface Fold {
+  open: boolean;
+  onToggle: (open: boolean) => void;
+}
+
+function NativeParts({ parts, open, onToggle }: Fold & { parts: BoundPart[] }) {
   const { api, runtimes: t } = useMessages();
   return (
-    <details className="wui-native-reference">
+    <details
+      className="wui-native-reference"
+      open={open}
+      onToggle={(event) => onToggle(event.currentTarget.open)}
+    >
       <summary>{t.bindings}</summary>
       {parts.map((part) => (
         <div key={part.name}>
@@ -101,7 +111,7 @@ function NativeParts({ parts }: { parts: BoundPart[] }) {
   );
 }
 
-function Sizes({ size }: { size: RuntimeSize }) {
+function Sizes({ size, open, onToggle }: Fold & { size: RuntimeSize }) {
   const t = useMessages().runtimes;
   const rows: [string, Bytes][] = [
     [t.bundle, size.bundled],
@@ -114,7 +124,11 @@ function Sizes({ size }: { size: RuntimeSize }) {
       [t.included, direct.sharedRuntime],
     );
   return (
-    <details className="wui-native-reference">
+    <details
+      className="wui-native-reference"
+      open={open}
+      onToggle={(event) => onToggle(event.currentTarget.open)}
+    >
       <summary>
         {t.bundle} · {size.bundled.gzipBytes} B gzip
       </summary>
@@ -151,7 +165,17 @@ function Sizes({ size }: { size: RuntimeSize }) {
   );
 }
 
-function Example({ tab, rows }: { tab: RuntimeTab; rows?: number }) {
+function Example({
+  tab,
+  rows,
+  parts,
+  sizes,
+}: {
+  tab: RuntimeTab;
+  rows?: number;
+  parts: Fold;
+  sizes: Fold;
+}) {
   const t = useMessages().runtimes;
   const locale = useLocale();
   const origin =
@@ -171,8 +195,8 @@ function Example({ tab, rows }: { tab: RuntimeTab; rows?: number }) {
       >
         <code data-language={tab.language}>{tab.code}</code>
       </CodeBlock>
-      <NativeParts parts={tab.parts} />
-      <Sizes size={tab.size} />
+      <NativeParts parts={tab.parts} {...parts} />
+      <Sizes size={tab.size} {...sizes} />
       <p className="wui-runtime-tabs__origin">{locale === "zh" ? origin : tab.origin}</p>
     </div>
   );
@@ -181,6 +205,8 @@ function Example({ tab, rows }: { tab: RuntimeTab; rows?: number }) {
 export function RuntimeTabsView({ component, tabs }: { component: string; tabs: RuntimeTab[] }) {
   const [active, setActive] = useState(tabs[0]?.runtime ?? "react");
   const [expanded, setExpanded] = useState(false);
+  const [partsOpen, setPartsOpen] = useState(false);
+  const [sizesOpen, setSizesOpen] = useState(false);
   const t = useMessages().runtimes;
 
   useEffect(() => {
@@ -203,7 +229,12 @@ export function RuntimeTabsView({ component, tabs }: { component: string; tabs: 
       <summary>
         {format(t.examples, { component })} · {tab.label}
       </summary>
-      <Example tab={tab} rows={tabs.length > 1 ? rows : undefined} />
+      <Example
+        tab={tab}
+        rows={tabs.length > 1 ? rows : undefined}
+        parts={{ open: partsOpen, onToggle: setPartsOpen }}
+        sizes={{ open: sizesOpen, onToggle: setSizesOpen }}
+      />
     </details>
   );
   if (tabs.length === 1 && tabs[0])

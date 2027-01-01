@@ -7,8 +7,10 @@ MotionPhase	type
 MotionPlan	type
 MotionPreference	type
 MotionPreset	type
+PresenceEntry	type
 createMotionSequence	value
 motionStagger	value
 motionVector	value
+presenceEntries	value
 resolveMotionMode	value
 resolveMotionPlan	value

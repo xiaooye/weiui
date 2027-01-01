@@ -1,0 +1,3 @@
+WuiAppShellNoticeElement	value
+WuiAppShellNoticeEventMap	type
+defineAppShellNotice	value

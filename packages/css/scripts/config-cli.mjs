@@ -12,13 +12,13 @@ function usage() {
     "",
     "Usage:",
     "  weiui-css describe",
-    "  weiui-css validate [weiui.config.json]",
-    "  weiui-css bundle [weiui.config.json]",
+    "  weiui-css validate [weiui-css.config.json]",
+    "  weiui-css bundle [weiui-css.config.json]",
   ].join("\n");
 }
 
 async function main() {
-  const [command, configFile = "weiui.config.json", ...extra] = process.argv.slice(2);
+  const [command, configFile, ...extra] = process.argv.slice(2);
   if (!command || command === "help" || command === "--help" || command === "-h") {
     process.stdout.write(`${usage()}\n`);
     return;

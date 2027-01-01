@@ -1,0 +1,52 @@
+@layer wui-elements {
+  /* An icon on a small ground of its color: the sign of a service, or of a group of settings. */
+  .wui-icon-tile {
+    --wui-icon-tile-size: 2.375rem;
+    --wui-icon-tile-ground: var(--wui-icon-tile-color, var(--wui-color-primary));
+    flex: none;
+    display: inline-grid;
+    place-items: center;
+    inline-size: var(--wui-icon-tile-size);
+    block-size: var(--wui-icon-tile-size);
+    border-radius: calc(var(--wui-icon-tile-size) * 0.31);
+    color: oklch(1 0 0);
+    background: linear-gradient(
+      145deg,
+      color-mix(in oklab, var(--wui-icon-tile-ground) 80%, white),
+      var(--wui-icon-tile-ground) 62%,
+      color-mix(in oklab, var(--wui-icon-tile-ground) 86%, black)
+    );
+    box-shadow:
+      inset 0 1px 0 0 oklch(1 0 0 / 0.4),
+      0 6px 14px -7px var(--wui-icon-tile-ground);
+  }
+  .wui-icon-tile > svg {
+    inline-size: 54%;
+    block-size: 54%;
+  }
+  .wui-icon-tile--sm {
+    --wui-icon-tile-size: 1.125rem;
+    background: var(--wui-icon-tile-ground);
+    box-shadow: none;
+  }
+  .wui-icon-tile--sm > svg {
+    inline-size: 62%;
+    block-size: 62%;
+  }
+  .wui-icon-tile--lg {
+    --wui-icon-tile-size: 3rem;
+  }
+  .wui-icon-tile--round {
+    border-radius: 50%;
+  }
+  .wui-icon-tile--soft {
+    color: var(--wui-icon-tile-color, var(--wui-color-foreground));
+    background: var(--wui-surface-control);
+    box-shadow: inset 0 0 0 1px var(--wui-surface-line);
+  }
+  @media (forced-colors: active) {
+    .wui-icon-tile {
+      border: 1px solid CanvasText;
+    }
+  }
+}

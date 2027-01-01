@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/switch.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated b3fc78d7d6ad0397 -->
+<!-- @generated bc1dd4d16a1ed698 -->
 <script lang="ts">
 import { createChoiceController, resetChoiceInput } from "@weiui/core";
 import { useConfig } from "../../binding/config.svelte.ts";
@@ -17,6 +17,7 @@ let {
   disabled,
   invalid,
   label,
+  wrap,
   size: explicitSize,
   onCheckedChange,
   onLabel,
@@ -109,7 +110,14 @@ const variants = { size: { sm: "wui-switch--sm", md: "", lg: "wui-switch--lg" } 
       </span>
     {/if}
   </span>{#if children !== undefined || (label !== undefined)}
-    <label {...partProps(binding.controller.getLabelProps())} class="wui-switch__label">
+    <label
+      {...partProps(binding.controller.getLabelProps())}
+      class={[
+        "wui-switch__label",
+        (wrap === "anywhere") && "wui-wrap-anywhere",
+        (wrap === "pre-wrap") && "wui-wrap-pre",
+      ]}
+    >
       {#if children}
         {@render children({ checked: binding.controller.isChecked() })}
       {:else}

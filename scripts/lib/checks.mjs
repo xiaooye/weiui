@@ -240,7 +240,7 @@ export const CHECKS = [
       "apps/docs/src/app/(en)/docs/theming/page.mdx",
       "apps/docs/src/app/(en)/docs/accessibility/page.mdx",
     ],
-    why: "Compares the classes and data attributes Core's blueprints, specification and option types write (from source; Core's layer and AI announcer as evidence) with the selectors of packages/css/src; its exception table's evidence files are React's hand-written integrations, three generated React components and two docs pages.",
+    why: "Compares the classes and data attributes Core's blueprints, specification and option types write (from source; Core's layer and AI announcer as evidence) with the selectors of packages/css/src; its exception table's evidence files are React's hand-written integrations, three generated React components and two docs pages. Compares packages/css/src/requires.generated.json with what the blueprints render.",
   },
   {
     name: "check:coverage",

@@ -1,61 +1,37 @@
-# Coding agents, MCP and CLI diagnostics
+# Coding agents, MCP and CLI
 
-Connect your coding agent to WeiUI with `@wx-dev/ui-mcp`. Use `@wx-dev/ui-cli` in a terminal to look up component APIs and check generated code.
+Coding agents often guess component names and props. This page shows how to let yours look them up and check the code it writes. If you want to build an interface for AI, such as a streaming chat or a tool-call approval, see [AI components](/docs/ai-components).
 
-## How can an AI coding agent check component usage?
+## Set it up
 
-For a [dialog](/docs/components/overlays#dialog), call `get_component` to look up the parts and `get_example` for your framework. Pass the generated source to `check_usage`. A missing dialog title or accessible label can produce `WUI005`. Put `DialogTitle` inside `DialogContent` and run the check again.
+Install WeiUI first (see [Installation](/docs/installation)). Then do one or both of these: add rule files the agent reads, and connect the MCP server it can query.
 
-Open the dialog in your application. If the mounted dialog has no accessible name, use `get_diagnostic` with the runtime code `WUI102`. Inspect the rendered title and its association with the dialog. Check that Escape returns focus to the trigger.
+### Add the rule files
 
-Compare your installed package with the [release and framework data](/facts.json). Read the [verification scope](/docs/verification) to see what still needs a human review.
-
-Search WeiUI directly for examples with source URLs. [English results](https://ui.wei-dev.com/api/docs/search?q=Dialog) and [Chinese results](https://ui.wei-dev.com/api/docs/search?lang=zh&q=Dialog) come from separate indexes.
-
-(Looking for the components that build AI interfaces, such as a streaming chat or a tool-call approval? That is [AI components](/docs/ai-components).)
-
-## How do I get a Vue example instead of React?
-
-The WeiUI MCP tool `get_example` defaults to React. To generate a Vue dialog, pass these arguments to `get_example`.
-
-```json
-{ "name": "Dialog", "runtime": "vue" }
-```
-
-For a Vue snippet, pass the source in `code` and set `syntax` to `vue` in `check_usage`. For a saved component, run the same check from the project root.
+Run this in your project:
 
 ```bash
-npx @wx-dev/ui-cli check-usage src/ConfirmDialog.vue
+npx @wx-dev/ui-cli init
 ```
 
-The [Vue guide](/docs/getting-started/vue) shows how to connect the component to application state. The [diagnostics reference](/docs/diagnostics) explains the codes you may see in the browser.
+Use the full package name with `npx`. The npm package called `weiui` is not part of this project. To keep the tool at the same version as your components, add it to the project with `pnpm add -D @wx-dev/ui-cli`.
 
-## Start: `weiui init`
-
-In your project, with the package installed:
-
-```bash
-npx weiui init
-```
-
-It detects your runtime from `package.json` (React, Vue, Svelte or, for plain HTML, Elements; or pass `--framework`) and writes:
+The command finds your framework in `package.json` (or takes `--framework vue`) and writes these files:
 
 | File | For |
 |------|-----|
-| `weiui.config.json` | the runtime and where generated token files go; its `$schema` is [`/schema.json`](/schema.json) |
-| `AGENTS.md` | the rules for any agent (a marked block: your own text around it stays) |
-| `CLAUDE.md` | the short form for Claude Code |
-| `.cursor/rules/weiui.mdc` | the rule file for Cursor, scoped to the file types of your runtime |
-| `.github/copilot-instructions.md` | instructions for GitHub Copilot |
-| `.claude/skills/weiui/` | a Claude skill: the rules, a per-component reference, the AI components and how to verify |
+| `weiui.config.json` | your framework and where generated theme files go |
+| `AGENTS.md` | any agent |
+| `CLAUDE.md` | Claude Code |
+| `.cursor/rules/weiui.mdc` | Cursor |
+| `.github/copilot-instructions.md` | GitHub Copilot |
+| `.claude/skills/weiui/` | a Claude skill with a component reference |
 
-Re-running it is safe: it replaces its own marked block and its own files, leaves everything else, and prints what it did. `--dry-run` prints without writing; `--agents agents,claude` writes only some; `--no-agent-kit` writes only the config; `weiui agent-kit` writes only the kit.
+You can run it again after an upgrade. It only replaces what it wrote before and keeps your own text. Add `--dry-run` to see the changes first, or `--agents agents,claude` to write only some of the files.
 
-The files carry the rules that matter most: import from the one package and its subpaths; style through the component's props and the `--wui-*` tokens, never utility classes on a component; label everything (an icon-only button needs a name; a dialog needs a title); a controlled value needs its change handler; check a component's real props before using it. They tell the agent to ask the tools below rather than to remember.
+### Connect the MCP server
 
-## The MCP server
-
-The Model Context Protocol server lets an agent ask while it works. Add it to your agent's configuration (Claude Desktop, Claude Code, Cursor, Windsurf, Copilot and others):
+Add this to the MCP configuration of your tool (Claude Code, Claude Desktop, Cursor, Windsurf, Copilot and others):
 
 ```json
 {
@@ -68,176 +44,98 @@ The Model Context Protocol server lets an agent ask while it works. Add it to yo
 }
 ```
 
-Fourteen tools:
+If your tool only accepts a URL, use `https://ui.wei-dev.com/mcp`. It needs no sign-in.
 
-| Tool | The agent calls it when |
-|------|-------------------------|
-| `list_components` | it needs the names; filters by `category`, `runtime` or `stability` |
-| `search_components` | it knows the need, not the name |
-| `get_component` | before using a component: import path, parts, options, accessibility notes, an example |
-| `get_example` | it wants a canonical code sample |
-| `check_usage` | after writing code: one `code` string or several `files`; findings with line and fix |
-| `get_diagnostic` | a `WUI` code appeared (a usage rule or a development diagnostic): its meaning and fix |
-| `get_migration` | an old name or prop no longer type-checks: the current one |
-| `get_tokens` | it needs a color, a spacing, a radius or a shadow: the `--wui-*` variable |
-| `start_design` | it begins a Composer design: blank, from a template (sign in, settings), or from a Composer link a person gave it |
-| `describe_design` | before editing a Composer design: its components, fields and commands |
-| `read_design` | it needs a design, or one node of it, and the revision an edit must name; also from a Composer link (`link`) |
-| `edit_design` | it changes a design: a batch of commands, all or nothing, with what changed |
-| `export_design` | the design is ready: React, Vue, Svelte, custom elements, or its JSON |
-| `open_in_composer` | a person should see the design: a link that opens it in the Composer |
+## Choose a component
 
-A design goes between an agent and the Composer as a link, with nothing uploaded: the design itself is in the part after `#`, which a browser sends to no server. `open_in_composer` gives the agent a link to hand over; the person opens it, changes the design, and chooses **Copy for agent** in the Composer's Design menu, which copies the link with a note naming the tool to read it with and the design's revision. The agent reads it with `read_design` (or saves it to a file with `start_design`) by passing it as `link`. A link is read as untrusted input: its length and what it unpacks to are capped, and nothing is fetched. The weiui-mcp command links to the published Composer; set `WEIUI_COMPOSER_URL` (or pass `base`) to use a local one.
+Describe what you need and let the agent search. These tools cover choosing and writing:
 
-### Edit part of a host app
+| Tool | Use it to |
+|------|-----------|
+| `search_components` | find a component by what it should do |
+| `list_components` | list them all, or filter by `category`, `runtime` or `stability` |
+| `get_component` | read the import path, parts, options and accessibility notes |
+| `get_example` | get a working example |
+| `get_tokens` | find the `--wui-*` variable for a color, space, radius or shadow |
+| `get_migration` | find the current name of an old component or prop |
 
-Export a public `weiui-projection` from the app. Keep the original file, personal data and live actions in the app.
+`get_example` returns React unless you name another framework. For a Vue dialog, pass:
 
-1. Pass the projection object as `projection` to `read_design`. Check which fields, values and child positions are available.
-2. Pass the same original `projection` and an ordered `changes` array to `edit_design`. Use `selected` to review a subset by zero-based index. For example, you can accept a larger lyric size and leave the cover in place.
-3. Open the returned `proposal` in [Composer](/composer) under **Host exchange**. Review the diff, download the accepted patch and import it into the app. The app checks the current permissions and revision before saving.
+```json
+{ "name": "Dialog", "runtime": "vue" }
+```
 
-In 0.5, the Host exchange panel accepts a pasted `proposal` or the successful `structuredContent` from `edit_design`. Load the original projection first. Composer recalculates the selected changes and their differences from that base. Errors refer to the original zero-based operation indices. An empty selection previews the original in Composer, while the MCP tool rejects it. These are local editing and review tools. WeiUI does not automatically call a model.
+The [component overview](/docs/components) shows which frameworks each component supports.
 
-Review and approve one target at a time. A layout, an application order or an appearance preference may have different permissions and storage. Each target has its own approval, save and recovery. Permission does not transfer to another target, and a combined preview provides no atomic write across stores. For appearance, let the host expose only the permitted theme and preference values. Arbitrary CSS is not an appearance exchange format.
+## Write the code
 
-The server also provides documentation as resources (`weiui://docs/index`, `weiui://docs/migration`, `weiui://docs/diagnostics`, `weiui://docs/tokens` and `weiui://docs/components/{name}`), and offline by the CLI below.
+These are the rules that prevent most mistakes. The files from `init` contain them too.
 
-In browsers with a WebMCP registration API, the page offers `search_components`, `get_component`, `get_example` and `open_playground`. The first three call the site’s MCP endpoint. The last opens the playground in the current tab. Use MCP `tools/list` to discover the full server catalog.
+- Import from `@wx-dev/ui/react`, `/vue`, `/svelte` or `/elements`. The editor, charts, data table and AI components have their own subpaths.
+- Change the look with the component's props and the `--wui-*` variables. Do not put Tailwind classes on a WeiUI component.
+- Give every icon-only button a name and every dialog a title.
+- If you set `value`, `open` or `checked`, also handle the matching change event.
 
-## `llms.txt` and the Markdown
+## Check the code
 
-For an agent that reads the web rather than calling a server:
-
-- [`/llms.txt`](/llms.txt): the index. What WeiUI is, the import rules, every page, and the machine-readable endpoints; it lists the per-component Markdown the CLI bundles.
-- [`/llms-full.txt`](/llms-full.txt): every documentation page in one file.
-- [`/schema.json`](/schema.json), [`/custom-elements.json`](/custom-elements.json), [`/tokens.dtcg.json`](/tokens.dtcg.json), `/registry/<Name>.json`: the registry entry and the specification of each component, the Elements manifest and the design tokens, in their standard formats.
-
-## The command line
-
-The CLI answers the same questions as the tools, offline, from the data it was built with:
+Ask the agent to call `check_usage` after each edit, or run the same check yourself:
 
 ```bash
-npx weiui list                       # the components, with their runtimes
-npx weiui describe Dialog            # props, parts, accessibility, an example: what get_component returns
-npx weiui docs Dialog                # the component's Markdown page; `weiui docs` lists them
-npx weiui examples Dialog            # a canonical code sample
-npx weiui check-usage src/**/*.tsx   # the usage rules below, with line numbers
-npx weiui migrate src                # the rename codemod (see "Upgrading")
+npx @wx-dev/ui-cli check-usage src/ConfirmDialog.vue
 ```
 
-`check-usage` exits non-zero when it finds something, so it fits a pre-commit hook or a CI step.
+It reads React, Vue, Svelte and HTML files and prints a code, a line and a fix for each problem. It exits with an error when it finds one, so you can run it in CI. It cannot see values computed at run time or styles from other files.
 
-## Usage rules
+| Code | Problem |
+|------|---------|
+| `WUI001` | the component or part name does not exist |
+| `WUI002` | the component has no such prop |
+| `WUI003` | a part is outside its parent, or appears twice |
+| `WUI004` | an icon-only button has no name |
+| `WUI005` | a dialog or drawer has no title or label |
+| `WUI006` | a controlled value has no change handler |
+| `WUI007` | an inline style uses a raw color or a left/right property |
+| `WUI008` | Tailwind classes on a component |
+| `WUI009` | a large component is imported from the main entry |
+| `WUI010` | a form control has no label |
+| `WUI011` | the accessible name leaves out the visible text |
+| `WUI012` | an image or avatar has no text alternative |
+| `WUI013` | a toast with an action or a long message closes by itself |
+| `WUI014` | a positive tabindex, or a removed focus outline |
 
-`check_usage` and `weiui check-usage` report a stable code, the line and the fix:
+Then open the page in development. Components print a warning in the browser console for problems that only show up while running. Codes starting with `WUI1` are for components, including `WUI109` (image without a text alternative), `WUI110` (toast closes too soon), `WUI111` (name leaves out the visible label) and `WUI112` (missing native HTML inside an element). Codes starting with `WUI2` are for AI components. `get_diagnostic` and the [diagnostics page](/docs/diagnostics) explain every code.
 
-| Code | Checks |
-|------|--------|
-| `WUI001` | a JSX tag that is no WeiUI component or part, or a slip of one's name |
-| `WUI002` | a prop the component does not have, with the nearest real name |
-| `WUI003` | A part outside its required parent or conflicting with an occupied part position |
-| `WUI004` | an icon-only button or trigger with no `aria-label`, `aria-labelledby` or text |
-| `WUI005` | Dialog or Drawer content with no title part and no `aria-label` or `aria-labelledby` |
-| `WUI006` | a controlled prop (`value`, `open`, `checked`) without its `on...Change` handler |
-| `WUI007` | a raw color or a physical-direction property in an inline style |
-| `WUI008` | Tailwind utility classes in `className` |
-| `WUI009` | a heavy component imported from the main barrel instead of its subpath |
-| `WUI010` | a form control without an associated label or an explicit accessible name |
-| `WUI011` | an accessible name missing visible label text |
-| `WUI012` | an image or avatar without an alternative, a name or an explicit decorative marker |
-| `WUI013` | an automatically dismissed toast containing an action or a long message |
-| `WUI014` | a positive tabindex or a removed focus indicator |
+A clean check does not prove the page works. Use it with a keyboard and try the real actions.
 
-The checker reads React JSX/TSX, Vue, Svelte and HTML. Review its separate analysis limitations and inspect dynamic values and external styles in the running page.
+## Use the command line without MCP
 
-## Fix component structure
+These commands answer the same questions offline once the tool is installed:
 
-For `WUI003`, start at the reported part and find the nearest root of the same family. In nested tabs, the inner `TabsTrigger` needs its own `TabsList`. Give each trigger a unique `value` within that group and use the same value for its panel.
-
-Tool authors can check ancestry with `partPlacement` from `@wx-dev/ui/core/spec` and identify duplicate parts within one group with `partIdentity` from `@wx-dev/ui/core`. Keep branches you cannot resolve statically. Bind callbacks such as outside presses in the host, outside the GenUI JSON document.
-
-## Diagnostics while it runs
-
-In development, the components report what they cannot fix themselves: a missing accessible name, a controlled value without a handler, two messages with one id, a confirmation with no announcer. Each message has a code, what is wrong and how to fix it, and a link to [its entry](/docs/diagnostics) (`WUI101` to `WUI108` for the core and the components, `WUI201` to `WUI210` for the AI components). In production they are silent and stripped (one exception: a part rendered outside its root, `WUI101`, still throws), and in development any code can be silenced with `configureDiagnostics`. An agent that runs your tests or dev server sees them, and `get_diagnostic` explains any code it meets.
-
-## Does the kit work? The evaluation set
-
-`evals/` holds 48 tasks an agent can be given ("add a confirm-before-delete dialog", "build a settings form with validation") and a grader that needs no model: it type-checks the answer (React and Vue), runs `check-usage` (React), looks for raw colors, physical-direction properties and non-public imports, plays the task's role-based scenario steps in jsdom, and fails any development diagnostic, then scores the share of checks that pass. The tasks run under four conditions: `bare`, `kit` (the agent files), `mcp` (the server) and `kit+mcp`. The set and the grader exist and are tested; **it has not yet been run with a model**, so the repository makes no claim about how much the kit helps.
-
-## Further reading
-
-- [Components](/docs/components): the catalog, with the runtimes of each component.
-- [Diagnostics](/docs/diagnostics): every `WUI` code.
-- [Upgrading to the consistent API](/docs/migration/upgrading): the renames and the codemod.
-- [CLI reference](/docs/cli).
-
-## How can an agent move only the lyrics?
-
-Open the file exchange panel in [Composer](/composer) and try the music sample. Select the change that moves the lyrics before the cover in layout B. The two sibling layouts and the protected view remain with the host. Undo or redo locally, then download the selected changes.
-
-The Preview entry `@wx-dev/ui/genui/exchange` works without a renderer. A host calls `projectDesign(original, policy)` with a GenUI document or a named Composer v1 file, a catalog from `createCatalog`, and explicit grants. Send only a successful projection to the editor. Never share real data, permissions, handlers or the original file with a model.
-
-```ts
-import { proposeChanges, readProjection, reviewProposal } from "@wx-dev/ui/genui/exchange";
-
-const opened = readProjection(publicFile);
-if (opened.ok) {
-  const proposal = proposeChanges(opened.projection, [
-    { op: "move", node: "lyrics", parent: "stage", before: "cover" },
-  ]);
-  const review = reviewProposal(opened.projection, proposal);
-  if (review.ok) showForApproval(proposal);
-  else showIssues(review.issues);
-}
+```bash
+npx @wx-dev/ui-cli list                       # all components
+npx @wx-dev/ui-cli describe Dialog            # props, parts and an example
+npx @wx-dev/ui-cli docs Dialog                # the component's page
+npx @wx-dev/ui-cli examples Dialog            # code only
+npx @wx-dev/ui-cli check-usage src/**/*.tsx   # check your files
+npx @wx-dev/ui-cli migrate src                # preview renames after an upgrade
 ```
 
-For an incoming proposal, use `readProposal(opened.projection, input)` to check its format and base revision. Keep selected operations in order and call `reviewProposal` on that subset. A missing dependency or invalid anchor blocks the selection. You can deselect that operation or restore its prerequisite.
+See the [CLI reference](/docs/cli) for every option and [Upgrading](/docs/migration/upgrading) for the renames.
 
-The host supplies an opaque scope, a base revision, a catalog ID and its immutable revision. Rotate the scope when access changes. Grant individual `props` or `layout` fields, child order on a parent, or removal on a static leaf. Named slots stay attached and interactive lists need unique stable keys. A proposal can contain several ordered changes. Review each selected subset with its dependencies.
+## Give an agent the documentation
 
-After approval, call `applyProposal(original, currentPolicy, proposal)` on the host. Check external references and commit the returned file only if the revision is still current. On failure keep the original and use the reported node, field and recovery hint. Migrate an unsupported format separately. A successful save can still report missing static mappings. Run the target compiler separately for each framework. Generated source cannot replace a design file.
+- [`/llms.txt`](/llms.txt) lists every page. [`/llms-full.txt`](/llms-full.txt) has all of them in one file.
+- Add `.md` to a page address to read it as Markdown.
+- Search returns links to the source pages, in [English](https://ui.wei-dev.com/api/docs/search?q=Dialog) or [Chinese](https://ui.wei-dev.com/api/docs/search?lang=zh&q=Dialog).
+- [`/schema.json`](/schema.json), [`/custom-elements.json`](/custom-elements.json) and [`/tokens.dtcg.json`](/tokens.dtcg.json) describe the config file, the custom elements and the design tokens.
 
-Read `workflows` in [the registry](/registry/index.json), the unfiltered `describe_design` MCP result, or `weiui context` with matching UI and CLI versions. The installed package determines which Preview entries you can import. See [motion and sample layouts](/docs/patterns/layouts).
+## Design a page together
 
-### Host policy and editor output
+An agent can also draw a page in [Composer](/composer), WeiUI's visual editor, and you can take over from there.
 
-Create the catalog with `createCatalog({ layout: true })` from `@wx-dev/ui/genui` to allow layout fields. Then grant individual fields with `editable`. Keep the original and the policy on the host. Use `protectedNodes` to replace a registered private subtree with a read-only placeholder.
+1. The agent starts with `start_design`, looks up what is allowed with `describe_design` and makes changes with `edit_design`.
+2. `open_in_composer` gives you a link. The design is stored in the link itself and is not uploaded.
+3. Change what you like, then choose **Copy for agent** in the Design menu and paste it into the chat. The agent reads your version with `read_design`.
+4. `export_design` turns the result into React, Vue, Svelte or custom element code.
 
-The host supplies `mappings` by component. The editor sees `targets` on each projected node. These describe static export support and confer no editing permission. Only the host decides whether the revised file may be committed.
-
-For example, to accept just the second operation from a candidate file, first check that the proposal matches the current projection. Review the new selection from that same base.
-
-```ts
-import { proposeChanges, readProposal, reviewProposal } from "@wx-dev/ui/genui/exchange";
-
-const incoming = readProposal(projection, proposalFile);
-if (incoming.ok) {
-  const change = incoming.proposal.changes[1];
-  if (change) {
-    const selected = proposeChanges(projection, [change]);
-    const review = reviewProposal(projection, selected);
-    if (review.ok) showForApproval(selected);
-    else showIssues(review.issues);
-  }
-} else {
-  showIssues(incoming.issues);
-}
-```
-
-### Selection review in 0.5 (Preview)
-
-The 0.4 API still includes `readProposal`, `proposeChanges`, `reviewProposal` and `applyProposal`. Version 0.5 adds `reviewSelection` to the Preview exchange entry. Check the installed package before using it.
-
-```ts
-import { reviewSelection } from "@wx-dev/ui/genui/exchange";
-
-const review = reviewSelection(projection, proposalFile, [1]);
-if (review.ok) {
-  showForApproval(review.proposal, review.diff);
-} else {
-  showIssues(review.issues);
-}
-```
-
-Review all operations by omitting the indices. Provide distinct zero-based indices for a subset, or an empty array to review the unchanged projection. Selected changes are replayed in their original order. The result includes the selected indices, the candidate projection and net field differences, including child order. An issue can identify the original change index, node, field and the allowed values when available. The returned proposal is for approval. The host must still validate its current grants and revision and commit through its own save operation.
+If your own app stores layouts and you want people or agents to edit part of one, see [Edit part of an app's design](/docs/design-exchange).

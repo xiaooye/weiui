@@ -15,12 +15,20 @@
 
   /* Destructive: a danger border, a warning line in words and a danger Approve, never color alone. */
   [data-wui-component="confirmation"][data-part="root"][data-destructive] {
-    border-color: var(--wui-color-danger);
+    border-color: var(--wui-color-destructive);
   }
 
   [data-wui-component="confirmation"][data-part="root"]:not([data-state="pending"]) {
     border-color: var(--wui-color-border);
     border-width: var(--wui-shape-border-width-thin);
+  }
+
+  /* Bare: what holds it has the edge and the ground. */
+  [data-wui-component="confirmation"][data-presentation="inline"][data-variant="bare"] {
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
   }
 
   /* As a dialog: centered over the page, everything else dimmed behind it. Centered by auto

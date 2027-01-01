@@ -1,0 +1,20 @@
+WuiMediaBarElement	class WuiMediaBarElement extends WuiElement<WuiMediaBarEventMap>
+WuiMediaBarElement.coverSize	coverSize: number
+WuiMediaBarElement.description	description: string | undefined
+WuiMediaBarElement.duration	duration: number | undefined
+WuiMediaBarElement.family	static readonly family: Family
+WuiMediaBarElement.formatValueText	formatValueText: ((seconds: number) => string) | undefined
+WuiMediaBarElement.mediaBarTitle	mediaBarTitle: string | undefined
+WuiMediaBarElement.openLabel	openLabel: string | undefined
+WuiMediaBarElement.position	position: number | undefined
+WuiMediaBarElement.rate	rate: number
+WuiMediaBarElement.showTime	showTime: boolean
+WuiMediaBarElement.trackKey	trackKey: string | number | undefined
+WuiMediaBarEventMap	interface WuiMediaBarEventMap extends HTMLElementEventMap
+WuiMediaBarEventMap.next	next: CustomEvent<unknown>
+WuiMediaBarEventMap.open	open: CustomEvent<unknown>
+WuiMediaBarEventMap.previous	previous: CustomEvent<unknown>
+WuiMediaBarEventMap.seek	seek: CustomEvent<unknown>
+defineMediaBar	function defineMediaBar(): void
+internal:Family	as in elements/index.sig.txt
+internal:WuiElement	as in elements/index.sig.txt

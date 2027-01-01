@@ -21,7 +21,7 @@ pnpm dlx @weiui/cli init
 pnpm dlx @weiui/cli init --framework vue --agents agents,claude --dry-run
 ```
 
-`--no-agent-kit` writes only the config; `weiui agent-kit` writes only the kit. See [Building with AI agents](/docs/ai-guide).
+`--no-agent-kit` writes only the config; `npx @weiui/cli agent-kit` writes only the agent files. See [Building with AI agents](/docs/ai-guide).
 
 ### `list`, `describe`, `docs`, `examples`
 
@@ -58,9 +58,4 @@ The rename codemod. Dry run by default; `--write` applies, `--package-names` als
 
 ### `tokens build` and `tokens validate`
 
-```bash
-pnpm dlx @weiui/cli tokens build --brand "#155dfc" --density compact --out theme.css --dtcg theme.dtcg.json
-pnpm dlx @weiui/cli tokens validate
-```
-
-With `--brand`, `tokens build` generates a contrast-safe theme ([Theming](/docs/theming)). Both commands run the scripts of WeiUI's own tokens package through `pnpm --filter`, so today they work inside the WeiUI repository, not in a project that only installs the package; from a project, call `createTheme` from `@weiui/tokens` yourself.
+These two commands only work inside the WeiUI source code. In your own project, call `createTheme` from `@weiui/tokens` instead. See [Theming](/docs/theming).

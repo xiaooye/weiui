@@ -3,16 +3,16 @@
 本指南用于将WeiUI 旧版 API 升级至首次以 `@wx-dev/ui` 发布的统一 API。旧名称已移除，没有别名或弃用过渡期。升级前先备份应用源码、配置和锁文件，运行 codemod 预览重命名，核对报告中需要手工处理的变化，再应用修改并验证行为。从 shadcn/ui、Material UI 或 Radix 迁移时，请阅读[迁移到 WeiUI](/docs/migration)。
 
 ```bash
-npx weiui migrate src                          # dry run: lists every rewrite, and what it could not rewrite
-npx weiui migrate src --write                  # applies them
-npx weiui migrate src --write --package-names  # also moves the old package names to @wx-dev/ui/*
+npx @wx-dev/ui-cli migrate src                          # dry run: lists every rewrite, and what it could not rewrite
+npx @wx-dev/ui-cli migrate src --write                  # applies them
+npx @wx-dev/ui-cli migrate src --write --package-names  # also moves the old package names to @wx-dev/ui/*
 ```
 
 codemod 使用项目内的 TypeScript 编译器分析 `.ts`、`.tsx`、`.mts`、`.cts`、`.jsx` 以及 `.md`、`.mdx` 中的代码块，更新从 WeiUI 导入的组件 JSX 属性、钩子和控制器工厂的选项对象以及导入路径。无法安全改写的操作会报告文件位置和行号，包括展开运算符传入的属性、通过变量传入的选项、表达式值以及无法仅靠重命名完成的变化。这些项目需要手动处理。[MCP 服务器](/docs/ai-guide)的 `get_migration` 工具也使用下文的映射数据。
 
 ## 规则
 
-统一 API 遵循下面的命名规则，并在 CI 中检查 Core 选项和 React 属性是否符合约定。
+公开名称遵循下面的规则：
 
 - 由调用方控制的**状态**采用 `x`、`defaultX`、`onXChange` 命名，Core 与 React 保持一致。
 - 状态变化通过与状态对应的回调报告，例如 **`onValueChange`** 和 `onCheckedChange`。原生表单控件也提供平台的 `onChange` 事件。
@@ -158,7 +158,7 @@ codemod 使用项目内的 TypeScript 编译器分析 `.ts`、`.tsx`、`.mts`、
 | `Splitter` | 点击分隔条不会调整分栏尺寸 | 单次点击分隔条任一侧即可向该侧移动一步，无需拖动（WCAG 2.5.7）。双击仍触发折叠 |
 | `DataTable`（React） | 可排序列只能通过点击表头单元格排序，每页行数下拉框采用固定 ID `wui-data-table-page-size` | 表头内新增排序按钮（`.wui-data-table__sort`），支持键盘排序，点击单元格任意位置仍有效。下拉框 ID 改为动态生成，分页条在窄页面中自动换行 |
 | `Editor`、图表（React） | 可编辑区缺少无障碍名称，`showBrush` 图表作为包含可聚焦手柄的图片呈现 | 可编辑区为具名 `textbox`，由 `label` 命名，默认名称“Rich text editor”。工具栏的图形标记对辅助技术隐藏。带刷选控件的图表使用 `role="group"`，替代 `img` 角色 |
-| 诊断（Vue、Svelte、Elements） | 仅 React 在开发环境提供警告 | 四个运行时都报告 `WUI102`、`WUI103`、`WUI104`、`WUI107`、`WUI108`，Vue 还提供 `WUI105`、`WUI106`。Vue 和 Svelte 中根组件外部的部件抛出 `[WeiUI WUI101] …`，替代 `<Part> must be rendered inside <Root>` |
+| 诊断（Vue、Svelte、Elements） | 仅 React 在开发环境提供警告 | 四个运行时都报告 `WUI102`、`WUI103`、`WUI104` 和 `WUI107` 至 `WUI111`，Vue 还提供 `WUI105`、`WUI106`。Vue 和 Svelte 中根组件外部的部件抛出 `[WeiUI WUI101] …`，替代 `<Part> must be rendered inside <Root>` |
 
 ### 手动修改示例
 
@@ -242,4 +242,4 @@ codemod 使用项目内的 TypeScript 编译器分析 `.ts`、`.tsx`、`.mts`、
 - 用户批准后，由宿主核对当前权限、修订及外部引用，保存一个目标。重新打开该目标确认保存结果。不同目标可能采用不同存储，需要各自保留恢复点。
 - 回退到 0.4 时先保留新版应用数据，再恢复较早且兼容的应用及包版本。导入保留的文件前确认支持的字段与可选值。从恢复后的宿主重新导出，取得有效的范围标识和投影。保留不支持的文件原件，不直接修改版本字段，也不用默认值覆盖。旧应用可能无法读取新版宿主目录开放的所有修改，回退包版本不会自动恢复或降级已保存的数据。
 
-旧 API 与选择审阅的用法请参阅[宿主策略与编辑器输出](/docs/ai-guide)。
+旧 API 与选择审阅的用法请参阅[宿主策略与编辑器输出](/docs/design-exchange)。

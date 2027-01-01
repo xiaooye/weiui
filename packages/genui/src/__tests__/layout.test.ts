@@ -480,7 +480,7 @@ describe("what a model is told", () => {
   it("states the field once in the prompt and the schema, and nothing without layout: true", () => {
     const prompt = describeCatalog(laid);
     expect(prompt.split('"layout" sizes and places a node').length - 1).toBe(1);
-    expect(prompt).toContain('"live"?,"layout"?}');
+    expect(prompt).toContain('"live"?,"layout"?,"at"?,"show"?}');
     expect(prompt).toContain("On Stack, Grid only: padding");
     // How a container places its children is said once, by its props: never as a layout key.
     expect(prompt).toContain("how they place their children is their props");
@@ -496,7 +496,7 @@ describe("what a model is told", () => {
     expect(schema.$defs.Text?.properties).toHaveProperty("layout", { $ref: "#/$defs/layout" });
     expect(schema.$defs.layout?.properties).not.toHaveProperty("alignItems");
     expect(schema.$defs.layout?.properties).not.toHaveProperty("justify");
-    expect(JSON.stringify(patchSchema(laid))).toContain('"live","slot","layout"]');
+    expect(JSON.stringify(patchSchema(laid))).toContain('"live","slot","layout","at","show"]');
     expect(JSON.stringify(patchSchema(plain))).not.toContain("layout");
   });
 
@@ -556,10 +556,12 @@ describe("the entries", () => {
     const renderer = reach("../react/index.ts");
     expect(renderer.filter((file) => file.startsWith("layout/"))).toEqual([
       "layout/rules.ts",
+      "layout/props.ts",
       "layout/style.ts",
     ]);
     expect(reach("../layout/index.ts").sort()).toEqual([
       "layout/index.ts",
+      "layout/props.ts",
       "layout/rules.ts",
       "layout/style.ts",
     ]);

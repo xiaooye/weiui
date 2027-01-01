@@ -1,15 +1,17 @@
 // Generated from packages/core/src/blueprint/components/tooltip.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 4635472d1e9a29c6
+// @generated b99247a76be2d1d4
 "use client";
-import type { TooltipController } from "@weiui/core";
+import { afterExit, type TooltipController } from "@weiui/core";
 import {
   type ComponentPropsWithoutRef,
   createContext,
   forwardRef,
   type ReactNode,
   useContext,
+  useEffect,
   useMemo,
   useRef,
+  useState,
 } from "react";
 import { useTooltip } from "../../headless/components/Tooltip/use-tooltip";
 import { useOverlayNameRef, useTooltipTriggerRef } from "../../headless/hooks/use-diagnostics";
@@ -158,6 +160,7 @@ export const TooltipContent = /* @__PURE__ */ Object.assign(
   ) {
     const root = requireRoot(useContext(TooltipContext), "Tooltip", "TooltipContent");
     const controller = root.controller;
+    const [localOpened, setLocalOpened] = useState(controller.isOpen());
     const contentRef = useRef<HTMLSpanElement>(null);
     const portalTarget = usePortalTarget(to, inline);
     const shown = controller.isOpen() && portalTarget !== undefined;
@@ -168,9 +171,23 @@ export const TooltipContent = /* @__PURE__ */ Object.assign(
       align: root.align,
       offset: root.offset,
     });
+    const effect0 = Boolean(controller.isOpen());
+    const effect0Was = useRef(effect0);
+    useEffect(() => {
+      const was = effect0Was.current;
+      effect0Was.current = effect0;
+      if (!effect0 || was) return;
+      setLocalOpened(true);
+    }, [effect0]);
+    const effect1 = localOpened && !controller.isOpen();
+    useEffect(() => {
+      if (!effect1) return undefined;
+      const release: unknown = afterExit(contentRef.current, () => setLocalOpened(false));
+      return typeof release === "function" ? (release as () => void) : undefined;
+    }, [effect1]);
     const setRef = useMemo(() => mergeRefs<HTMLSpanElement>(ref, contentRef), [ref]);
     const overlayNameRef = useOverlayNameRef<HTMLSpanElement>("Tooltip", undefined, setRef);
-    if (!controller.isOpen()) return null;
+    if (!(controller.isOpen() || localOpened)) return null;
     const elementProps = {
       ...domProps<ComponentPropsWithoutRef<"span">>(controller.getContentProps(), rest),
       className: cn("wui-tooltip__content", className),

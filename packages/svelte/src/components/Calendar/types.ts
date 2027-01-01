@@ -1,7 +1,8 @@
 // Generated from packages/core/src/blueprint/components/calendar.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file.
-// @generated baeec4955f0e9817
+// @generated 007ca7a06f49fac1
 import type {
   CalendarDayState,
+  CalendarGranularity,
   CalendarMode,
   CalendarRange,
   CalendarWeek,
@@ -16,10 +17,12 @@ export interface CalendarProps
     | "children"
     | "id"
     | "mode"
+    | "granularity"
     | "value"
     | "defaultValue"
     | "range"
     | "onRangeChange"
+    | "openEnded"
     | "min"
     | "max"
     | "isDateDisabled"
@@ -36,6 +39,7 @@ export interface CalendarProps
   /** The ID its parts' IDs are derived from. Generated when absent. */
   id?: string;
   mode?: CalendarMode;
+  granularity?: CalendarGranularity;
   /**
    * The owner's value, while it holds one: shown as given, and changes are only reported.
    * `bind:value`.
@@ -45,8 +49,13 @@ export interface CalendarProps
   defaultValue?: Date | null;
   /** The owner's span, in range mode, for an owner that holds it itself. */
   range?: CalendarRange;
-  /** Called with a span once both of its ends are chosen, first to last: the consumer's to keep. */
-  onRangeChange?: (range: [Date, Date]) => void;
+  /**
+   * Called with a span once both of its ends are chosen, first to last: the consumer's to keep.
+   * With `openEnded`, also with a span of one end, the other `null`.
+   */
+  onRangeChange?: (range: CalendarRange) => void;
+  /** A span may have one end only: the first choice is reported at once. */
+  openEnded?: boolean;
   /** The earliest day that can be chosen. Its time of day does not count. */
   min?: Date;
   /** The latest day that can be chosen. Its time of day does not count. */
@@ -59,7 +68,11 @@ export interface CalendarProps
   firstDayOfWeek?: CalendarWeekday;
   /** Names the calendar. */
   label?: string;
-  /** The first and the last year the year choice offers. */
+  /**
+   * The first and the last year the year choice offers. Of a span of more than 150 years it lists
+   * those within 50 of the year on show, then every tenth up to 200 away, then every hundredth:
+   * choosing one brings the years around it.
+   */
   yearRange?: readonly [number, number];
   /**
    * The header offers the month and the year as two choices (`getMonthSelectProps`,

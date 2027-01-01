@@ -1,0 +1,19 @@
+WuiTimePickerElement	class WuiTimePickerElement extends WuiFormElement<WuiTimePickerEventMap>
+WuiTimePickerElement.clearable	clearable: boolean
+WuiTimePickerElement.disabled	disabled: boolean
+WuiTimePickerElement.family	static readonly family: Family
+WuiTimePickerElement.label	label: string | undefined
+WuiTimePickerElement.locale	locale: string | undefined
+WuiTimePickerElement.max	max: string | undefined
+WuiTimePickerElement.min	min: string | undefined
+WuiTimePickerElement.name	name: string | undefined
+WuiTimePickerElement.placeholder	placeholder: string | undefined
+WuiTimePickerElement.readOnly	readOnly: boolean
+WuiTimePickerElement.required	required: boolean
+WuiTimePickerElement.step	step: number
+WuiTimePickerElement.value	value: string | null
+WuiTimePickerEventMap	interface WuiTimePickerEventMap extends HTMLElementEventMap
+WuiTimePickerEventMap."value-change"	"value-change": CustomEvent<string | null>
+defineTimePicker	function defineTimePicker(): void
+internal:Family	as in elements/index.sig.txt
+internal:WuiFormElement	as in elements/index.sig.txt

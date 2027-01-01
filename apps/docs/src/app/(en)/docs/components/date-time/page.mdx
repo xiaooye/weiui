@@ -1,6 +1,7 @@
 import { Preview } from "../../../../../components/preview/Preview";
 import { CalendarDemo } from "../../../../../components/demos/CalendarDemo";
 import { DatePickerDemo } from "../../../../../components/demos/DatePickerDemo";
+import { TimePickerDemo } from "../../../../../components/demos/TimePickerDemo";
 
 # Date & Time
 
@@ -121,3 +122,42 @@ const [date, setDate] = useState<Date | undefined>(new Date());
 - Navigation buttons: `aria-label="Previous month"` / `"Next month"`
 - DatePicker trigger: `aria-haspopup="dialog"`, `aria-expanded`
 - Day and navigation buttons target 44×44 CSS pixels by default.
+
+## TimePicker
+
+<Runtimes name="TimePicker" />
+
+<RuntimeTabs component="TimePicker" />
+
+A time of day as `HH:mm`, 24 hours, typed or chosen from a list of hours and a list of minutes. `step` sets the minutes the list offers; a typed time may be any minute between `min` and `max`. For a month, use `DatePicker` with `granularity="month"`.
+
+<Preview
+  label="TimePicker"
+  code={`import { useState } from "react";
+import { TimePicker } from "@weiui/react";
+
+const [time, setTime] = useState<string | null>("08:30");
+
+<TimePicker label="Reminder" value={time} onValueChange={setTime} step={5} clearable />
+<TimePicker label="Opening hours" defaultValue="09:00" min="08:00" max="18:00" step={15} />`}
+>
+  <TimePickerDemo />
+</Preview>
+
+```tsx
+import { useState } from "react";
+import { TimePicker } from "@weiui/react";
+
+const [time, setTime] = useState<string | null>("08:30");
+
+<TimePicker label="Reminder" value={time} onValueChange={setTime} step={5} clearable />
+<TimePicker label="Opening hours" defaultValue="09:00" min="08:00" max="18:00" step={15} />
+```
+
+<ApiReference component="TimePicker" />
+
+### Accessibility
+
+- A time that cannot be read, or is outside `min` and `max`, marks the field invalid
+- `readOnly` keeps the value readable and in the form; `disabled` takes it out of both
+- The rows of both lists target 44×44 CSS pixels by default.

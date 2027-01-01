@@ -3,10 +3,10 @@
  * Alignment). A grid's children are its items already: a `GridItem` is needed only where one sets
  * its own. `justifySelf` and `alignSelf` are `data-*` attributes that `@weiui/css` selects; a
  * placement CSS writes freely (`"1 / -1"`, an area's name) is an inline style of `grid-column` /
- * `grid-row`, from Core (`gridLine`), which keeps it to one value of one declaration.
+ * `grid-row`, from Core (`atLine`), which keeps it to one value of one declaration.
  */
 import { blueprint, core, prop } from "../format";
-import { gridSelfAlignment } from "./shared";
+import { atAttrs, atProp, atWord, gridSelfAlignment } from "./shared";
 
 const line = (axis: "column" | "row", property: string, span: string) =>
   `Where it is placed among the ${axis}s, CSS \`${property}\` as written: a line, a span, or both (\`"2"\`, \`"span 2"\`, \`"1 / -1"\` for every ${axis}, \`"2 / span 3"\`). Used over \`${span}\`. A value with \`;\`, \`{\` or \`}\` in it is left out.`;
@@ -42,11 +42,25 @@ export const gridItem = blueprint({
           description:
             "Where it sits in its area along the block axis (a column), CSS `align-self`, over its grid's `alignItems`. Unset: `auto` (the grid's).",
         },
+        ...atProp("GridItemAt", "all of its props but `area`"),
       },
-      attrs: { "data-justify-self": prop("justifySelf"), "data-align-self": prop("alignSelf") },
+      attrs: {
+        ...atAttrs,
+        "data-justify-self": prop("justifySelf"),
+        "data-align-self": prop("alignSelf"),
+      },
       style: {
-        "grid-column": core("gridLine", prop("column"), prop("columnSpan"), prop("area")),
-        "grid-row": core("gridLine", prop("row"), prop("rowSpan"), prop("area")),
+        "grid-column": core(
+          "atLine",
+          prop("at"),
+          "column",
+          prop("column"),
+          prop("columnSpan"),
+          prop("area"),
+        ),
+        "grid-row": core("atLine", prop("at"), "row", prop("row"), prop("rowSpan"), prop("area")),
+        "justify-self": atWord("justifySelf", "auto"),
+        "align-self": atWord("alignSelf", "auto"),
       },
     },
   },

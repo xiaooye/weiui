@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/app-bar.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated a6e21c45cba640b6
+// @generated 471af4945be68af0
 "use client";
 import { semanticPart } from "@weiui/core";
 import { type ComponentPropsWithoutRef, forwardRef, type ReactNode } from "react";
@@ -8,7 +8,12 @@ import { Slot } from "../../headless/utils/slot";
 import { cn } from "../../utils/cn";
 
 export interface AppBarProps
-  extends Omit<ComponentPropsWithoutRef<"header">, "asChild" | "children" | "color" | "position"> {
+  extends Omit<
+    ComponentPropsWithoutRef<"header">,
+    "asChild" | "children" | "color" | "padding" | "position"
+  > {
+  /** `none`: it has no padding of its own, for content that brings its own. */
+  padding?: "none";
   /** How it stays on the page as it scrolls. */
   position?: "static" | "sticky" | "fixed";
   /** Its background. */
@@ -24,7 +29,15 @@ export interface AppBarProps
 
 export const AppBar = /* @__PURE__ */ Object.assign(
   /* @__PURE__ */ forwardRef<HTMLElement, AppBarProps>(function AppBar(
-    { position = "sticky", color = "surface", asChild = false, children, className, ...rest },
+    {
+      padding,
+      position = "sticky",
+      color = "surface",
+      asChild = false,
+      children,
+      className,
+      ...rest
+    },
     ref,
   ) {
     const elementProps = {
@@ -32,7 +45,7 @@ export const AppBar = /* @__PURE__ */ Object.assign(
       ...rest,
       "data-position": position,
       "data-color": color,
-      className: cn("wui-app-bar", className),
+      className: cn("wui-app-bar", padding === "none" && "wui-p-0", className),
     } as const;
     return asChild ? (
       <Slot ref={ref} {...elementProps}>

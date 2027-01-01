@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/combobox.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 7116483114f43a42 -->
+<!-- @generated a1871ff33fc5121d -->
 <script lang="ts">
 import { labelOf, showOverlay } from "@weiui/core";
 import { attachment, partProps, withListener } from "../../binding/core.svelte.ts";
@@ -26,7 +26,12 @@ useOutsidePress(
 useOverlayLayer(
   () => root.controller.isOpen(),
   () => contentElement,
-  () => ({ anchor: root.inputElement, offset: 4, matchWidth: true }),
+  () => ({
+    anchor: root.inputElement,
+    offset: 4,
+    matchWidth: true,
+    onDismiss: () => root.controller.close(),
+  }),
   showOverlay,
 );
 </script>

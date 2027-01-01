@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/date-picker.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated b109c3489e929528 -->
+<!-- @generated bc8af78ebf043cb4 -->
 <script lang="ts">
 import {
   announceFormValue,
@@ -27,11 +27,14 @@ import { type DatePickerProps } from "./types.ts";
 let {
   id,
   mode = "single",
+  granularity = "day",
   value = $bindable(),
   defaultValue,
   range,
   onRangeChange,
+  openEnded = false,
   disabled = false,
+  readOnly = false,
   placeholder,
   clearable = false,
   min,
@@ -71,6 +74,7 @@ const binding = bindController(() =>
   createDatePickerController({
     id: id ?? generatedId,
     mode: () => mode,
+    granularity: () => granularity,
     value: () => valueModel.current,
     defaultValue: defaultValue,
     onValueChange: (next) => {
@@ -82,7 +86,9 @@ const binding = bindController(() =>
     get onRangeChange() {
       return onRangeChange;
     },
+    openEnded: () => openEnded,
     disabled: () => disabled,
+    readOnly: () => readOnly,
     label: () => label ?? ariaLabelAttribute,
     labelledBy: () => ariaLabelledbyAttribute ?? undefined,
     describedBy: () => ariaDescribedbyAttribute ?? undefined,
@@ -119,6 +125,12 @@ DatePickerContext.set(
     },
     get mode() {
       return mode;
+    },
+    get granularity() {
+      return granularity;
+    },
+    get openEnded() {
+      return openEnded;
     },
     get min() {
       return min;

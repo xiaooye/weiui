@@ -3,7 +3,8 @@
 import { type Design, type Issue, revisionOf } from "@weiui/composer-engine";
 import { Button } from "@weiui/react";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { format, type Messages } from "../../../i18n";
+import type { ComposerMessages } from "../../../i18n/composer";
+import { format } from "../../../i18n/format";
 import type { Diagnosed } from "./diagnostics-model";
 import {
   type DirectoryPicker,
@@ -32,7 +33,7 @@ import { fileNameOf } from "./model";
  * since the browser asks the person again for a folder after a reload.
  */
 
-export type SyncWords = Messages["composer"]["files"]["sync"];
+export type SyncWords = ComposerMessages["files"]["sync"];
 
 /** The page's folder picker, where the browser has one (Chromium); read after the first render. */
 export function pickerOf(

@@ -38,7 +38,18 @@ import {
   templateList,
 } from "@weiui/composer-engine";
 import { docsUrl } from "@weiui/core/distribution";
+import { canonicalJson, type GenDocumentInput } from "@weiui/genui";
+import type { CompileOptions } from "@weiui/genui/compile";
 import { findDiagnostic } from "../diagnostics-table.js";
+import {
+  checkView,
+  describeView,
+  editView,
+  exportView,
+  isView,
+  readView,
+  viewChanges,
+} from "./view.js";
 import { writeAtomic } from "./write-file.js";
 
 /*
@@ -59,11 +70,15 @@ export interface DesignSource {
   document?: unknown;
   link?: string;
 }
+/** Read as a view whatever it holds: an application's own screen (docs/design/views.md). */
+export interface ViewSource extends DesignSource {
+  view?: boolean;
+}
 export interface DesignAccess {
   /** Whether `file` may be read and written. Off for a server that is not on the writer's machine. */
   files: boolean;
 }
-export type DesignTarget = "react" | "vue" | "svelte" | "elements" | "json";
+export type DesignTarget = "react" | "vue" | "svelte" | "elements" | "json" | "view";
 interface Failure {
   ok: false;
   revision?: string;
@@ -267,9 +282,38 @@ const written = (design: Design, bare: boolean | undefined, diagnostics?: Diagno
 const missing = (file: string | undefined) =>
   fail("file", `${file} does not exist.`, "edit_design makes it: send commands with no base.");
 
+/**
+ * The view given, checked; `undefined` when it is a design (or no document at all, which reading it
+ * as a design says best).
+ */
+function loadView({ file, document, link, view }: ViewSource, access: DesignAccess) {
+  if (link !== undefined || (file === undefined) === (document === undefined)) return undefined;
+  let raw = document;
+  let path: string | undefined;
+  if (file !== undefined) {
+    if (!access.files || !/\.json$/i.test(file)) return undefined;
+    path = resolve(file);
+    if (!existsSync(path)) return undefined;
+    raw = readFileSync(path, "utf8");
+  }
+  if (typeof raw === "string") {
+    try {
+      raw = JSON.parse(raw);
+    } catch {
+      return undefined;
+    }
+  }
+  if (view !== true && !isView(raw)) return undefined;
+  const checked = checkView(raw as GenDocumentInput);
+  return checked.ok
+    ? { ...checked, revision: revisionOf(checked.document as Document), path }
+    : checked;
+}
+
 /** What may be written: components with their fields and children, and the commands. */
-export function describeDesign(input: { components?: readonly string[] }) {
+export function describeDesign(input: { components?: readonly string[]; view?: boolean }) {
   const names = input.components?.length ? input.components : undefined;
+  if (input.view) return describeView(names);
   const result = describe(names);
   if (!result.ok) return result;
   if (names) return { ...result, commands: COMMANDS };
@@ -277,6 +321,8 @@ export function describeDesign(input: { components?: readonly string[] }) {
     ...result,
     commands: COMMANDS,
     templates: templateList(),
+    views:
+      "An application's own screen (its data, lists, conditions, actions, motion and every component) is a view: ask again with view: true.",
     links:
       "open_in_composer gives a link that opens the design in the Composer; a link a person copies back (Copy for agent) is read with read_design or start_design as `link`.",
   };
@@ -288,10 +334,12 @@ export function describeDesign(input: { components?: readonly string[] }) {
  * page `open_in_composer` links to, makes their docs whole addresses).
  */
 export async function readDesign(
-  input: DesignSource & { id?: string; depth?: number },
+  input: ViewSource & { id?: string; depth?: number },
   access: DesignAccess,
   site: string = COMPOSER_URL,
 ) {
+  const live = loadView(input, access);
+  if (live) return live.ok ? readView(live.document, live.revision, input.id, input.depth) : live;
   const loaded = await load(input, access);
   if (!loaded.ok) return loaded;
   if (!loaded.design) return missing(input.file);
@@ -314,15 +362,58 @@ export async function readDesign(
   return { ...view, name, ...(theme ? { theme } : {}), ...report };
 }
 
+/** Operations on a view, written back only when all of them applied. */
+async function changeView(
+  view: { document: GenDocumentInput; revision: string; path: string | undefined },
+  { commands, base }: { commands: readonly unknown[]; base?: string },
+) {
+  if (base === undefined ? view.path !== undefined : base !== view.revision)
+    return {
+      ok: false as const,
+      revision: view.revision,
+      issues: [
+        {
+          code: "stale-revision" as const,
+          path: "base",
+          message: `The view is at revision ${view.revision}.`,
+          hint: "Read it with read_design and pass its revision as base.",
+          severity: "error" as const,
+        },
+      ],
+    };
+  const next = editView(view.document, commands);
+  if (!next.ok) return { ...next, revision: view.revision };
+  const revision = revisionOf(next.document as Document);
+  const changes = viewChanges(view.document, next.document);
+  const answer = {
+    ok: true as const,
+    revision,
+    changes,
+    ...(next.unchanged.length > 0
+      ? {
+          note: `Changed nothing, as the view says so already: ${next.unchanged.map((index) => `commands.${index}`).join(", ")}.`,
+        }
+      : {}),
+  };
+  if (view.path === undefined) return { ...answer, document: next.document };
+  if (changes.length > 0) {
+    const saved = await save(view.path, canonicalJson(next.document, true));
+    if (!saved.ok) return saved;
+  }
+  return { ...answer, file: view.path };
+}
+
 /**
  * Commands applied all or nothing. A file is written back only when every command applied; a file
  * that does not exist starts as an empty design; a file that exists is changed only by a writer
  * that names the revision it read.
  */
 export async function editDesign(
-  input: DesignSource & { commands: readonly unknown[]; base?: string },
+  input: ViewSource & { commands: readonly unknown[]; base?: string },
   access: DesignAccess,
 ) {
+  const view = loadView(input, access);
+  if (view) return view.ok ? changeView(view, input) : view;
   const loaded = await load(input, access);
   if (!loaded.ok) return loaded;
   const design = loaded.design ?? {
@@ -500,15 +591,56 @@ export async function openInComposer(
  * React-only one, for Vue) is refused, naming each such node.
  */
 export async function exportDesign(
-  input: DesignSource & { target: DesignTarget },
+  input: ViewSource & {
+    target: DesignTarget;
+    name?: string;
+    runtime?: Exclude<DesignTarget, "json" | "view">;
+    model?: CompileOptions["model"];
+    blocks?: CompileOptions["blocks"];
+  },
   access: DesignAccess,
 ) {
+  // Any design is a view too: the compiler prints it for whichever runtime.
+  const wanted = input.target === "view";
+  const view = loadView(wanted ? { ...input, view: true } : input, access);
+  if (view && !view.ok) return view;
+  if (view && input.target === "json")
+    return {
+      ok: true as const,
+      revision: view.revision,
+      code: canonicalJson(view.document, true),
+    };
+  if (view || wanted) {
+    let document: GenDocumentInput | undefined = view?.document;
+    if (document === undefined) {
+      const loaded = await load(input, access);
+      if (!loaded.ok) return loaded;
+      if (!loaded.design) return missing(input.file);
+      document = loaded.design.document as unknown as GenDocumentInput;
+    }
+    const runtime =
+      input.runtime ??
+      (input.target === "view" || input.target === "json" ? "react" : input.target);
+    return {
+      revision: revisionOf(document as Document),
+      ...exportView(document, {
+        name: input.name ?? "View",
+        runtime,
+        ...(input.model ? { model: input.model } : {}),
+        ...(input.blocks ? { blocks: input.blocks } : {}),
+      }),
+    };
+  }
   const loaded = await load(input, access);
   if (!loaded.ok) return loaded;
   if (!loaded.design) return missing(input.file);
   const doc: Document = loaded.design.document;
   const revision = revisionOf(doc);
   if (input.target === "json") return { ok: true as const, revision, code: exportJson(doc) };
+  if (input.target === "view") return missing(input.file);
+  // A design's code is still: what moves is the compiler's to write.
+  const moving = doc.nodes.find((node) => node.motion !== undefined);
+  if (moving) return exportDesign({ ...input, target: "view", runtime: input.target }, access);
   const plan = renderPlan(doc);
   const issues = exportIssues(plan, input.target);
   if (issues.length) return { ok: false as const, revision, issues };

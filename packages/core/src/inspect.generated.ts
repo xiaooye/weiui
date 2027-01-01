@@ -117,6 +117,15 @@ export const inspectedComponents: readonly InspectedComponent[] = [
     ],
   },
   {
+    name: "TimePicker",
+    component: "time-picker",
+    root: "root",
+    parts: [
+      { part: "root", checks: { label: "TimePicker", visible: "TimePicker" } },
+      { part: "content", checks: { overlay: ["TimePicker"] } },
+    ],
+  },
+  {
     name: "Dialog",
     component: "dialog",
     parts: [
@@ -286,6 +295,11 @@ export const inspectedComponents: readonly InspectedComponent[] = [
         tag: "button",
       },
       { part: "content", checks: { overlay: ["Drawer"] } },
+      {
+        part: "handle",
+        checks: { name: "DrawerHandle", visible: "DrawerHandle" },
+        within: ["content"],
+      },
       {
         part: "close",
         checks: { name: "DrawerClose", visible: "DrawerClose" },

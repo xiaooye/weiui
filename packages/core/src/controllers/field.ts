@@ -1,4 +1,10 @@
-import { semanticPart, type WeiAttributeValue, type WeiDOMProps, type WeiUIEvent } from "../dom";
+import {
+  partSelector,
+  semanticPart,
+  type WeiAttributeValue,
+  type WeiDOMProps,
+  type WeiUIEvent,
+} from "../dom";
 import { formControlName, formControlOf } from "../form";
 import type { FormStrings } from "../i18n";
 import { createIds } from "../ids";
@@ -144,11 +150,11 @@ export function fieldDescribedBy(
   existing: string | undefined,
 ): string | undefined {
   if (!field) return existing;
-  const list: string[] = [];
-  if (existing) list.push(existing);
-  if (field.hasDescription) list.push(field.descriptionId);
-  if (field.hasError) list.push(field.errorId);
-  if (field.hasSuccess) list.push(field.successId);
+  // FieldControl may already have wired the control. Only HTML ASCII whitespace separates IDs.
+  const list = existing ? [...new Set(existing.match(/[^\t\n\f\r ]+/g) ?? [])] : [];
+  if (field.hasDescription && !list.includes(field.descriptionId)) list.push(field.descriptionId);
+  if (field.hasError && !list.includes(field.errorId)) list.push(field.errorId);
+  if (field.hasSuccess && !list.includes(field.successId)) list.push(field.successId);
   return list.length > 0 ? list.join(" ") : undefined;
 }
 
@@ -283,6 +289,18 @@ export function createFieldController(options: FieldOptions): FieldController {
     },
     getLabelProps: () => ({
       attributes: { ...semanticPart("field", "label"), id: ids().label, for: ids().control },
+      listeners: {
+        // A control that is no native field of that ID (a date picker's button) is named by the
+        // label all the same: a press on the label goes to it, as to any other.
+        click: (event) => {
+          const label = event.currentTarget as HTMLElement | null;
+          if (!label?.ownerDocument || label.ownerDocument.getElementById(ids().control)) return;
+          label
+            .closest(partSelector("field", "root"))
+            ?.querySelector<HTMLElement>(`[aria-labelledby~=${JSON.stringify(ids().label)}]`)
+            ?.focus();
+        },
+      },
     }),
     getRequiredMarkProps: () => ({
       attributes: { ...semanticPart("field", "required"), "aria-hidden": true },

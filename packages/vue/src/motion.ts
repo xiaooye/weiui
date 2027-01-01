@@ -8,14 +8,17 @@ import type {
 } from "@weiui/core/motion";
 import {
   createPresenceMotion,
+  createShift,
   type PresenceMotionOptions,
   readMotionMode,
   watchMotionMode,
 } from "@weiui/core/motion-dom";
 import {
+  Comment,
   cloneVNode,
   defineComponent,
   onBeforeUnmount,
+  onBeforeUpdate,
   onMounted,
   onUpdated,
   type PropType,
@@ -26,6 +29,7 @@ import {
 
 export * from "@weiui/core/motion";
 export * from "@weiui/core/motion-dom";
+export * from "./presence-group";
 
 /** The effective mounted preference as a Vue ref. */
 export function useMotionPreference(
@@ -115,10 +119,44 @@ export const Presence = defineComponent({
         return null;
       }
       const nodes = slots.default?.() ?? [];
+      // Development builds keep template comments. A lone comment is a `v-if` placeholder.
+      const elements = nodes.filter((node) => node.type !== Comment);
       // A single DOM-root VNode is required. A fragment cannot hold an inert exit view.
-      const root = nodes[0];
-      if (nodes.length !== 1 || !root)
+      const root = elements[0] ?? nodes[0];
+      if (elements.length > 1 || !root)
         throw new Error("Presence requires one element with a DOM root");
+      child = cloneVNode(root);
+      return child;
+    };
+  },
+});
+
+/**
+ * Around one element: as an update moves that element's children, those that stay glide from where
+ * they were to where they are now. One on its way goes on from where it is. Nothing moves so under
+ * reduced motion.
+ */
+export const Shift = defineComponent({
+  name: "WuiShift",
+  setup(_, { slots }) {
+    let child: VNode | undefined;
+    let shift: { node: HTMLElement; run: ReturnType<typeof createShift> } | undefined;
+    const current = () => {
+      const node = child?.el as HTMLElement | null | undefined;
+      if (shift?.node !== node) {
+        shift?.run.destroy();
+        shift = node?.nodeType === 1 ? { node, run: createShift(node) } : undefined;
+      }
+      return shift?.run;
+    };
+    onBeforeUpdate(() => current()?.before());
+    onUpdated(() => current()?.after());
+    onBeforeUnmount(() => shift?.run.destroy());
+    return () => {
+      const nodes = slots.default?.() ?? [];
+      const elements = nodes.filter((node) => node.type !== Comment);
+      const root = elements[0];
+      if (elements.length !== 1 || !root) throw new Error("Shift requires one element");
       child = cloneVNode(root);
       return child;
     };

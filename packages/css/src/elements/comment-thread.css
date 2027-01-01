@@ -1,0 +1,247 @@
+/*
+ * Comments and their answers. The rows are a virtual list's (`virtual-list.css`); beside each stand
+ * the lines of the comments it answers, so that a branch is seen whole without a box around it. The
+ * room a comment has decides how many of those there are.
+ */
+@layer wui-elements {
+  .wui-comment-thread {
+    container: wui-comment-thread / inline-size;
+    min-inline-size: 0;
+    color: var(--wui-color-foreground);
+  }
+  .wui-comment-thread__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--wui-spacing-1) var(--wui-spacing-4);
+    min-block-size: 44px;
+  }
+  /* The way back stays in reach, however far down the branch is read. */
+  .wui-comment-thread__header--branch {
+    position: sticky;
+    inset-block-start: var(--wui-scroll-area-top, 0px);
+    z-index: 2;
+    background-color: var(--wui-virtual-list-surface, var(--wui-color-background));
+  }
+  .wui-comment-thread__count {
+    font-weight: var(--wui-font-weight-semibold);
+    font-variant-numeric: tabular-nums;
+  }
+  .wui-comment-thread__sorts {
+    display: flex;
+    margin-inline-end: calc(-1 * var(--wui-spacing-3));
+  }
+  .wui-comment-thread__sort {
+    min-block-size: 44px;
+    padding-inline: var(--wui-spacing-3);
+    border: 0;
+    background: none;
+    font: inherit;
+    font-size: var(--wui-font-size-sm);
+    color: var(--wui-color-muted-foreground);
+    cursor: pointer;
+  }
+  .wui-comment-thread__sort[aria-pressed="true"] {
+    font-weight: var(--wui-font-weight-semibold);
+    color: var(--wui-color-foreground);
+  }
+
+  .wui-virtual-list__row.wui-comment {
+    display: flex;
+    align-items: stretch;
+  }
+  .wui-comment__line {
+    flex: none;
+    position: relative;
+    inline-size: 1.75rem;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+  .wui-comment__line::before {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0.875rem;
+    border-inline-start: 1px solid var(--wui-color-border);
+  }
+  @media (hover: hover) {
+    .wui-comment__line:hover::before {
+      border-inline-start: 2px solid var(--wui-color-foreground);
+    }
+  }
+  .wui-comment__main {
+    flex: 1;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-content: start;
+    min-inline-size: 0;
+    padding-block-start: var(--wui-spacing-3);
+  }
+  .wui-comment__avatar {
+    grid-area: 1 / 1 / 4 / 2;
+    align-self: start;
+    margin-inline-end: var(--wui-spacing-3);
+  }
+  .wui-comment__main > :is(.wui-comment__byline, .wui-comment__body, .wui-comment__foot) {
+    grid-column: 2;
+  }
+  .wui-comment__byline {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: var(--wui-spacing-2);
+    font-size: var(--wui-font-size-xs);
+    line-height: var(--wui-font-lineHeight-normal);
+    color: var(--wui-color-muted-foreground);
+  }
+  .wui-comment__author {
+    position: relative;
+    font-size: var(--wui-font-size-sm);
+    font-weight: var(--wui-font-weight-semibold);
+    color: var(--wui-color-foreground);
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+  :is(a, button).wui-comment__author:hover {
+    text-decoration: underline;
+  }
+  button.wui-comment__author {
+    padding: 0;
+    border: 0;
+    background: none;
+    font-family: inherit;
+    line-height: inherit;
+    text-align: start;
+    cursor: pointer;
+  }
+  :is(a, button).wui-comment__author::after {
+    content: "";
+    position: absolute;
+    inset: -12px -4px;
+  }
+  .wui-comment__writer {
+    padding-inline: var(--wui-spacing-1\.5);
+    border-radius: var(--wui-shape-radius-sm);
+    font-weight: var(--wui-font-weight-medium);
+    color: var(--wui-color-primary-text);
+    background-color: color-mix(in oklch, var(--wui-color-primary) 12%, transparent);
+  }
+  /* Who it answers is read always, and seen where the lines beside it cannot say it. */
+  .wui-comment__to:not(.wui-comment__to--wide) {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .wui-comment__body {
+    margin-block-start: var(--wui-spacing-1);
+    line-height: var(--wui-font-lineHeight-relaxed);
+    overflow-wrap: anywhere;
+    white-space: pre-line;
+  }
+  .wui-comment__foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: var(--wui-spacing-4);
+    min-block-size: var(--wui-spacing-3);
+    font-size: var(--wui-font-size-xs);
+    font-variant-numeric: tabular-nums;
+    color: var(--wui-color-muted-foreground);
+  }
+  /* A time or a count breaks between the two, never inside one. */
+  .wui-comment__time,
+  .wui-comment__facts {
+    white-space: nowrap;
+  }
+  .wui-comment__button {
+    min-block-size: 44px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-size: var(--wui-font-size-xs);
+    font-weight: var(--wui-font-weight-medium);
+    color: var(--wui-color-primary-text);
+    text-align: start;
+    cursor: pointer;
+  }
+  .wui-comment__button[aria-busy="true"] {
+    color: var(--wui-color-muted-foreground);
+    cursor: progress;
+  }
+  .wui-comment__foot :is(button, a[href]) {
+    min-inline-size: 44px;
+    min-block-size: 44px;
+  }
+  .wui-comment-thread
+    :is(.wui-comment__author, .wui-comment__button, .wui-comment-thread__sort):focus-visible,
+  .wui-comment-thread__next:focus-visible {
+    outline: 3px solid var(--wui-color-ring);
+    outline-offset: 2px;
+    border-radius: var(--wui-shape-radius-sm);
+  }
+
+  /* Stays at the end of the view for as long as the thread shows. */
+  .wui-comment-thread__next {
+    position: sticky;
+    inset-block-end: calc(var(--wui-spacing-4) + var(--wui-scroll-inset-end, 0px));
+    z-index: 2;
+    display: block;
+    inline-size: fit-content;
+    min-block-size: 44px;
+    margin-block-start: var(--wui-spacing-2);
+    margin-inline-start: auto;
+    padding-inline: var(--wui-spacing-4);
+    border: 1px solid var(--wui-color-border);
+    border-radius: 999px;
+    font: inherit;
+    font-size: var(--wui-font-size-sm);
+    color: var(--wui-color-foreground);
+    background-color: var(--wui-surface-raised);
+    box-shadow: var(--wui-elevation-3);
+    cursor: pointer;
+  }
+  .wui-comment-thread__next:focus-visible {
+    border-radius: 999px;
+  }
+
+  @container wui-comment-thread (width < 36rem) {
+    /* The two nearest comments it answers keep their line, and the words the rest of the room. */
+    .wui-comment__line {
+      inline-size: 1.125rem;
+    }
+    .wui-comment__line::before {
+      inset-inline-start: 0.5rem;
+    }
+    .wui-comment__line:has(+ .wui-comment__line + .wui-comment__line) {
+      display: none;
+    }
+    .wui-comment__avatar {
+      grid-row-end: 2;
+      align-self: center;
+      margin-inline-end: var(--wui-spacing-2);
+    }
+    .wui-comment__byline {
+      align-content: center;
+    }
+    .wui-comment__main > :is(.wui-comment__body, .wui-comment__foot) {
+      grid-column: 1 / -1;
+    }
+    .wui-comment__to.wui-comment__to--narrow {
+      position: static;
+      inline-size: auto;
+      block-size: auto;
+      overflow: visible;
+      clip-path: none;
+      white-space: normal;
+    }
+  }
+}

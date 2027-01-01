@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/multi-select.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 275316ca713c0912 -->
+<!-- @generated cfc76ffdf8f6769f -->
 <!--
 @component
 The open list, which the multi-select renders itself: its search field, then the listbox of options.
@@ -28,7 +28,12 @@ useOutsidePress(
 useOverlayLayer(
   () => root.controller.isOpen(),
   () => dropdownElement,
-  () => ({ anchor: root.triggerElement, offset: 4, matchWidth: true }),
+  () => ({
+    anchor: root.triggerElement,
+    offset: 4,
+    matchWidth: true,
+    onDismiss: () => root.controller.close(),
+  }),
   showOverlay,
 );
 whileOn(

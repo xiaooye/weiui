@@ -1,0 +1,420 @@
+/*
+ * A long text to read. A chapter is set in columns as tall as the view, each a page: which sign may
+ * begin a line and where a page may break is the browser's to know. Core says how wide a column is
+ * and moves the row of them.
+ */
+@layer wui-elements {
+  .wui-paged-text {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    /* Never a page as tall as the book: where nothing gives it a height, this one. */
+    contain: size;
+    contain-intrinsic-block-size: min(70svh, 40rem);
+    inline-size: 100%;
+    font-family: var(--wui-paged-text-font, inherit);
+    font-size: var(--wui-paged-text-size, 1.125rem);
+    line-height: var(--wui-paged-text-leading, 1.75);
+    color: var(--wui-color-foreground);
+  }
+  /* What hands on a height of its own leaves nothing to add to it: a low window stays the limit. */
+  :is(.wui-app-shell__main, .wui-app-shell__pane-body)
+    .wui-paged-text:where(
+      :not(
+        :is(.wui-app-shell__main, .wui-app-shell__pane-body)
+          :not(
+            .wui-stack,
+            .wui-grid,
+            .wui-tabs--plain,
+            .wui-tabs__content--plain,
+            wui-stack,
+            wui-grid,
+            wui-tabs,
+            wui-scroll-area
+          )
+          *
+      )
+    ),
+  .wui-dialog__content--screen
+    .wui-paged-text:where(
+      :not(
+        .wui-dialog__content--screen
+          :not(
+            .wui-stack,
+            .wui-grid,
+            .wui-tabs--plain,
+            .wui-tabs__content--plain,
+            wui-stack,
+            wui-grid,
+            wui-tabs,
+            wui-scroll-area
+          )
+          *
+      )
+    ) {
+    contain-intrinsic-block-size: none;
+  }
+  .wui-paged-text:focus-visible {
+    outline: 3px solid var(--wui-color-ring);
+    outline-offset: -3px;
+  }
+  .wui-paged-text__stage {
+    grid-area: 1 / 1;
+    position: relative;
+    min-inline-size: 0;
+    min-block-size: 0;
+    overflow: clip;
+    touch-action: pan-y pinch-zoom;
+    contain: strict;
+    container-type: size;
+  }
+  /* As large as the letters are: Core hears of another size or another font by it. */
+  .wui-paged-text__probe {
+    position: absolute;
+    visibility: hidden;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+  .wui-paged-text__track {
+    position: absolute;
+    inset: 0;
+    will-change: transform;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .wui-paged-text__track[data-glide] {
+      transition: transform 300ms cubic-bezier(0.22, 0.8, 0.24, 1);
+    }
+  }
+  .wui-paged-text__chapter {
+    position: absolute;
+    inset: 0;
+    contain: layout style;
+  }
+  .wui-paged-text__content {
+    position: absolute;
+    /* Clear of what lies over the ends of it: the shell around it says how much. */
+    inset-block: max(
+        var(--wui-paged-text-inset, clamp(1.25rem, 5cqb, 3.5rem)),
+        var(--wui-scroll-inset-start, 0px)
+      )
+      max(
+        var(--wui-paged-text-inset, clamp(1.25rem, 5cqb, 3.5rem)),
+        var(--wui-scroll-inset-end, 0px)
+      );
+    left: calc(var(--wui-paged-text-gap, 2rem) / 2);
+    inline-size: calc(var(--wui-paged-text-view, 100%) - var(--wui-paged-text-gap, 2rem));
+    column-width: var(--wui-paged-text-column, auto);
+    column-gap: var(--wui-paged-text-gap, 2rem);
+    column-fill: auto;
+    orphans: 2;
+    widows: 2;
+    line-break: strict;
+    word-break: normal;
+    overflow-wrap: anywhere;
+    text-align: justify;
+    text-autospace: normal;
+    text-spacing-trim: trim-start;
+    hanging-punctuation: allow-end;
+    hyphens: auto;
+  }
+  /* Pages follow each other to the right, whatever way the page around them is written; each
+     paragraph goes its own way. */
+  .wui-paged-text:not([data-layout="scroll"]) .wui-paged-text__content {
+    direction: ltr;
+  }
+  .wui-paged-text:not([data-layout="scroll"]) .wui-paged-text__content > * {
+    unicode-bidi: plaintext;
+  }
+  /* On a page that is not open: nothing to see, and still there to be read out. */
+  .wui-paged-text__content > [data-away] {
+    clip-path: inset(50%);
+  }
+  .wui-paged-text__block {
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  /* Paragraphs that do not begin two letters in are told apart by a little room. */
+  .wui-paged-text__chapter[data-indent] p.wui-paged-text__block {
+    text-indent: 2em;
+  }
+  .wui-paged-text__chapter:not([data-indent])
+    > .wui-paged-text__content
+    > p.wui-paged-text__block
+    + p.wui-paged-text__block {
+    margin-block-start: 0.6em;
+  }
+  .wui-paged-text__title,
+  h3.wui-paged-text__block {
+    break-after: avoid;
+    break-inside: avoid;
+    text-align: start;
+    text-wrap: balance;
+    hyphens: none;
+    line-height: 1.35;
+  }
+  .wui-paged-text__content > .wui-paged-text__title {
+    margin: 0;
+    padding-block: 0.6em 1.4em;
+    font-size: 1.6em;
+    font-weight: var(--wui-font-weight-semibold);
+  }
+  h3.wui-paged-text__block {
+    padding-block: 1.2em 0.5em;
+    font-size: 1.15em;
+    font-weight: var(--wui-font-weight-semibold);
+  }
+  blockquote.wui-paged-text__block {
+    margin-block: 0.6em;
+    padding-inline-start: 1em;
+    border-inline-start: 2px solid var(--wui-color-border);
+    color: var(--wui-color-muted-foreground);
+    box-decoration-break: clone;
+  }
+  hr.wui-paged-text__block {
+    inline-size: 4em;
+    margin: 1.4em auto;
+    border-block-start: 1px solid var(--wui-color-border);
+  }
+  figure.wui-paged-text__block {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.4em;
+    max-block-size: 100%;
+    padding-block: 0.6em;
+    break-inside: avoid;
+    text-align: center;
+  }
+  /* Its place has its shape before it is there, and never more than a page. */
+  .wui-paged-text__picture {
+    display: block;
+    inline-size: min(100%, 72cqb * var(--wui-paged-text-ratio, 1.5));
+    aspect-ratio: var(--wui-paged-text-ratio, 1.5);
+    object-fit: contain;
+  }
+  .wui-paged-text__caption {
+    font-size: 0.85em;
+    line-height: 1.5;
+    color: var(--wui-color-muted-foreground);
+  }
+  .wui-paged-text__loading {
+    margin: 0;
+    padding-block: 2em;
+    text-align: center;
+    color: var(--wui-color-muted-foreground);
+  }
+  .wui-paged-text__retry {
+    display: block;
+    min-block-size: 44px;
+    margin: 2em auto;
+    padding-inline: var(--wui-spacing-5);
+    border: 1px solid var(--wui-color-border);
+    border-radius: 999px;
+    font: inherit;
+    font-size: var(--wui-font-size-base);
+    color: inherit;
+    background: none;
+    cursor: pointer;
+  }
+  .wui-paged-text__retry:focus-visible {
+    outline: 3px solid var(--wui-color-ring);
+    outline-offset: 2px;
+  }
+
+  /* As one scroll the chapters stand below each other. */
+  .wui-paged-text[data-layout="scroll"] > .wui-paged-text__stage {
+    overflow: hidden auto;
+    overflow-anchor: none;
+    overscroll-behavior: contain;
+    contain: layout paint style;
+    container-type: inline-size;
+  }
+  .wui-paged-text[data-layout="scroll"] .wui-paged-text__track {
+    position: static;
+    padding-block: var(--wui-scroll-inset-start, 0px) var(--wui-scroll-inset-end, 0px);
+    will-change: auto;
+  }
+  .wui-paged-text[data-layout="scroll"] .wui-paged-text__chapter {
+    position: relative;
+    inset: auto;
+    padding: 2rem var(--wui-spacing-5);
+  }
+  .wui-paged-text[data-layout="scroll"] .wui-paged-text__content {
+    position: static;
+    columns: auto;
+    inline-size: auto;
+    max-inline-size: var(--wui-paged-text-measure, 38em);
+    margin-inline: auto;
+  }
+
+  /* What is marked, found and spoken: where the browser cannot draw on words, a layer below them. */
+  .wui-paged-text__layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .wui-paged-text__layer > [data-color] {
+    --wui-text-ink: oklch(0.86 0.15 95);
+    position: absolute;
+    border-radius: 2px;
+    background-color: color-mix(in oklch, var(--wui-text-ink) 45%, transparent);
+  }
+  .wui-paged-text__layer > [data-color="green"] {
+    --wui-text-ink: oklch(0.8 0.14 150);
+  }
+  .wui-paged-text__layer > :is([data-color="blue"], [data-color="spoken"]) {
+    --wui-text-ink: oklch(0.76 0.12 240);
+  }
+  .wui-paged-text__layer > [data-color="pink"] {
+    --wui-text-ink: oklch(0.79 0.13 0);
+  }
+  .wui-paged-text__layer > [data-color="current"] {
+    --wui-text-ink: oklch(0.74 0.18 55);
+  }
+  .wui-paged-text__layer > [data-color="line"] {
+    border-block-end: 2px solid var(--wui-color-primary);
+    border-radius: 0;
+    background: none;
+  }
+
+  /* What can be done with the words that are selected: over them, or below on the first lines. */
+  .wui-paged-text__selection {
+    position: absolute;
+    z-index: 2;
+    left: clamp(0px, var(--wui-paged-text-x, 0px), 100%);
+    top: var(--wui-paged-text-y, 0px);
+    max-inline-size: 100%;
+    padding: var(--wui-spacing-1);
+    border: 1px solid var(--wui-color-border);
+    border-radius: var(--wui-shape-radius-md);
+    font-size: var(--wui-font-size-sm);
+    line-height: var(--wui-font-lineHeight-normal);
+    background-color: var(--wui-surface-raised);
+    box-shadow: var(--wui-elevation-3);
+    transform: translate(clamp(-100% + 2rem, -50%, 0%), calc(-100% - 10px));
+  }
+  .wui-paged-text__selection[data-below] {
+    transform: translate(-50%, 10px);
+  }
+
+  /* The lowest line of a reader. */
+  .wui-reader-progress {
+    display: grid;
+    inline-size: 100%;
+    font-size: var(--wui-font-size-xs);
+    line-height: var(--wui-font-lineHeight-normal);
+    color: var(--wui-color-muted-foreground);
+  }
+  .wui-reader-progress__words {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: var(--wui-spacing-4);
+    min-inline-size: 0;
+    padding-inline: var(--wui-spacing-4);
+    font-variant-numeric: tabular-nums;
+  }
+  /* In a line with the others while it has room for a few words, else on one of its own. */
+  .wui-reader-progress__chapter {
+    flex: 1 1 min(100%, 8em);
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .wui-reader-progress__remaining,
+  .wui-reader-progress__share {
+    flex: 0 1 auto;
+    min-inline-size: 0;
+  }
+  .wui-reader-progress[data-pulled] .wui-reader-progress__chapter,
+  .wui-reader-progress[data-pulled] .wui-reader-progress__share {
+    color: var(--wui-color-foreground);
+  }
+  /* A thread to look at, a full target to pull. */
+  .wui-reader-progress__line {
+    appearance: none;
+    display: block;
+    inline-size: 100%;
+    block-size: 3px;
+    margin: 0;
+    margin-block: var(--wui-spacing-2);
+    padding: 0;
+    border: 0;
+    background:
+      linear-gradient(var(--wui-color-primary), var(--wui-color-primary)) 0 0 /
+      var(--wui-reader-progress, 0%) 100% no-repeat
+      color-mix(in oklch, var(--wui-color-foreground) 12%, transparent);
+  }
+  .wui-reader-progress__line:dir(rtl) {
+    background-position: 100% 0;
+  }
+  input.wui-reader-progress__line {
+    block-size: 44px;
+    margin-block: -14px -14px;
+    background-size:
+      var(--wui-reader-progress, 0%) 3px,
+      100% 3px;
+    background-image:
+      linear-gradient(var(--wui-color-primary), var(--wui-color-primary)),
+      linear-gradient(
+        color-mix(in oklch, var(--wui-color-foreground) 12%, transparent),
+        color-mix(in oklch, var(--wui-color-foreground) 12%, transparent)
+      );
+    background-position: 0 50%;
+    background-color: transparent;
+    touch-action: pan-y;
+    cursor: pointer;
+  }
+  input.wui-reader-progress__line:dir(rtl) {
+    background-position: 100% 50%;
+  }
+  input.wui-reader-progress__line::-webkit-slider-thumb {
+    appearance: none;
+    inline-size: 14px;
+    block-size: 14px;
+    border-radius: 50%;
+    background-color: var(--wui-color-primary);
+  }
+  input.wui-reader-progress__line::-moz-range-thumb {
+    inline-size: 14px;
+    block-size: 14px;
+    border: 0;
+    border-radius: 50%;
+    background-color: var(--wui-color-primary);
+  }
+  input.wui-reader-progress__line:focus-visible {
+    outline: 3px solid var(--wui-color-ring);
+    outline-offset: -12px;
+  }
+  .wui-reader-progress--quiet input.wui-reader-progress__line:not(:focus-visible, :hover) {
+    opacity: 0.5;
+  }
+}
+
+/* Named for the whole page, as the browser has it: out of the layer's reach they would be the same. */
+::highlight(wui-text-yellow) {
+  background-color: oklch(0.86 0.15 95 / 0.45);
+}
+::highlight(wui-text-green) {
+  background-color: oklch(0.8 0.14 150 / 0.45);
+}
+::highlight(wui-text-blue) {
+  background-color: oklch(0.76 0.12 240 / 0.45);
+}
+::highlight(wui-text-pink) {
+  background-color: oklch(0.79 0.13 0 / 0.45);
+}
+::highlight(wui-text-line) {
+  text-decoration: underline 2px oklch(0.6 0.16 250);
+}
+::highlight(wui-text-found) {
+  background-color: oklch(0.86 0.15 95 / 0.4);
+}
+::highlight(wui-text-current) {
+  background-color: oklch(0.74 0.18 55 / 0.75);
+}
+::highlight(wui-text-spoken) {
+  background-color: oklch(0.76 0.12 240 / 0.38);
+}

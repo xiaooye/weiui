@@ -1,5 +1,6 @@
 import { Preview } from "../../../../../components/preview/Preview";
 import { TabsDemo } from "../../../../../components/demos/TabsDemo";
+import { TabsPlainDemo } from "../../../../../components/demos/TabsPlainDemo";
 import { LinkDemo } from "../../../../../components/demos/LinkDemo";
 import { BreadcrumbDemo } from "../../../../../components/demos/BreadcrumbDemo";
 import { MenuDemo } from "../../../../../components/demos/MenuDemo";
@@ -112,6 +113,35 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@weiui/react";
 ```
 
 Arrow-key axis follows orientation: Left/Right for horizontal, Up/Down for vertical.
+
+### Plain tabs that scroll
+
+`variant="plain"` is words alone: no tray, the selected tab darker and bolder, and its panel right under the list with no padding. The first word lines up with the text above and below it. In a column of a given height, the panel takes what is left of it. `overflow="scroll"` keeps tabs that do not fit in one row that scrolls sideways: it fades where there is more, and the selected tab comes into view by itself.
+
+<Preview label="Plain tabs in one row">
+  <TabsPlainDemo />
+</Preview>
+
+```tsx
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@weiui/react";
+
+<Tabs defaultValue="novels" variant="plain">
+  <TabsList overflow="scroll" aria-label="Shelves">
+    <TabsTrigger value="all">All</TabsTrigger>
+    <TabsTrigger value="novels">Novels</TabsTrigger>
+    <TabsTrigger value="travel">Travel</TabsTrigger>
+    <TabsTrigger value="sea">Sea and coast</TabsTrigger>
+    <TabsTrigger value="maps">Maps</TabsTrigger>
+  </TabsList>
+  <TabsContent value="all">64 titles</TabsContent>
+  <TabsContent value="novels">21 titles</TabsContent>
+  <TabsContent value="travel">12 titles</TabsContent>
+  <TabsContent value="sea">9 titles</TabsContent>
+  <TabsContent value="maps">5 titles</TabsContent>
+</Tabs>
+```
+
+Where the tabs stand apart from what they show, as in the head of a page, `detached` leaves out the panels: no tab points at a `TabsContent` that is not there.
 
 ### Tabs props
 

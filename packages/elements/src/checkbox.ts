@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/checkbox.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated a517fde872e6570d
+// @generated 4cad5d5762263ada
 import { flagOf, messageOf, resetChoiceInput } from "@weiui/core";
 import { createChoiceController } from "@weiui/core/controllers";
 import { checks } from "./runtime/checks.js";
@@ -98,7 +98,11 @@ const family: Family = {
                   "5",
                   { m: ["label", "label"], sl: ["default"] },
                   (node: Element) => {
-                    w(x, node, x.c.getLabelProps?.(), ["wui-checkbox__label"]);
+                    w(x, node, x.c.getLabelProps?.(), [
+                      "wui-checkbox__label",
+                      (x.p("wrap") as unknown) === "anywhere" ? "wui-wrap-anywhere" : undefined,
+                      (x.p("wrap") as unknown) === "pre-wrap" ? "wui-wrap-pre" : undefined,
+                    ]);
                   },
                   (pl: Place) => {
                     slot(x, pl, "default", (pl: Place) => {
@@ -155,6 +159,7 @@ const family: Family = {
       indeterminate: [1],
       disabled: [1],
       label: [2, undefined, ["label", "label"]],
+      wrap: [2],
       invalid: [1],
       description: [2, undefined, ["p", "description"]],
       error: [3, false],
@@ -222,6 +227,12 @@ export class WuiCheckboxElement extends WuiElement<WuiCheckboxEventMap> {
 
   /** The visible label; the default slot can stand in for it. */
   declare label: string | undefined;
+
+  /**
+   * How it breaks: `anywhere` also inside a word that is too long for the line (an address, a
+   * file name); `pre-wrap` keeps its own line breaks and spaces. Unset: between words.
+   */
+  declare wrap: "anywhere" | "pre-wrap" | undefined;
 
   /** Marks the checkbox invalid. Without it, its Field's error state, else its own `error`. */
   declare invalid: boolean | undefined;

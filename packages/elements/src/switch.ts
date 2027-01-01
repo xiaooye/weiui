@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/switch.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated d4c23deb3d300d2e
+// @generated 582c80902025047f
 import { resetChoiceInput } from "@weiui/core";
 import { createChoiceController } from "@weiui/core/controllers";
 import { checks } from "./runtime/checks.js";
@@ -126,7 +126,11 @@ const family: Family = {
               "11",
               { m: ["label", "label"], sl: ["default"] },
               (node: Element) => {
-                w(x, node, x.c.getLabelProps?.(), ["wui-switch__label"]);
+                w(x, node, x.c.getLabelProps?.(), [
+                  "wui-switch__label",
+                  (x.p("wrap") as unknown) === "anywhere" ? "wui-wrap-anywhere" : undefined,
+                  (x.p("wrap") as unknown) === "pre-wrap" ? "wui-wrap-pre" : undefined,
+                ]);
               },
               (pl: Place) => {
                 slot(x, pl, "default", (pl: Place) => {
@@ -146,6 +150,7 @@ const family: Family = {
       disabled: [1],
       invalid: [1],
       label: [2, undefined, ["label", "label"]],
+      wrap: [2],
       size: [2, "md"],
     },
     fw: ["input", "control"],
@@ -197,6 +202,12 @@ export class WuiSwitchElement extends WuiElement<WuiSwitchEventMap> {
 
   /** The visible label; the default slot can stand in for it. */
   declare label: string | undefined;
+
+  /**
+   * How it breaks: `anywhere` also inside a word that is too long for the line (an address, a
+   * file name); `pre-wrap` keeps its own line breaks and spaces. Unset: between words.
+   */
+  declare wrap: "anywhere" | "pre-wrap" | undefined;
 
   /** @remarks Size of the switch track and thumb. */
   declare size: "sm" | "md" | "lg";

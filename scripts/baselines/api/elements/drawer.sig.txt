@@ -1,13 +1,31 @@
 WuiDrawerElement	class WuiDrawerElement extends WuiElement<WuiDrawerEventMap>
+WuiDrawerElement.anchor	anchor: DrawerAnchor | null | undefined
+WuiDrawerElement.anchorAlign	anchorAlign: "start" | "center" | "end"
+WuiDrawerElement.anchorSide	anchorSide: "top" | "bottom" | "start" | "end"
+WuiDrawerElement.backOnDismiss	backOnDismiss: boolean
+WuiDrawerElement.dirty	dirty: boolean | (() => boolean)
+WuiDrawerElement.dragFrom	dragFrom: DrawerDragFrom
 WuiDrawerElement.family	static readonly family: Family
 WuiDrawerElement.modal	modal: boolean
 WuiDrawerElement.open	open: boolean
 WuiDrawerElement.side	side: DrawerSide
+WuiDrawerElement.snap	snap: DrawerSnap
+WuiDrawerElement.snapPoints	snapPoints: readonly DrawerSnap[] | undefined
+WuiDrawerElement.wide	wide: DrawerPlace | undefined
+WuiDrawerElement.wideFrom	wideFrom: RoomSize | undefined
 WuiDrawerEventMap	interface WuiDrawerEventMap extends HTMLElementEventMap
 WuiDrawerEventMap."escape-key-down"	"escape-key-down": CustomEvent<KeyboardEvent>
 WuiDrawerEventMap."interact-outside"	"interact-outside": CustomEvent<MouseEvent>
 WuiDrawerEventMap."open-change"	"open-change": CustomEvent<boolean>
+WuiDrawerEventMap."snap-change"	"snap-change": CustomEvent<DrawerSnap>
+WuiDrawerEventMap.back	back: CustomEvent<unknown>
+WuiDrawerEventMap.dismissBlocked	dismissBlocked: CustomEvent<unknown>
 defineDrawer	function defineDrawer(): void
+internal:DrawerAnchor	as in core/index.sig.txt
+internal:DrawerDragFrom	as in core/index.sig.txt
+internal:DrawerPlace	as in core/index.sig.txt
 internal:DrawerSide	as in core/index.sig.txt
+internal:DrawerSnap	as in core/index.sig.txt
 internal:Family	as in elements/index.sig.txt
+internal:RoomSize	as in core/index.sig.txt
 internal:WuiElement	as in elements/index.sig.txt

@@ -1,12 +1,19 @@
-import { type CollectionItem, createMenuController, type MenuController } from "@weiui/core";
+import {
+  type CollectionItem,
+  createMenuController,
+  type MenuAction,
+  type MenuController,
+} from "@weiui/core";
 import {
   Children,
   cloneElement,
+  Fragment,
   isValidElement,
   type ReactNode,
   type RefObject,
   useEffect,
 } from "react";
+import { useLocalizedOptions } from "../../../provider/config";
 import { useCoreController, useLatest } from "../../hooks/use-core-controller";
 import { useOwnerHeldDiagnostics } from "../../hooks/use-diagnostics";
 import { useId } from "../../hooks/use-id";
@@ -14,7 +21,16 @@ import { useOutsidePress } from "../../hooks/use-outside-press";
 import { tabFrom, useFocusFollowsHighlight, useFocusMoves } from "../../hooks/use-page";
 import type { MenuContextValue } from "./MenuContext";
 
-export interface UseMenuOptions {
+export interface UseMenuOptions<Action extends MenuAction = MenuAction> {
+  /** What it offers, as data, in place of items written in it. */
+  actions?: readonly Action[];
+  /** How many rows a list of `actions` shows at most: the rest is behind one more step. */
+  moreAfter?: number;
+  /** The step it is at, when the owner holds it: the ids gone into, outermost first. */
+  step?: readonly string[];
+  onStepChange?: (step: readonly string[]) => void;
+  /** Called with one of `actions` as it is chosen, after its own `onSelect`. */
+  onAction?: (action: Action) => void;
   /** The menu's ID; its parts' IDs are derived from it. Generated when absent. */
   id?: string;
   /** Whether the menu is open, when the owner holds it. */
@@ -29,13 +45,22 @@ export interface UseMenuOptions {
  * Core's menu, bound to the calling component: the component renders again when the menu
  * changes.
  */
-export function useMenu(options: UseMenuOptions = {}): MenuController {
+export function useMenu<Action extends MenuAction = MenuAction>(
+  options: UseMenuOptions<Action> = {},
+): MenuController<Action> {
   const generatedId = useId("menu");
   const latest = useLatest(options);
   useOwnerHeldDiagnostics("Menu", options, [["open", "onOpenChange"]]);
+  const text = useLocalizedOptions("menu");
   const [controller] = useCoreController(() =>
-    createMenuController({
+    createMenuController<Action>({
       id: options.id ?? generatedId,
+      ...text,
+      actions: () => latest.current.actions,
+      moreAfter: () => latest.current.moreAfter,
+      step: () => latest.current.step,
+      onStepChange: (step) => latest.current.onStepChange?.(step),
+      onAction: (action) => latest.current.onAction?.(action),
       open: () => latest.current.open,
       defaultOpen: options.defaultOpen,
       onOpenChange: (open) => latest.current.onOpenChange?.(open),
@@ -48,6 +73,8 @@ export function useMenu(options: UseMenuOptions = {}): MenuController {
       closedContent: "unmounted",
     }),
   );
+  // A long press under way when the menu goes opens nothing.
+  useEffect(() => () => controller.cancelPending(), [controller]);
   return controller;
 }
 
@@ -72,7 +99,7 @@ export function numberMenuItems(controller: MenuController, children: ReactNode)
         return child;
       const part = typeof child.type === "function" ? (child.type as NotAnItem) : undefined;
       if (part?.isSeparator === true) return child;
-      if (part?.isMenuGroup === true)
+      if (child.type === Fragment || part?.isMenuGroup === true)
         return cloneElement(child, undefined, number(child.props.children));
       const index = items.length;
       // No label here: typeahead reads each item's label from the page, where it is rendered.

@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/popover.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file.
-// @generated 31c30897b47fd869
+// @generated 19c2ae3a3147467e
 import type { Snippet } from "svelte";
 import type { SvelteHTMLElements } from "svelte/elements";
 
@@ -61,7 +61,10 @@ export interface PopoverContentProps
    * Called when a press lands outside the content. Call `event.preventDefault()` to keep it open.
    */
   onInteractOutside?: (event: MouseEvent) => void;
-  /** Called when Escape is pressed. Call `event.preventDefault()` to keep it open. */
+  /**
+   * Called when Escape is pressed, or the browser asks for it to close (Android's back). Call
+   * `event.preventDefault()` to keep it open.
+   */
   onEscapeKeyDown?: (event: KeyboardEvent) => void;
   /**
    * Called as focus moves into the content on open. Call `event.preventDefault()` to keep focus

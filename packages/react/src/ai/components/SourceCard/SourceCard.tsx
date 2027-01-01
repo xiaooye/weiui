@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/ai/source-card.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated ca3d1574e8ee0f51
+// @generated b5c41957e8e95871
 "use client";
 import type { SourceCardController, SourcePart } from "@weiui/core/ai";
 import {
@@ -29,7 +29,7 @@ export interface SourceCardProps
   source: SourcePart;
   linkTarget?: "_blank" | "_self";
   allowedProtocols?: readonly string[];
-  /** Handles the open event. */
+  /** Called when the card is activated; alone (no valid URL), it makes the card a button. */
   onOpen?: () => void;
   /** The content of its `icon` slot. */
   icon?: ReactNode;

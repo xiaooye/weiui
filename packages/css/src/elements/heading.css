@@ -16,6 +16,11 @@
     font-size: var(--wui-font-size-4xl);
     font-weight: var(--wui-font-weight-bold);
   }
+  /* The one sentence of a page that has hardly anything else. */
+  .wui-heading--display {
+    font-size: var(--wui-font-size-5xl);
+    font-weight: var(--wui-font-weight-bold);
+  }
   .wui-heading--2 {
     font-size: var(--wui-font-size-3xl);
   }
@@ -30,5 +35,22 @@
   }
   .wui-heading--6 {
     font-size: var(--wui-font-size-base);
+  }
+  /* What each size is, for one that `at` changes with the room. */
+  .wui-heading[data-at] {
+    --wui-heading-size-display: var(--wui-font-size-5xl);
+    --wui-heading-size-1: var(--wui-font-size-4xl);
+    --wui-heading-size-2: var(--wui-font-size-3xl);
+    --wui-heading-size-3: var(--wui-font-size-2xl);
+    --wui-heading-size-4: var(--wui-font-size-xl);
+    --wui-heading-size-5: var(--wui-font-size-lg);
+    --wui-heading-size-6: var(--wui-font-size-base);
+    --wui-heading-weight-display: var(--wui-font-weight-bold);
+    --wui-heading-weight-1: var(--wui-font-weight-bold);
+    --wui-heading-weight-2: var(--wui-font-weight-semibold);
+    --wui-heading-weight-3: var(--wui-font-weight-semibold);
+    --wui-heading-weight-4: var(--wui-font-weight-semibold);
+    --wui-heading-weight-5: var(--wui-font-weight-semibold);
+    --wui-heading-weight-6: var(--wui-font-weight-semibold);
   }
 }

@@ -1,8 +1,11 @@
+import { MenuActionsDemo } from "../../../../../components/demos/PagePartsDemo";
 import { Preview } from "../../../../../components/preview/Preview";
 import { DialogDemo } from "../../../../../components/demos/DialogDemo";
+import { DialogScreenDemo } from "../../../../../components/demos/DialogScreenDemo";
 import { DrawerDemo } from "../../../../../components/demos/DrawerDemo";
 import { PopoverDemo } from "../../../../../components/demos/PopoverDemo";
 import { TooltipDemo } from "../../../../../components/demos/TooltipDemo";
+import { MenuContextDemo } from "../../../../../components/demos/MenuContextDemo";
 import { MenuDemo } from "../../../../../components/demos/MenuDemo";
 
 # Overlay Components
@@ -58,7 +61,39 @@ import {
 </Dialog>
 ```
 
-`<DialogContent>` includes its own scrim, so you don't need to compose `<DialogOverlay>` yourself. `DialogOverlay` is still exported for consumers who want to restyle the backdrop via `className`; like every dialog part it must be inside a `<Dialog>`.
+`<DialogContent>` draws its own scrim, its `::backdrop`, so you don't need to compose `<DialogOverlay>` yourself. To restyle the scrim, give the content a class of your own, `<DialogContent className="my-dialog">`, and set the color in your stylesheet: `.my-dialog::backdrop { background-color: oklch(0 0 0 / 0.7); }`. A `DialogOverlay` next to a modal dialog shows only in a browser without a top layer; like every dialog part it must be inside a `<Dialog>`.
+
+### Whole window, or the top of it
+
+`size="screen"` covers the window from edge to edge: a picture, a film, the words of a song. What it holds stays clear of the safe areas, and a `ScrollArea` in it takes the height the rest leaves. A title and an empty `DialogClose` written straight into it make its first line. A finger closes it by pulling it down (`swipeable={false}` for what is swiped up and down itself). `tone="dark"` shows what it holds in the dark theme, whatever the page's. With `keepDock` the player of an [AppShell](/docs/components/layout#appshell) stays over it and in reach. The dialog is not modal then, but everything else on the page is still out of reach.
+
+`placement="top"` stands a panel near the top of the window, at most 640 pixels wide, for a search: its top edge stays where it is as the answers come and go.
+
+Both fade out as they close. What they hold stays on the page until they have.
+
+<Preview label="Dialog — a picture as large as the window, and a search">
+  <DialogScreenDemo />
+</Preview>
+
+```tsx
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogTitle,
+  DialogTrigger,
+  Image,
+} from "@weiui/react";
+
+<Dialog>
+  <DialogTrigger className="wui-button wui-button--outline">Look at the picture</DialogTrigger>
+  <DialogContent size="screen" tone="dark">
+    <DialogTitle>Harbour lights</DialogTitle>
+    <DialogClose />
+    <Image src="/harbour.jpg" alt="Hills over a harbour, under a low sun" ratio="16 / 9" />
+  </DialogContent>
+</Dialog>
+```
 
 ### Props
 
@@ -73,6 +108,7 @@ Open-state props live on the `<Dialog>` root.
 - `aria-modal="true"`, `role="dialog"`
 - Body scroll locked when open
 - Shown in the top layer — no `z-index` wars with parent containers
+- With `keepDock`, Tab goes from the dialog to the dock and back
 
 ## Tooltip
 
@@ -217,12 +253,114 @@ const exit = () => console.log("exit");
 </Menu>
 ```
 
+### Actions as data
+
+Give `Menu` its `actions` and it draws them: with an icon, a line of help, a mark on the one chosen, lines between groups. An action with `actions` of its own is a next step in the same menu, with a way back (Arrow Left or Escape); one with a `disabledReason` can be reached and says why it cannot be chosen. With `narrow="sheet"` it is a sheet by the thumb on a phone. Put the same menu's `MenuContextTrigger` around a card and it opens there on a right press or a long press.
+
+<Preview label="Menu actions">
+  <MenuActionsDemo />
+</Preview>
+```tsx
+import { Button, Menu, MenuContent, MenuTrigger } from "@weiui/react";
+
+<Menu
+  align="end"
+  actions={[
+    { id: "save", label: "Save", description: "Kept on this device" },
+    {
+      id: "sort",
+      label: "Sort by",
+      group: "view",
+      actions: [
+        { id: "new", label: "Newest", checked: true },
+        { id: "top", label: "Most read", checked: false },
+      ],
+    },
+    { id: "move", label: "Move", group: "view", disabled: true, disabledReason: "It has no folder" },
+    { id: "delete", label: "Delete", group: "danger", color: "destructive" },
+  ]}
+  onAction={(action) => console.log(action.id)}
+>
+  <MenuTrigger asChild>
+    <Button variant="ghost">Actions</Button>
+  </MenuTrigger>
+  <MenuContent narrow="sheet" title="Weekly report" />
+</Menu>
+```
+
+A long list can be folded: with `moreAfter={7}` the seventh row is a step that holds the rest, and those that delete something stand last.
+
+The `actions` of an action may be a function, called only once that step is open; while it gives `undefined`, a line says they are loading. `closeOnSelect: false` leaves the menu open for several choices in a row. `step` and `onStepChange` hand the step to the page, so that its own way back can take one back. `wholeTitle` on `MenuContent` shows a long title whole. A link that leaves the site carries ↗. On a wide window a long menu scrolls.
+
+### Context menu
+
+`MenuContextTrigger` wraps what a menu belongs to, such as a card or a row. A right click opens the menu at the pointer, a long press (520 ms) at the finger, and the context menu key or Shift+F10 at what has focus. Text fields inside keep the browser's own menu. Keep a visible `MenuTrigger` for the same menu: not everyone can hold a finger down, or knows to.
+
+<Preview label="Right click the cover, or hold a finger on it">
+  <MenuContextDemo />
+</Preview>
+
+```tsx
+import { MoreHorizontal } from "@weiui/icons/react";
+import {
+  Button,
+  Card,
+  ListItem,
+  Menu,
+  MenuContent,
+  MenuContextTrigger,
+  MenuItem,
+  MenuSeparator,
+  MenuTrigger,
+} from "@weiui/react";
+
+const save = () => console.log("saved");
+const remove = () => console.log("removed");
+
+<Menu>
+  <MenuContextTrigger>
+    <Card variant="outlined">
+      <ListItem
+        variant="bare"
+        href="/books/harbour-lights"
+        title="Harbour lights"
+        meta="12 pages left"
+        trailing={
+          <MenuTrigger asChild>
+            <Button variant="ghost" color="neutral" iconOnly aria-label="More for Harbour lights">
+              <MoreHorizontal />
+            </Button>
+          </MenuTrigger>
+        }
+      />
+    </Card>
+  </MenuContextTrigger>
+  <MenuContent narrow="sheet" title="Harbour lights">
+    <MenuItem onSelect={() => save()}>Save for later</MenuItem>
+    <MenuItem dim description="No connection" onSelect={() => console.log("offline")}>
+      Download
+    </MenuItem>
+    <MenuSeparator />
+    <MenuItem color="destructive" onSelect={() => remove()}>
+      Remove from the shelf
+    </MenuItem>
+  </MenuContent>
+</Menu>
+```
+
+On a phone `narrow="sheet"` turns the content into a sheet on the bottom edge of the screen, with `title` at the top; a finger can pull it down and away. In Elements, write that sheet yourself, as `<div data-part="sheet">` around the items, and an item's icon as `<span data-part="itemIcon">`.
+
+- `icon`, `description` and `shortcut` say more about an item. A sheet on a touch screen leaves the `shortcut` out. `color="destructive"` marks one that deletes.
+- `dim` draws an item faintly, and it can still be chosen: tell the user then why it is not possible. `disabled` takes it out of reach.
+- `closeOnSelect={false}` keeps the menu open, for several checkbox items in a row.
+
 ### Keyboard
 - ArrowUp / ArrowDown move focus between items
 - Typeahead: type any letter(s) and focus jumps to the next item starting with that string
 - Disabled items are skipped during navigation
 - Enter / Space activates the focused item
 - Escape closes
+- The context menu key or Shift+F10, on a `MenuContextTrigger` or in it, opens the menu there
 
 ### Placement
 The menu content is anchored to the trigger and placed by Core (`position: fixed`) — it flips when it would overflow the viewport, and it is shown in the top layer (portaled where there is none) so scrolling containers do not clip it.

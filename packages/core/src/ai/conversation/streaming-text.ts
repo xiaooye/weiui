@@ -18,6 +18,7 @@ import {
 import { describeDiagnostic, warnOnce } from "../../diagnostics";
 import { semanticPart, type WeiAttributeValue, type WeiDOMProps } from "../../dom";
 import { createIds } from "../../ids";
+import { sentencesOf } from "../../sentences";
 import { createStore } from "../../store";
 import { type AnnounceMode, announceThrough } from "../announcer";
 import { LINK_REL } from "../links";
@@ -33,7 +34,7 @@ import {
   type MarkdownStream,
   sanitizeSource,
 } from "./markdown";
-import { blockPlainText, sentencesOf } from "./plain-text";
+import { blockPlainText } from "./plain-text";
 
 export interface StreamingTextState {
   /** The blocks as of the last notification. */

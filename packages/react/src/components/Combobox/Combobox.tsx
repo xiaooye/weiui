@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/combobox.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated fcb29cb71b367de9
+// @generated 3e3cf9d24a2ef497
 "use client";
 import {
   type ComboboxController,
@@ -317,6 +317,7 @@ export const ComboboxContent = /* @__PURE__ */ Object.assign(
       measure: true,
       offset: 4,
       matchWidth: true,
+      onDismiss: () => controller.close(),
     });
     const setRef = useMemo(() => mergeRefs<HTMLDivElement>(ref, contentRef), [ref]);
     const overlayNameRef = useOverlayNameRef<HTMLDivElement>("Combobox", undefined, setRef);

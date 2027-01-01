@@ -35,11 +35,14 @@ const COLORS = [
   "var(--wui-color-success)",
   "var(--wui-color-warning)",
   "var(--wui-color-destructive)",
-  "var(--wui-color-info)",
+  "oklch(0.6 0.15 340)",
   "oklch(0.7 0.15 300)",
   "oklch(0.6 0.15 180)",
   "oklch(0.65 0.15 60)",
 ];
+
+/** A series is drawn, and follows new data, in the 400ms of --wui-motion-duration-entrance. */
+const SERIES_MOTION = { animationBegin: 0, animationDuration: 400 } as const;
 
 /** Axis tick / grid stroke tokens — threaded into Recharts so dark mode flips with the theme. */
 const AXIS_TICK_STYLE = { fill: "var(--wui-color-muted-foreground)", fontSize: 12 };
@@ -334,6 +337,7 @@ export const BarChart = forwardRef<HTMLDivElement, ChartProps>(
               fill={colors[i % colors.length]}
               radius={[4, 4, 0, 0]}
               isAnimationActive={animated}
+              {...SERIES_MOTION}
               stackId={stackId}
             />
           ))}
@@ -406,6 +410,7 @@ export const LineChart = forwardRef<HTMLDivElement, ChartProps>(
               strokeWidth={2}
               dot={{ r: 3 }}
               isAnimationActive={animated}
+              {...SERIES_MOTION}
             />
           ))}
           {showBrush && (
@@ -479,6 +484,7 @@ export const AreaChart = forwardRef<HTMLDivElement, ChartProps>(
               fill={colors[i % colors.length]}
               fillOpacity={0.2}
               isAnimationActive={animated}
+              {...SERIES_MOTION}
               stackId={stackId}
             />
           ))}
@@ -558,6 +564,7 @@ export const PieChart = forwardRef<HTMLDivElement, PieChartProps>(
             outerRadius="80%"
             label
             isAnimationActive={animated}
+            {...SERIES_MOTION}
           >
             {keyedByName(data, (point) => point.name).map(({ key }, i) => (
               <Cell key={key} fill={colors[i % colors.length]} />
@@ -638,6 +645,7 @@ export const RadarChart = forwardRef<HTMLDivElement, RadarChartProps>(
               fill={colors[i % colors.length]}
               fillOpacity={0.2}
               isAnimationActive={animated}
+              {...SERIES_MOTION}
             />
           ))}
           {resolveTooltip(tooltip)}

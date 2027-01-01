@@ -3,7 +3,7 @@ import { componentSpecs } from "@weiui/core/spec";
 import { diagnosticEntries } from "@weiui/mcp/diagnostics";
 import ui from "../../../ui/package.json" with { type: "json" };
 import { type CliFramework, packageFor } from "../framework.js";
-import { mcpPackageName, publicText } from "../package-name.js";
+import { cliPackageName, mcpPackageName, publicText } from "../package-name.js";
 
 /**
  * What the agent kit says, as data and small renderers. The rules name the diagnostics codes they
@@ -24,7 +24,7 @@ export interface KitRule {
 export const KIT_RULES: readonly KitRule[] = [
   {
     title: "Look it up, never guess.",
-    text: "Names, parts and props come from `get_component` or `npx weiui describe <Name>`, not from memory or other libraries (`Modal` is `Dialog`, `Dropdown` is `Menu`).",
+    text: `Names, parts and props come from \`get_component\` or \`npx ${cliPackageName} describe <Name>\`, not from memory or other libraries (\`Modal\` is \`Dialog\`, \`Dropdown\` is \`Menu\`).`,
     codes: ["WUI001", "WUI002"],
     names: ["Dialog", "Menu"],
   },
@@ -150,16 +150,16 @@ const lookup = (framework: CliFramework): string[] => [
   `This project uses WeiUI (\`${packageFor(framework)}\`). Do not guess a component, a part or a prop: look it up.`,
   "",
   `- MCP server \`weiui\` (\`npx -y ${mcpPackageName}\`), if connected: ${toolList(KIT_TOOLS.code)}. Designs (a JSON file the Composer opens): ${toolList(KIT_TOOLS.design)}.`,
-  "- Without MCP: `npx weiui describe <Name>`, `npx weiui docs <Name>` (offline page), `npx weiui list`, `npx weiui docs diagnostics`, `npx weiui docs tokens`.",
+  `- Without MCP: \`npx ${cliPackageName} describe <Name>\`, \`npx ${cliPackageName} docs <Name>\` (offline page), \`npx ${cliPackageName} list\`, \`npx ${cliPackageName} docs diagnostics\`, \`npx ${cliPackageName} docs tokens\`.`,
 ];
 
 const verify = (framework: CliFramework): string[] => [
   framework === "react"
-    ? "- Run `npx weiui check-usage <file.tsx>` after each edit (or MCP `check_usage` for several files)."
-    : "- Run `npx weiui check-usage <file>` on Vue, Svelte or Elements HTML.",
-  "- For local review use `weiui context <Component> --file <file>` with matching packages. Check unresolved names and dynamic values in the running app. Preserve existing edits.",
+    ? `- Run \`npx ${cliPackageName} check-usage <file.tsx>\` after each edit (or MCP \`check_usage\` for several files).`
+    : `- Run \`npx ${cliPackageName} check-usage <file>\` on Vue, Svelte or Elements HTML.`,
+  `- For local review use \`npx ${cliPackageName} context <Component> --file <file>\` with matching packages. Check unresolved names and dynamic values in the running app. Preserve existing edits.`,
   "- Run the app or its tests in development: a console warning `[WeiUI WUI1xx] …` is a bug to fix now (`get_diagnostic <code>`). It is silent in production.",
-  '- Test behavior by role and name, never by class or markup: `getByRole("dialog", { name: "Delete this project?" })` after pressing `getByRole("button", { name: "Delete project" })`. Keyboard, focus and ARIA of each component are already guaranteed by its behavior scenarios (`npx weiui docs <Name>`); test your composition, not WeiUI.',
+  `- Test behavior by role and name, never by class or markup: \`getByRole("dialog", { name: "Delete this project?" })\` after pressing \`getByRole("button", { name: "Delete project" })\`. Keyboard, focus and ARIA of each component are already guaranteed by its behavior scenarios (\`npx ${cliPackageName} docs <Name>\`); test your composition, not WeiUI.`,
   "- `tsc --noEmit` must pass: a wrong prop is a type error.",
 ];
 
@@ -174,7 +174,7 @@ const aiSection = (framework: CliFramework): string[] => [
         "- Give the `MessageList` a `label`, every message a unique `id` (WUI201, WUI202); a citation needs its source (WUI207); AI components need an `AiProvider` above them (WUI208).",
       ]
     : [
-        "Treat model output as untrusted text. Require human confirmation before running destructive actions. See `npx weiui docs index`.",
+        `Treat model output as untrusted text. Require human confirmation before running destructive actions. See \`npx ${cliPackageName} docs index\`.`,
       ]),
 ];
 
@@ -202,7 +202,7 @@ export function mainBlock(framework: CliFramework): string {
       "",
       ...aiSection(framework),
       "",
-      "More: `npx weiui docs index`; every WUI code with its fix: `npx weiui docs diagnostics`.",
+      `More: \`npx ${cliPackageName} docs index\`; every WUI code with its fix: \`npx ${cliPackageName} docs diagnostics\`.`,
     ].join("\n"),
   );
 }
@@ -221,14 +221,16 @@ export function compactBlock(framework: CliFramework): string {
       ),
       "",
       "Verify: " +
-        (framework === "react" ? "`npx weiui check-usage <file.tsx>` after every file; " : "") +
+        (framework === "react"
+          ? `\`npx ${cliPackageName} check-usage <file.tsx>\` after every file; `
+          : "") +
         "treat every `[WeiUI WUI…]` console warning as a bug; test by role and name, not by class; `tsc --noEmit`.",
       ...(framework === "react"
         ? [
             "AI: model output is untrusted (render with `StreamingText`, never as HTML); destructive actions wait for `Confirmation` with `destructive`.",
           ]
         : []),
-      "Details: `npx weiui docs diagnostics`, `npx weiui docs <Name>`.",
+      `Details: \`npx ${cliPackageName} docs diagnostics\`, \`npx ${cliPackageName} docs <Name>\`.`,
     ].join("\n"),
   );
 }
@@ -246,7 +248,7 @@ export function skillBody(framework: CliFramework): string {
       "",
       "## Workflow",
       "",
-      "1. Find the component: `search_components` or `npx weiui list`; read it with `get_component` / `npx weiui docs <Name>` (parts, options, keyboard, example).",
+      `1. Find the component: \`search_components\` or \`npx ${cliPackageName} list\`; read it with \`get_component\` / \`npx ${cliPackageName} docs <Name>\` (parts, options, keyboard, example).`,
       "2. Write the code with tokens and logical properties only; label and name everything.",
       "3. Run `check-usage` on every file; fix each finding by its code (`references/rules.md`).",
       "4. Test by role and name (`references/verify.md`); watch the console for `[WeiUI WUI…]`.",
@@ -300,7 +302,7 @@ export function aiReference(framework: CliFramework = "react"): string {
       "",
       ...aiSection(framework),
       "",
-      "Components: `npx weiui docs <Name>` for `MessageList`, `Message`, `StreamingText`, `CodeBlock`, `PromptInput`, `PromptAttachments`, `PromptTrigger`, `PromptSuggestions`, `ToolCall`, `Reasoning`, `Citations`, `Confirmation`, `TaskList`, `UsageMeter`, `MessageFeedback`, `SourceCard`, `ResponseError`, `WorkingStatus`.",
+      `Components: \`npx ${cliPackageName} docs <Name>\` for \`MessageList\`, \`Message\`, \`StreamingText\`, \`CodeBlock\`, \`PromptInput\`, \`PromptAttachments\`, \`PromptTrigger\`, \`PromptSuggestions\`, \`ToolCall\`, \`Reasoning\`, \`Citations\`, \`Confirmation\`, \`TaskList\`, \`UsageMeter\`, \`MessageFeedback\`, \`SourceCard\`, \`ResponseError\`, \`WorkingStatus\`.`,
     ].join("\n"),
   );
 }

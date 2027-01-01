@@ -11,6 +11,7 @@ import {
   el,
   element,
   index,
+  method,
   omit,
   prop,
   rootProp,
@@ -73,6 +74,7 @@ export const speedDial = blueprint({
         anchor: element("trigger"),
         sideFrom: core("speedDialMenuSide", rootProp("direction")),
         align: "center",
+        dismiss: method("close"),
       },
       // Once on the page each time it opens: focus enters it when the keyboard opened the dial.
       effects: [{ while: call("isOpen"), run: call("menuShown", element("self")) }],

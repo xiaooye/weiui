@@ -14,7 +14,3 @@ export interface FlatToken {
   path: string[];
   token: DesignToken;
 }
-
-export function isDesignToken(node: unknown): node is DesignToken {
-  return typeof node === "object" && node !== null && "$value" in node;
-}

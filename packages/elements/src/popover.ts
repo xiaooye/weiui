@@ -1,9 +1,10 @@
 // Generated from packages/core/src/blueprint/components/popover.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 7d5c030f6750f1c3
-import { popoverStrings } from "@weiui/core";
+// @generated cf76d51a6979e88c
+import { afterExit, popoverStrings } from "@weiui/core";
 import { createPopoverController } from "@weiui/core/controllers";
 import { ask } from "./runtime/asks.js";
 import { checks } from "./runtime/checks.js";
+import { effects } from "./runtime/effects.js";
 import { define, type Family, type Place, WuiElement, w, type X } from "./runtime/element.js";
 import { focus } from "./runtime/focus.js";
 import { closeIcon } from "./runtime/glyphs.js";
@@ -109,15 +110,32 @@ const family: Family = {
             sf: (x: X) => x.s.p(x.s.r, "side"),
             af: (x: X) => x.s.p(x.s.r, "align"),
             ff: (x: X) => x.s.p(x.s.r, "offset"),
+            di:
+              (x: X) =>
+              (...a: unknown[]) =>
+                x.c.close?.(...a),
+            ak: "escape-key-down",
             f: { ai: "open-auto-focus", ab: "close-auto-focus" },
           },
         ],
         [focus, { t: (x: X) => x.c.isModal?.() }],
         [outsidePress, { i: () => [], k: "interact-outside" }],
         [scrollOutside, { c: "scrollOutside" }],
+        [
+          effects,
+          [
+            { r: (x: X) => x.c.isOpen?.(), run: (x: X) => x.so("opened", true) },
+            {
+              w: (x: X) =>
+                (x.n.v.has("opened") ? x.n.v.get("opened") : x.c.isOpen?.()) && !x.c.isOpen?.(),
+              run: (x: X) => afterExit(x.n.o as never, (() => x.so("opened", false)) as never),
+            },
+          ],
+        ],
         [checks, { c: { overlay: ["Popover"] } }],
       ],
-      when: (x: X) => x.c.isOpen?.(),
+      when: (x: X) =>
+        x.c.isOpen?.() || (x.n.v.has("opened") ? x.n.v.get("opened") : x.c.isOpen?.()),
       sl: { default: [["div", "content", 1]] },
     },
     close: {

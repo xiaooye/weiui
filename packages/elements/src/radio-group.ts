@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/radio-group.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated d77ab0667fd169c8
+// @generated 8937d84bba6f7028
 import {
   announceFormValue,
   fieldValidityProps,
@@ -179,7 +179,11 @@ const family: Family = {
                             slotted(x, "description") || x.p("description") !== undefined,
                           describedBy: attr(x, "aria-describedby"),
                         }),
-                        ["wui-radio__label"],
+                        [
+                          "wui-radio__label",
+                          (x.p("wrap") as unknown) === "anywhere" ? "wui-wrap-anywhere" : undefined,
+                          (x.p("wrap") as unknown) === "pre-wrap" ? "wui-wrap-pre" : undefined,
+                        ],
                       );
                     },
                     (pl: Place) => {
@@ -227,6 +231,7 @@ const family: Family = {
       p: {
         value: [2],
         label: [2, undefined, ["label", "label"]],
+        wrap: [2],
         description: [2, undefined, ["p", "description"]],
         disabled: [1],
       },

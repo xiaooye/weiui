@@ -1,5 +1,6 @@
 import { partSelector } from "./dom";
-import { focusableElements } from "./overlay";
+import { focusableElements } from "./focusable";
+import { giveFocus } from "./presses";
 
 export interface FocusTarget {
   disabled?: boolean;
@@ -25,10 +26,14 @@ export function nextFocusIndex(
   return direction === 1 ? 0 : count - 1;
 }
 
+/**
+ * Focuses the first of `targets` that is not disabled: what is to have focus as something opens.
+ * After a pointer's press it shows no focus ring. Returns whether there was one.
+ */
 export function focusFirst(targets: readonly FocusTarget[], preventScroll = true): boolean {
   const target = targets.find((entry) => !entry.disabled);
   if (!target) return false;
-  target.focus({ preventScroll });
+  giveFocus(target, { preventScroll });
   return true;
 }
 

@@ -1,0 +1,9 @@
+WuiIconTileElement	class WuiIconTileElement extends WuiVisualElement
+WuiIconTileElement.color	color: string | undefined
+WuiIconTileElement.family	static readonly family: VisualFamily
+WuiIconTileElement.shape	shape: "box" | "round"
+WuiIconTileElement.size	size: "sm" | "md" | "lg"
+WuiIconTileElement.variant	variant: "solid" | "soft"
+defineIconTile	function defineIconTile(): void
+internal:VisualFamily	as in elements/index.sig.txt
+internal:WuiVisualElement	as in elements/index.sig.txt

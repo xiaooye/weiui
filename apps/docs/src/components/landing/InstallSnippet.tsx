@@ -1,11 +1,12 @@
 "use client";
 import { ArrowRight } from "@weiui/icons/react";
 import NextLink from "next/link";
-import { useLocalizedHref, useMessages } from "../../i18n/client";
+import { useLocale, useLocalizedHref } from "../../i18n/client";
+import { homeMessages } from "../../i18n/home";
 import { PackageManagerTabs } from "../docs/PackageManagerTabs";
 
 export function InstallSnippet() {
-  const t = useMessages().home.install;
+  const t = homeMessages(useLocale()).install;
   const localized = useLocalizedHref();
   return (
     <section className="wei-wrap wei-install">

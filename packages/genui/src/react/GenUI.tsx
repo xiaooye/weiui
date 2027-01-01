@@ -21,9 +21,11 @@ import {
   Component,
   type CSSProperties,
   createContext,
+  createElement,
   forwardRef,
   memo,
   type ReactNode,
+  type Ref,
   Suspense,
   useContext,
   useEffect,
@@ -38,11 +40,13 @@ import {
   type ActionContext,
   type ActionDispatcher,
   type ActionHandler,
+  computeParams,
   createActionDispatcher,
 } from "../actions";
 import type { Catalog } from "../catalog/catalog";
 import type { CatalogComponent } from "../catalog/types";
 import { createDataStore, type DataStore } from "../data";
+import { truthy } from "../expr";
 import type {
   GenDocumentInput,
   GenError,
@@ -57,30 +61,38 @@ import {
   collectForm,
   collectItems,
   type Expansion,
+  expandNode,
   expandTree,
   findInstance,
   type Instance,
   instanceKey,
+  itemScope,
   type RenderEnv,
   type ResolvedNode,
+  readBinding,
   readList,
   resolveNode,
   walkInstances,
 } from "../instances";
-import { jsonEqual, parsePointer } from "../json";
+import { getAt, jsonEqual, parsePointer } from "../json";
+import { layoutProps } from "../layout/props";
 import { flowOf, type NodeFlow } from "../layout/rules";
 import { layoutStyle } from "../layout/style";
-import { anchorsOf, parseRef, type Scope, toPointer } from "../refs";
+import { anchorsOf, locate, parseRef, type Scope, toPointer } from "../refs";
 import { type GenSource, staticSource } from "../stream";
 import { instanceText } from "../text";
 import { validateDocument } from "../validate";
 import {
   type Adapter,
+  type AnyComponent,
   adapters,
+  BareContext,
   type ComponentMap,
   type FormCheck,
   type NodeAttrs,
+  open,
   type ReactComponents,
+  type Rows,
 } from "./adapters";
 
 export interface GenUIStrings {
@@ -163,6 +175,54 @@ export interface GenUIProps {
    * one where it wants it held. @default false
    */
   readonly contained?: boolean;
+}
+
+/**
+ * What `<GenView>` gives the renderer: the application's own data, by reference, and its functions,
+ * instead of a document's data and the actions it may ask for.
+ */
+export interface ViewHost {
+  readonly data: unknown;
+  readonly actions?:
+    | Readonly<Record<string, ((params?: never) => unknown) | undefined>>
+    | undefined;
+  readonly set?: ((pointer: string, value: never) => void) | undefined;
+  readonly blocks?: Readonly<Record<string, AnyComponent>> | undefined;
+  /** The application's refs, by the names nodes give (`props.ref`). */
+  readonly refs?: Readonly<Record<string, Ref<unknown> | undefined>> | undefined;
+  /** `PresenceGroup` and `Shift`, StackItem, GridItem, Skeleton and Alert. */
+  readonly parts: Readonly<
+    Record<
+      "PresenceGroup" | "Shift" | "StackItem" | "GridItem" | "Skeleton" | "Alert",
+      AnyComponent
+    >
+  >;
+}
+
+/** A store over the application's data: it holds none, and a write asks the application. */
+function createHostStore(view: () => ViewHost | undefined): DataStore {
+  const listeners = new Set<() => void>();
+  const get = () => (view()?.data ?? {}) as JsonObject;
+  let told: unknown;
+  return {
+    get,
+    read: (pointer) => {
+      const segments = parsePointer(pointer);
+      return segments === undefined ? undefined : getAt(get(), segments);
+    },
+    write: (pointer, value) => view()?.set?.(pointer, value as never),
+    setBase(next) {
+      if (next === told) return;
+      told = next;
+      for (const listener of [...listeners]) listener();
+    },
+    subscribe(listener) {
+      listeners.add(listener);
+      return () => {
+        listeners.delete(listener);
+      };
+    },
+  };
 }
 
 /** A tiny store: a value, and who to tell when it changes. */
@@ -258,6 +318,10 @@ interface RenderContext {
   readonly container: HTMLElement | null | undefined;
   /** Whether the event being handled now happened on the host's page, outside a contained region. */
   readonly fromHost: () => boolean;
+  /** Set for a view: the application's data and functions (see `ViewHost`). */
+  readonly view: (() => ViewHost) | undefined;
+  /** One node as it shows in `scope`, with what is in it. */
+  readonly instance: (node: GenNode, scope: Scope | undefined) => Instance | undefined;
 }
 
 const Context = createContext<RenderContext | null>(null);
@@ -391,8 +455,78 @@ function useStreaming(source: GenSource): boolean {
   );
 }
 
+const MOTION = ["preset", "direction", "speed", "easing", "appear", "stagger"] as const;
+
+/** How a node of a view comes and goes, when its `motion` says; its children's shift aside. */
+function comingOf(node: GenNode): Record<string, unknown> | undefined {
+  const { motion } = node;
+  if (motion === undefined) return undefined;
+  const props = MOTION.flatMap((name) =>
+    motion[name] === undefined ? [] : [[name, motion[name]]],
+  );
+  return props.length === 0 ? undefined : Object.fromEntries(props);
+}
+
+/** Whether a node shows: every item around it is still in its list, and its `when` holds. */
+function isShown(node: GenNode, scope: Scope | undefined, context: RenderContext): boolean {
+  const data = context.data.get();
+  for (let current = scope; current !== undefined; current = current.parent)
+    if (locate(current, data) === undefined) return false;
+  return (
+    node.when === undefined ||
+    truthy(readBinding(node.when, scope, context.env(data), context.catalog).value)
+  );
+}
+
+/** A view's node that plays on its way out: it stays as it last was until it has left. */
+function Lasting({
+  node,
+  scope,
+  ref,
+}: {
+  node: GenNode;
+  scope: Scope | undefined;
+  ref?: Ref<unknown>;
+}) {
+  const context = useRender();
+  const last = useRef(context.data.get());
+  const read = () => {
+    const shown = isShown(node, scope, context);
+    if (shown) last.current = context.data.get();
+    return shown;
+  };
+  const shown = useSyncExternalStore(context.subscribe, read, read);
+  const held = useMemo((): RenderContext => {
+    if (shown) return context;
+    const data = last.current;
+    return {
+      ...context,
+      data: { ...context.data, get: () => data, subscribe: NO_SUBSCRIBE },
+      subscribe: NO_SUBSCRIBE,
+    };
+  }, [shown, context]);
+  return (
+    <Context.Provider value={held}>
+      <InstanceView node={node} scope={scope} outer={{ ref }} />
+    </Context.Provider>
+  );
+}
+
+/** A view's node with a `motion`, where it stands: there, or on its way in or out. */
+function ComingView({ node, scope }: { node: GenNode; scope: Scope | undefined }) {
+  const context = useRender();
+  const read = () => isShown(node, scope, context);
+  const shown = useSyncExternalStore(context.subscribe, read, read);
+  const Group = open(context.view?.().parts.PresenceGroup);
+  return (
+    <Group {...comingOf(node)}>
+      {shown ? <Lasting key={node.id} node={node} scope={scope} /> : null}
+    </Group>
+  );
+}
+
 const NodeView = memo(function NodeView({ id }: { id: string }) {
-  const { source, strings } = useRender();
+  const { source, strings, view } = useRender();
   const scope = useContext(ScopeContext);
   const node = useSyncExternalStore(
     source.subscribe,
@@ -405,7 +539,15 @@ const NodeView = memo(function NodeView({ id }: { id: string }) {
     <NodeBoundary node={node} text={strings.failed}>
       <Suspense fallback={<Pending />}>
         {node.each === undefined ? (
-          <InstanceView node={node} scope={scope} />
+          view !== undefined &&
+          comingOf(node) !== undefined &&
+          (node.when !== undefined || node.motion?.appear === true) ? (
+            <ComingView node={node} scope={scope} />
+          ) : (
+            <InstanceView node={node} scope={scope} />
+          )
+        ) : view !== undefined ? (
+          <ListView node={node} scope={scope} />
         ) : (
           <RepeatView node={node} scope={scope} />
         )}
@@ -422,6 +564,61 @@ interface RepeatPlan {
   readonly found: boolean;
   /** Its list is not in data (yet). */
   readonly missing: boolean;
+}
+
+interface ListPlan {
+  readonly keys: readonly string[];
+  /** Those whose `when` holds: `keys` itself without one. */
+  readonly shown: readonly string[];
+}
+const NO_LIST: ListPlan = { keys: [], shown: [] };
+
+/** The items of a view's repeat, read where it stands: no plan of the whole is made. */
+function useList(node: GenNode | undefined, scope: Scope | undefined): ListPlan {
+  const context = useRender();
+  const last = useRef(NO_LIST);
+  const read = (): ListPlan => {
+    if (node === undefined) return NO_LIST;
+    const { keys, keyPointer } = readList(node, scope, context.env(context.data.get()));
+    const shown =
+      node.when === undefined
+        ? keys
+        : keys.filter((key) => isShown(node, itemScope(node, key, keyPointer, scope), context));
+    const before = last.current;
+    if (keys === before.keys && shown === before.shown) return before;
+    const next = { keys, shown };
+    if (jsonEqual(next, before)) return before;
+    last.current = next;
+    return next;
+  };
+  return useSyncExternalStore(context.subscribe, read, read);
+}
+
+/** A view's repeat: its items, coming and going as `motion` says, or what stands for none. */
+function ListView({ node, scope }: { node: GenNode; scope: Scope | undefined }) {
+  const { view } = useRender();
+  const { keys, shown } = useList(node, scope);
+  const coming = comingOf(node);
+  const Group = open(view?.().parts.PresenceGroup);
+  const items = (coming === undefined ? keys : shown).map((itemKey) => (
+    <RepeatItem
+      key={itemKey}
+      node={node}
+      listRef={node.each?.in ?? ""}
+      name={node.each?.as}
+      itemKey={itemKey}
+      keyPointer={node.each?.key}
+      parent={scope}
+      lasts={coming !== undefined}
+    />
+  ));
+  const empty = node.each?.empty;
+  return (
+    <>
+      {coming === undefined ? items : <Group {...coming}>{items}</Group>}
+      {shown.length === 0 && empty !== undefined ? <NodeView id={empty} /> : null}
+    </>
+  );
 }
 
 const NO_REPEAT: RepeatPlan = { keys: [], shown: 0, found: false, missing: true };
@@ -478,6 +675,8 @@ const RepeatItem = memo(function RepeatItem({
   itemKey,
   keyPointer,
   parent,
+  lasts = false,
+  ref,
 }: {
   node: GenNode;
   listRef: string;
@@ -485,6 +684,9 @@ const RepeatItem = memo(function RepeatItem({
   itemKey: string;
   keyPointer: string | undefined;
   parent: Scope | undefined;
+  /** In a view: it plays on its way out, on the element that takes `ref`. */
+  lasts?: boolean;
+  ref?: Ref<unknown>;
 }) {
   const { strings } = useRender();
   // The scope stays the same object while the item is in its list, wherever it moves.
@@ -504,7 +706,11 @@ const RepeatItem = memo(function RepeatItem({
   return (
     <ScopeContext.Provider value={scope}>
       <NodeBoundary node={node} text={strings.failed}>
-        <InstanceView node={node} scope={scope} />
+        {lasts ? (
+          <Lasting node={node} scope={scope} ref={ref} />
+        ) : (
+          <InstanceView node={node} scope={scope} />
+        )}
       </NodeBoundary>
     </ScopeContext.Provider>
   );
@@ -517,16 +723,17 @@ const NO_ITEMS: Readonly<Record<string, readonly CollectedItem[]>> = {};
  * while they are unchanged, so the component renders again only when its items change.
  */
 function useCollected(
-  key: string,
+  node: GenNode,
+  scope: Scope | undefined,
   owner: string | undefined,
   parts: readonly string[] | undefined,
   groups: Readonly<Record<string, string>> = {},
 ): Readonly<Record<string, readonly CollectedItem[]>> {
-  const { plan } = useRender();
+  const { plan, instance: find } = useRender();
   const last = useRef(NO_ITEMS);
   const read = () => {
     if (parts === undefined || owner === undefined) return NO_ITEMS;
-    const instance = findInstance(plan.get().root, key);
+    const instance = find(node, scope);
     const next: Record<string, CollectedItem[]> = {};
     for (const part of parts) {
       const inner = Object.hasOwn(groups, part) ? groups[part] : undefined;
@@ -656,14 +863,101 @@ function LiveText({ instance, priority }: { instance: string; priority: "polite"
   return null;
 }
 
-function InstanceView({ node, scope }: { node: GenNode; scope: Scope | undefined }) {
+/** An element that puts what a parent gives it (a ref, a class) on what it draws. */
+function Held({
+  draw,
+  ...given
+}: {
+  draw: (given: Readonly<Record<string, unknown>>) => ReactNode;
+}) {
+  return draw(given);
+}
+
+const NOTHING_GIVEN: Readonly<Record<string, unknown>> = {};
+
+function give(ref: unknown, element: unknown): (() => void) | undefined {
+  if (typeof ref === "function") {
+    const done = ref(element);
+    return typeof done === "function" ? done : () => ref(null);
+  }
+  if (typeof ref !== "object" || ref === null) return undefined;
+  (ref as { current: unknown }).current = element;
+  return () => {
+    (ref as { current: unknown }).current = null;
+  };
+}
+
+/** What goes on a view's node from outside, with the application's ref of the name it gives. */
+function useOuter(
+  node: GenNode,
+  outer: Readonly<Record<string, unknown>>,
+  view: ViewHost | undefined,
+): Readonly<Record<string, unknown>> {
+  const name = view === undefined ? undefined : node.props.ref;
+  const own = typeof name === "string" ? view?.refs?.[name] : undefined;
+  const above = outer.ref;
+  return useMemo(() => {
+    if (own === undefined) return outer;
+    const both = (element: unknown) => {
+      const undo = [give(own, element), give(above, element)];
+      return () => {
+        for (const each of undo) each?.();
+      };
+    };
+    return { ...outer, ref: both };
+  }, [own, above, outer]);
+}
+
+/** The slots of a view's node that something fills now: one left empty is not given at all. */
+function useFilled(node: GenNode, scope: Scope | undefined): string {
   const context = useRender();
+  const read = () => {
+    if (context.view === undefined) return "";
+    const nodes = context.source.getSnapshot().nodes;
+    return Object.entries(node.slots)
+      .filter(([, ids]) =>
+        ids.some((id) => {
+          const child = nodes.get(id);
+          if (child === undefined) return false;
+          if (child.each === undefined) return isShown(child, scope, context);
+          if (child.each.empty !== undefined) return true;
+          const { keys, keyPointer } = readList(child, scope, context.env(context.data.get()));
+          return child.when === undefined
+            ? keys.length > 0
+            : keys.some((key) => isShown(child, itemScope(child, key, keyPointer, scope), context));
+        }),
+      )
+      .map(([slot]) => slot)
+      .join(" ");
+  };
+  return useSyncExternalStore(context.subscribe, read, read);
+}
+
+function InstanceView({
+  node,
+  scope,
+  outer: around = NOTHING_GIVEN,
+}: {
+  node: GenNode;
+  scope: Scope | undefined;
+  /** In a view: what goes on the node's outermost element. */
+  outer?: Readonly<Record<string, unknown>>;
+}) {
+  const context = useRender();
+  const view = context.view?.();
+  const outer = useOuter(node, around, view);
   const { catalog, components, data: store, local, marks, dispatcher, strings, reject } = context;
   const entry = catalog.components.get(node.component);
   const resolved = useResolved(node, entry, scope);
   const key = instanceKey(node.id, scope);
   const adapter: Adapter | undefined = context.adapters[node.component];
-  const collected = useCollected(key, entry?.component, adapter?.collects, adapter?.groups);
+  const collected = useCollected(node, scope, entry?.component, adapter?.collects, adapter?.groups);
+  const filled = useFilled(node, scope);
+  const rowNode =
+    view !== undefined && node.component === "VirtualList" && typeof node.children !== "string"
+      ? context.source.getSnapshot().nodes.get(node.children[0] ?? "")
+      : undefined;
+  const list = useList(rowNode, scope);
   const handed = useContext(HandedContext);
   const marked = useSyncExternalStore(
     marks.subscribe,
@@ -671,11 +965,12 @@ function InstanceView({ node, scope }: { node: GenNode; scope: Scope | undefined
     () => false,
   );
   const parentFlow = useContext(FlowContext);
-  const absoluteChild = useAbsoluteChild(node, catalog.layout);
+  const absoluteChild = useAbsoluteChild(node, catalog.layout && view === undefined);
   if (!resolved.shown) return null;
   // The node's box in its parent, and how it lays out its own children.
   const ownFlow = flowOf(entry?.flow, resolved.props);
-  const style = catalog.layout
+  const styled = catalog.layout && view === undefined;
+  const style = styled
     ? reactStyle(
         layoutStyle(node.layout, parentFlow.flow, {
           wrap: parentFlow.wrap,
@@ -683,6 +978,14 @@ function InstanceView({ node, scope }: { node: GenNode; scope: Scope | undefined
         }),
       )
     : undefined;
+  if (view !== undefined && resolved.loading)
+    return <>{createElement(open(view.parts.Skeleton))}</>;
+  if (view !== undefined && resolved.error !== undefined) {
+    const Alert = open(view.parts.Alert);
+    return (
+      <Alert color="destructive">{resolved.error === true ? strings.error : resolved.error}</Alert>
+    );
+  }
   if (resolved.loading) return <Loading id={node.id} instance={key} style={style} />;
   if (resolved.error !== undefined) {
     return (
@@ -711,6 +1014,27 @@ function InstanceView({ node, scope }: { node: GenNode; scope: Scope | undefined
     event: GenEvent,
     values?: JsonObject,
   ) => {
+    if (view !== undefined) {
+      const handler = target.on[event];
+      const call = handler === undefined ? undefined : view.actions?.[handler.action];
+      if (handler === undefined || call === undefined) return;
+      const params = {
+        ...computeParams(
+          handler.params ?? {},
+          store.get(),
+          {
+            ...(where === undefined ? {} : { scope: where }),
+            locale: context.locale(),
+            ...(context.timeZone === undefined ? {} : { timeZone: context.timeZone }),
+          },
+          catalog,
+        ),
+        ...values,
+      };
+      if (handler.params === undefined && values === undefined) call();
+      else call(params as never);
+      return;
+    }
     const result = dispatcher.dispatch(target, event, store.get(), {
       ...(where === undefined ? {} : { scope: where }),
       locale: context.locale(),
@@ -721,11 +1045,17 @@ function InstanceView({ node, scope }: { node: GenNode; scope: Scope | undefined
   };
   const fire = (event: GenEvent, values?: JsonObject) => dispatch(node, scope, event, values);
   const fireItem = (item: CollectedItem, event: GenEvent) => {
+    if (view !== undefined) {
+      const target = context.source.getSnapshot().nodes.get(item.id);
+      if (target !== undefined) dispatch(target, item.scope, event);
+      return;
+    }
     const found = findInstance(context.plan.get().root, item.key);
     if (found !== undefined) dispatch(found.node, item.scope, event);
   };
   const stateProp = entry.state;
   const props: Record<string, JsonValue> = { ...resolved.props };
+  if (view !== undefined) delete props.ref;
   if (marked && hasOwnProp(entry, "invalid")) props.invalid = true;
   const state =
     stateProp === undefined
@@ -739,11 +1069,11 @@ function InstanceView({ node, scope }: { node: GenNode; scope: Scope | undefined
             const path = resolved.statePath;
             if (path !== undefined) {
               store.write(toPointer(path), value, anchorsOf(scope, path, store.get()));
-            } else {
+            } else if (view === undefined || node.bind[stateProp] === undefined) {
               local.write(key, value, node.props[stateProp]);
             }
             marks.clear(key);
-            fire("change");
+            fire("change", view === undefined ? undefined : { value });
           },
         };
   const children =
@@ -755,7 +1085,9 @@ function InstanceView({ node, scope }: { node: GenNode; scope: Scope | undefined
         ? undefined
         : node.children.map((child) => <NodeView key={child} id={child} />);
   const slots: Record<string, ReactNode> = {};
+  const filledSlots = filled.split(" ");
   for (const [slot, ids] of Object.entries(node.slots)) {
+    if (view !== undefined && !filledSlots.includes(slot)) continue;
     slots[slot] = ids.map((child) => <NodeView key={child} id={child} />);
   }
   const attrs: NodeAttrs = {
@@ -763,10 +1095,17 @@ function InstanceView({ node, scope }: { node: GenNode; scope: Scope | undefined
     "data-genui-instance": key,
     ...(marked ? { "aria-invalid": "true" } : {}),
     ...(style === undefined ? {} : { style }),
+    ...(view === undefined
+      ? {}
+      : {
+          ...(node.show?.from === undefined ? {} : { "data-wui-show-from": node.show.from }),
+          ...(node.show?.until === undefined ? {} : { "data-wui-show-until": node.show.until }),
+          ...(node.live === undefined ? {} : { "aria-live": node.live }),
+        }),
   };
   // This node's parts as they show now (a repeat's included), for an adapter that needs them.
   const parts = (part: string): Instance[] => {
-    const instance = findInstance(context.plan.get().root, key);
+    const instance = context.instance(node, scope);
     if (instance === undefined) return [];
     const name = `${entry.component}.${part}`;
     return [...walkInstances(instance)].filter((found) => found.node.component === name);
@@ -804,9 +1143,32 @@ function InstanceView({ node, scope }: { node: GenNode; scope: Scope | undefined
       })),
     };
   };
-  const only = entry.children === "node" ? node.children[0] : undefined;
+  const only =
+    entry.children === "node" || (view !== undefined && props.asChild === true)
+      ? node.children[0]
+      : undefined;
   const Render = adapter.render;
-  const drawn = (
+  const rows: Rows | undefined =
+    rowNode?.each === undefined
+      ? undefined
+      : {
+          keys: list.keys,
+          draw: (index) => {
+            const itemKey = list.keys[index];
+            return itemKey === undefined ? null : (
+              <RepeatItem
+                node={rowNode}
+                listRef={rowNode.each?.in ?? ""}
+                name={rowNode.each?.as}
+                itemKey={itemKey}
+                keyPointer={rowNode.each?.key}
+                parent={scope}
+              />
+            );
+          },
+          empty: rowNode.each.empty === undefined ? null : <NodeView id={rowNode.each.empty} />,
+        };
+  const draw = (given: Readonly<Record<string, unknown>>) => (
     <Render
       node={node}
       props={props}
@@ -814,7 +1176,9 @@ function InstanceView({ node, scope }: { node: GenNode; scope: Scope | undefined
       slots={slots}
       fire={fire}
       C={C}
-      attrs={attrs}
+      attrs={given === NOTHING_GIVEN ? attrs : { ...given, ...attrs }}
+      rows={rows}
+      blocks={view?.blocks}
       locale={context.locale()}
       firstValue={firstValue}
       labelOf={labelOf}
@@ -829,6 +1193,47 @@ function InstanceView({ node, scope }: { node: GenNode; scope: Scope | undefined
       {children}
     </Render>
   );
+  if (view !== undefined) {
+    // What a part above gives its one child goes on this node's element, its layout around it.
+    const box = layoutProps(node.layout, parentFlow);
+    const above = handed?.id === node.id ? { ...handed.props, ...outer } : outer;
+    const element = (given: Readonly<Record<string, unknown>>) => {
+      const own = Object.keys(box.own).length === 0 ? given : { ...box.own, ...given };
+      if (node.on.submit === undefined || adapter.submits === true) return draw(own);
+      return (
+        <form
+          {...given}
+          onSubmit={(event) => {
+            event.preventDefault();
+            fire("submit");
+          }}
+        >
+          {draw(box.own)}
+        </form>
+      );
+    };
+    const shifts = node.motion?.shift === true;
+    const { ref: aboveRef, ...aboveProps } = above;
+    const given = shifts ? aboveProps : above;
+    const Item = open(box.item === undefined ? undefined : view.parts[box.item.component]);
+    const Shift = open(view.parts.Shift);
+    const boxed =
+      box.item !== undefined ? (
+        <Item asChild {...box.item.props} {...given}>
+          <Held draw={element} />
+        </Item>
+      ) : shifts ? (
+        <Held draw={element} {...given} />
+      ) : (
+        element(given)
+      );
+    return (
+      <FlowContext.Provider value={ownFlow}>
+        {shifts ? <Shift ref={aboveRef}>{boxed}</Shift> : boxed}
+      </FlowContext.Provider>
+    );
+  }
+  const drawn = draw(NOTHING_GIVEN);
   // Its children resolve their layout against it: with layout off, nothing changes.
   const rendered = catalog.layout ? (
     <FlowContext.Provider value={ownFlow}>{drawn}</FlowContext.Provider>
@@ -968,7 +1373,17 @@ function focusChain(element: Element | null, region: Element): string[] {
 }
 
 /** What a person does on a page: in a contained interface, what lands outside it is the host's. */
-const HOST_EVENTS = ["pointerdown", "mousedown", "click", "keydown", "focusin", "scroll"] as const;
+const HOST_EVENTS = [
+  "pointerdown",
+  "mousedown",
+  // An overlay may close as the press is let go, not as it begins.
+  "pointerup",
+  "mouseup",
+  "click",
+  "keydown",
+  "focusin",
+  "scroll",
+] as const;
 
 /** A contained interface's layer draws no box of its own: what it holds is laid out in its place. */
 const LAYER = { display: "contents" } as const;
@@ -982,7 +1397,8 @@ export function GenUI(props: GenUIProps) {
   );
 }
 
-function Renderer(props: GenUIProps) {
+export function Renderer(props: GenUIProps & { readonly view?: ViewHost }) {
+  const viewed = props.view !== undefined;
   const { catalog, components, document, stream, label, className } = props;
   const contained = props.contained === true;
   // A contained interface's own layer, at the end of its region: what a Portal holds goes there.
@@ -993,8 +1409,14 @@ function Renderer(props: GenUIProps) {
   const extra = props.adapters;
   // The host's adapters add to the built-in ones: a built-in one is never replaced.
   const allAdapters = useMemo(
-    () => (extra === undefined ? adapters : { ...extra, ...adapters }),
-    [extra],
+    // A view's own draw its components as the compiler writes them.
+    () =>
+      extra === undefined
+        ? adapters
+        : viewed
+          ? { ...adapters, ...extra }
+          : { ...extra, ...adapters },
+    [extra, viewed],
   );
   const politeness = props.politeness ?? "polite";
   const latest = useRef(props);
@@ -1011,15 +1433,22 @@ function Renderer(props: GenUIProps) {
   // A new document or stream starts from its own data: the user's changes to another are gone.
   const { data, local, marks } = useMemo(
     () => ({
-      data: createDataStore(source.getSnapshot().data, (next) =>
-        latest.current.onDataChange?.(next),
-      ),
+      data: viewed
+        ? createHostStore(() => latest.current.view)
+        : createDataStore(source.getSnapshot().data, (next) => latest.current.onDataChange?.(next)),
       local: createLocalStore(),
       marks: createMarks(),
     }),
-    [source],
+    [source, viewed],
   );
-  useEffect(() => data.setBase(tree.data), [data, tree.data]);
+  const hostData = props.view?.data;
+  useEffect(() => {
+    if (!viewed) data.setBase(tree.data);
+  }, [data, tree.data, viewed]);
+  // The application's data is read as it is; those who show it are told before the page is painted.
+  useLayoutEffect(() => {
+    if (viewed) data.setBase(hostData as JsonObject);
+  }, [data, hostData, viewed]);
 
   const [dispatcher] = useState(() =>
     createActionDispatcher({
@@ -1110,6 +1539,11 @@ function Renderer(props: GenUIProps) {
       speak: (text, priority) => announcer?.announce(text, { priority }),
       container,
       fromHost: () => host.current,
+      view: viewed ? () => latest.current.view as ViewHost : undefined,
+      instance: (node, scope) =>
+        viewed
+          ? expandNode(source.getSnapshot(), catalog, env(data.get()), node, scope).root
+          : findInstance(plan.get().root, instanceKey(node.id, scope)),
     };
   }, [
     catalog,
@@ -1125,6 +1559,7 @@ function Renderer(props: GenUIProps) {
     timeZone,
     hostLocale,
     container,
+    viewed,
   ]);
 
   // Focus: remember where it is in the interface; when an update removes it, move it to the
@@ -1157,7 +1592,12 @@ function Renderer(props: GenUIProps) {
     const page = element.ownerDocument.defaultView;
     if (page === null) return;
     let timer: ReturnType<typeof setTimeout> | undefined;
+    let heard: Event | undefined;
     const note = (event: Event) => {
+      // One sent on while another is still being handled (an Escape pressed with the focus on
+      // nothing, which Core hands to the overlay on top) is that other one, wherever it lands.
+      if (heard !== undefined && heard !== event && heard.eventPhase !== 0) return;
+      heard = event;
       const target = event.target;
       host.current = !(target instanceof Node && element.contains(target));
       clearTimeout(timer);
@@ -1192,6 +1632,23 @@ function Renderer(props: GenUIProps) {
   });
 
   const streaming = tree.status === "streaming";
+  if (viewed) {
+    return (
+      <BareContext.Provider value={true}>
+        <Context.Provider value={context}>
+          <div
+            ref={region}
+            data-genui-view=""
+            style={LAYER}
+            {...(contained ? { [OVERLAY_FALLBACK_ATTRIBUTE]: "fallback" } : {})}
+          >
+            {tree.root === undefined ? null : <NodeView id={tree.root} />}
+            {contained ? <div ref={setLayer} data-genui-layer="" style={LAYER} /> : null}
+          </div>
+        </Context.Provider>
+      </BareContext.Provider>
+    );
+  }
   return (
     <Context.Provider value={context}>
       <div

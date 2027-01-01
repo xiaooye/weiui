@@ -13,6 +13,8 @@ import {
   live,
   ownerPrevented,
   prevent,
+  revealActive,
+  updateStore,
 } from "./shared";
 
 export interface SelectState extends DisclosureState {
@@ -77,8 +79,9 @@ export interface SelectController extends Controller<SelectState> {
   /**
    * The items as the runtime has just rendered them, for a runtime that learns them from its own
    * rendering (React's children). Unlike `setItems`: subscribers hear of a change; a highlighted
-   * item stays highlighted wherever it has moved; and a key that opened the list before it had any
-   * items gets to highlight one now.
+   * item stays highlighted wherever it has moved; and an open list with nothing highlighted, as it
+   * opened before these items came, highlights the chosen one now, or the one the key that opened
+   * it goes to from there.
    */
   syncItems(items: readonly CollectionItem[]): void;
   /** Where the item of `value` is in the collection; -1 when it is not there. */
@@ -158,6 +161,10 @@ export function createSelectController(options: SelectOptions): SelectController
   });
   // A key that opened the list before it had items: the step it asked for, still to be taken.
   let pendingStep: 1 | -1 | undefined;
+  // Whether the highlight is what a letter typed on the closed trigger found: the list opens there.
+  let typed = false;
+  // The element last used, kept so that a list whose items come late can still be scrolled.
+  let usedFrom: unknown;
   const ownsOpen = () => options.open?.() !== undefined;
   const isOpen = () => options.open?.() ?? store.getState().open;
   const current = () => options.value?.() ?? store.getState().value;
@@ -166,14 +173,11 @@ export function createSelectController(options: SelectOptions): SelectController
   const highlighted = () =>
     options.open !== undefined && !isOpen() ? -1 : store.getState().highlightedIndex;
   const syncOpen = (open: boolean) =>
-    store.setState({
-      ...store.getState(),
-      open,
-      highlightedIndex: open ? store.getState().highlightedIndex : -1,
-    });
+    updateStore(store, { open, highlightedIndex: open ? store.getState().highlightedIndex : -1 });
   const highlight = (highlightedIndex: number) => {
     pendingStep = undefined;
-    store.setState({ ...store.getState(), highlightedIndex });
+    // The pointer reports the same item over and over: only a change is news.
+    updateStore(store, { highlightedIndex });
   };
   // Closing, without a word to the owner yet: what the controller holds itself, it changes.
   const closeQuietly = () => {
@@ -181,19 +185,30 @@ export function createSelectController(options: SelectOptions): SelectController
     if (ownsOpen()) highlight(-1);
     else syncOpen(false);
   };
+  // Where the chosen item is, when it can be highlighted; -1 otherwise.
+  const chosen = () =>
+    collection.items.findIndex((item) => !item.disabled && item.value === current());
   const setOpen = (open: boolean) => {
     if (open === isOpen()) return;
     if (!open) closeQuietly();
-    else if (!ownsOpen()) syncOpen(true);
+    else {
+      // The list opens at what is chosen. (A list its owner closed without a word still has the
+      // highlight it had then.)
+      if ((ownsOpen() && !typed) || store.getState().highlightedIndex < 0) highlight(chosen());
+      typed = false;
+      if (!ownsOpen()) syncOpen(true);
+    }
     options.onOpenChange?.(open);
   };
   const syncValue = (value: string) => {
     if (value !== store.getState().value) store.setState({ ...store.getState(), value });
   };
+  const step = (from: number, direction: 1 | -1) =>
+    stepListboxHighlight(collection.items, from, direction, live(options.loop ?? true));
   const move = (direction: 1 | -1) => {
-    const items = collection.items;
-    highlight(stepListboxHighlight(items, highlighted(), direction, live(options.loop ?? true)));
-    if (items.length === 0) pendingStep = direction;
+    // From where `setOpen` put the highlight, though the list's owner may not have opened it yet.
+    highlight(step(store.getState().highlightedIndex, direction));
+    if (collection.items.length === 0) pendingStep = direction;
   };
   const select = (value: string) => {
     const changed = value !== current();
@@ -201,6 +216,10 @@ export function createSelectController(options: SelectOptions): SelectController
     closeQuietly();
     if (changed) options.onValueChange?.(value);
     options.onOpenChange?.(false);
+  };
+  const reveal = (event: WeiUIEvent) => {
+    usedFrom = event.currentTarget;
+    revealActive(event, activeDescendant);
   };
   const keydown = (event: WeiUIEvent) => {
     if (keyIs(event, "ArrowDown", "ArrowUp")) {
@@ -221,8 +240,12 @@ export function createSelectController(options: SelectOptions): SelectController
       setOpen(false);
     } else if (event.key?.length === 1) {
       const found = collection.findByPrefix(event.key, store.getState().highlightedIndex);
-      if (found >= 0) highlight(found);
+      if (found >= 0) {
+        highlight(found);
+        typed = !isOpen();
+      }
     }
+    reveal(event);
   };
   const state = () => (isOpen() ? "open" : "closed");
   const controls = () =>
@@ -241,8 +264,13 @@ export function createSelectController(options: SelectOptions): SelectController
       const kept = before[store.getState().highlightedIndex]?.value;
       collection.setItems(items);
       let index = kept === undefined ? -1 : items.findIndex((item) => item.value === kept);
-      if (index < 0 && pendingStep !== undefined && isOpen())
-        index = stepListboxHighlight(items, -1, pendingStep);
+      if (kept === undefined && isOpen()) {
+        // With no highlight yet, the list starts now: at what is chosen, or a key's step on.
+        index = chosen();
+        if (pendingStep !== undefined) index = step(index, pendingStep);
+        // It opened empty, so nothing has scrolled it there: it is scrolled now.
+        if (before.length === 0) reveal({ currentTarget: usedFrom });
+      }
       if (items.length > 0) pendingStep = undefined;
       // A new state object even when the highlight stays put: the items changed.
       store.setState({ ...store.getState(), highlightedIndex: index });
@@ -281,6 +309,7 @@ export function createSelectController(options: SelectOptions): SelectController
         click: (event) => {
           focusPressed(event);
           setOpen(!isOpen());
+          reveal(event);
         },
         keydown,
       },

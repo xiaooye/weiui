@@ -724,6 +724,41 @@
     margin: 0;
     padding-inline-start: var(--wui-spacing-5);
   }
+  /* What holds from one size of the room up. */
+  .wc-sized {
+    display: grid;
+    gap: var(--wui-spacing-3);
+    padding: var(--wui-spacing-3);
+    border: 1px solid var(--wui-color-border);
+    border-inline-start: 3px solid var(--wui-color-primary);
+    border-radius: var(--wc-radius);
+  }
+  .wc-sized h3 {
+    margin: 0;
+  }
+  .wc-data {
+    padding: var(--wui-spacing-2) var(--wui-spacing-3);
+    border-block-end: var(--wc-line);
+  }
+  .wc-data > summary {
+    min-block-size: 44px;
+    align-content: center;
+    cursor: pointer;
+  }
+  /* A component the application wrote itself: a box that says which. */
+  .wc-block {
+    display: grid;
+    gap: var(--wui-spacing-2);
+    min-block-size: 4rem;
+    padding: var(--wui-spacing-3);
+    border: 1px dashed var(--wui-color-border-control);
+    border-radius: var(--wui-shape-radius-md);
+  }
+  .wc-block-name {
+    align-self: center;
+    font-size: var(--wui-font-size-sm);
+    color: var(--wui-color-muted-foreground);
+  }
   .wc-notice {
     margin: 0;
     padding: var(--wui-spacing-2) var(--wui-spacing-3);

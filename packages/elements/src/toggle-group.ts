@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/toggle-group.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated ef2976eda9ece220
+// @generated bccf750ac26ce28d
 import {
   announceFormValue,
   fieldValidityProps,
@@ -61,9 +61,15 @@ const family: Family = {
               (x.p("orientation") as unknown) === "vertical"
                 ? "wui-toggle-group--vertical"
                 : undefined,
+              ({ plain: "wui-toggle-group--plain" } as Record<string, string>)[
+                String(x.p("variant") ?? "segmented")
+              ],
               (
                 { sm: "wui-toggle-group--sm", lg: "wui-toggle-group--lg" } as Record<string, string>
               )[String(x.p("size") ?? "md")],
+              ({ true: "wui-toggle-group--full-width" } as Record<string, string>)[
+                String(x.p("fullWidth") ?? "false")
+              ],
             ],
           );
         },
@@ -124,13 +130,16 @@ const family: Family = {
       id: [2],
       type: [2, "single"],
       defaultValue: [10, undefined, undefined, "value"],
+      deselectable: [1, true],
       disabled: [1, false],
       orientation: [2, "horizontal"],
       label: [2],
       name: [2],
       form: [2],
       required: [1, false],
+      variant: [2, "segmented"],
       size: [2, "md"],
+      fullWidth: [1, false],
     },
     rf: [["formAnchor", ["input", "hiddenInput"]]],
     b: [
@@ -186,6 +195,7 @@ const family: Family = {
       value: () => ov(x.s, "value"),
       defaultValue: x.p("defaultValue"),
       onValueChange: (v: unknown) => ch(x.s, undefined, "value", v),
+      deselectable: () => x.p("deselectable"),
       disabled: () => x.p("disabled"),
       orientation: () => x.p("orientation"),
       label: () => x.p("label"),
@@ -211,6 +221,12 @@ export class WuiToggleGroupElement extends WuiElement<WuiToggleGroupEventMap> {
   /** How many items may be pressed at once. */
   declare type: ToggleGroupType;
 
+  /**
+   * Whether the last pressed item can be let go of. When not, one stays pressed once one is:
+   * pressing it again changes nothing. (`required` is another matter: its form's check.)
+   */
+  declare deselectable: boolean;
+
   /** Disables every item, and every toggle. */
   declare disabled: boolean;
 
@@ -229,8 +245,17 @@ export class WuiToggleGroupElement extends WuiElement<WuiToggleGroupEventMap> {
   /** The form is invalid while no value is chosen. */
   declare required: boolean;
 
+  /**
+   * @remarks `segmented`: buttons in a tray, a pressed one raised. `plain`: buttons on their own,
+   * a pressed one lightly tinted.
+   */
+  declare variant: "segmented" | "plain";
+
   /** @remarks Size of the toggle buttons in the group. */
   declare size: "sm" | "md" | "lg";
+
+  /** @remarks All of the width it is given, which the buttons share. */
+  declare fullWidth: boolean;
 
   /**
    * The value now: setting it changes it without an event. Its attribute `value` is where it

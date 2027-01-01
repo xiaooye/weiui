@@ -1,6 +1,7 @@
 import { Preview } from "../../../../../components/preview/Preview";
 import { CalendarDemo } from "../../../../../components/demos/CalendarDemo";
 import { DatePickerDemo } from "../../../../../components/demos/DatePickerDemo";
+import { TimePickerDemo } from "../../../../../components/demos/TimePickerDemo";
 
 # 日期与时间
 
@@ -121,3 +122,42 @@ const [date, setDate] = useState<Date | undefined>(new Date());
 - 导航按钮：`aria-label="Previous month"` / `"Next month"`
 - DatePicker 触发器：`aria-haspopup="dialog"`、`aria-expanded`
 - 日期按钮和导航箭头的默认目标尺寸为 44×44 CSS 像素。
+
+## 时间选择器（TimePicker）
+
+<Runtimes name="TimePicker" />
+
+<RuntimeTabs component="TimePicker" />
+
+一天里的时刻，值是 24 小时制的 `HH:mm`，可以键入，也可以从小时和分钟两列里选。`step` 决定列表里分钟的间隔；键入的时间可以是 `min` 与 `max` 之间的任意一分钟。要选月份，用 `DatePicker` 的 `granularity="month"`。
+
+<Preview
+  label="TimePicker"
+  code={`import { useState } from "react";
+import { TimePicker } from "@weiui/react";
+
+const [time, setTime] = useState<string | null>("08:30");
+
+<TimePicker label="Reminder" value={time} onValueChange={setTime} step={5} clearable />
+<TimePicker label="Opening hours" defaultValue="09:00" min="08:00" max="18:00" step={15} />`}
+>
+  <TimePickerDemo />
+</Preview>
+
+```tsx
+import { useState } from "react";
+import { TimePicker } from "@weiui/react";
+
+const [time, setTime] = useState<string | null>("08:30");
+
+<TimePicker label="Reminder" value={time} onValueChange={setTime} step={5} clearable />
+<TimePicker label="Opening hours" defaultValue="09:00" min="08:00" max="18:00" step={15} />
+```
+
+<ApiReference component="TimePicker" />
+
+### 无障碍
+
+- 读不懂或超出 `min`、`max` 的时间会把输入框标为无效
+- `readOnly` 时仍可读取，并随表单提交；`disabled` 两者都不行
+- 两列的每一行默认不小于 44×44 CSS 像素。

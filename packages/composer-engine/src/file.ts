@@ -139,12 +139,13 @@ export interface DesignCheck {
  */
 export function checkDesign(
   input: unknown,
-  options: { name?: string; migrations?: readonly Migration[] } = {},
+  options: { name?: string; migrations?: readonly Migration[]; host?: boolean } = {},
 ): DesignCheck {
+  const reading = { host: options.host === true };
   const migrations = options.migrations ?? MIGRATIONS;
   const current = migrations.length + 1;
   if (!isRecord(input) || !("format" in input)) {
-    const { doc, issues } = checkDocument(input);
+    const { doc, issues } = checkDocument(input, reading);
     return doc
       ? { design: { name: options.name ?? "Untitled", document: doc }, issues, bare: true }
       : { issues };
@@ -190,7 +191,7 @@ export function checkDesign(
   if (typeof name !== "string" || !name.trim() || name.length > MAX_NAME)
     issues.push(problem("name", `name is text, 1 to ${MAX_NAME} characters.`, "Name the design."));
   if (theme !== undefined) issues.push(...checkTheme(theme));
-  const checked = checkDocument(document);
+  const checked = checkDocument(document, reading);
   issues.push(
     ...checked.issues.map((issue) => ({
       ...issue,
@@ -212,7 +213,7 @@ export function checkDesign(
 /** `checkDesign` on JSON text, which may be too long or not JSON at all. Never throws. */
 export function parseDesign(
   source: string,
-  options: { name?: string; migrations?: readonly Migration[] } = {},
+  options: { name?: string; migrations?: readonly Migration[]; host?: boolean } = {},
 ): DesignCheck {
   const limit = rules.limits.maxDocumentChars + ENVELOPE_CHARS;
   const tooLong = (): DesignCheck => ({

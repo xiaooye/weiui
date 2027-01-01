@@ -183,10 +183,15 @@ export function blueprintFacts(blueprint, propValues) {
  * The classes and attribute selectors of one selector, from postcss-selector-parser's tree:
  * `{ classes: string[], attributes: { name, value }[] }` (`value` `null` for `[data-x]` or an
  * operator other than `=`, which match more than one value).
+ *
+ * `leads`: what each selector of the list is a rule for — the classes it starts from
+ * (`.wui-button-group > .wui-button` is the group's), or, with no class at all, the one attribute
+ * it selects, as `[data-wui-layer]`.
  */
 export function selectorFacts(selector, parser) {
   const classes = [];
   const attributes = [];
+  const leads = [];
   // Each compound (`.wui-stack[data-gap="4"]`): the classes and attributes of one element.
   const compounds = [];
   const attributeOf = (node) => ({
@@ -199,6 +204,7 @@ export function selectorFacts(selector, parser) {
       if (node.type === "attribute") attributes.push(attributeOf(node));
     });
     for (const each of root.nodes) {
+      const first = compounds.length;
       let compound = { classes: [], attributes: [] };
       for (const node of each.nodes) {
         if (node.type === "combinator") {
@@ -208,9 +214,60 @@ export function selectorFacts(selector, parser) {
         else if (node.type === "attribute") compound.attributes.push(attributeOf(node));
       }
       compounds.push(compound);
+      const start = compounds.slice(first).find((one) => one.classes.length > 0);
+      const names = new Set();
+      each.walkAttributes((node) => {
+        names.add(node.attribute);
+      });
+      if (start !== undefined) leads.push(...start.classes);
+      else if (names.size === 1) leads.push(`[${[...names].join()}]`);
     }
   }).processSync(selector);
-  return { classes, attributes, compounds };
+  return { classes, attributes, compounds, leads };
+}
+
+/**
+ * What a component's stylesheet needs beside it in a bundle of chosen ones (`weiui-css`): the
+ * `elements` and `a11y` fragments that style what the component writes or renders.
+ *
+ * - `writers`: `{ name, hooks, renders }`, each component's classes, its root's first (and
+ *   `[data-wui-layer]` where it opens an overlay), and the names of the components it renders.
+ * - `styledBy(hook)`: the fragments with rules for that class or attribute, as `elements/spinner`.
+ *
+ * A component's own fragment is the first of `elements` that styles one of its hooks. Its name
+ * does not tell: `ProgressBar` is in `progress`, `Textarea` in `input`.
+ *
+ * Returns `{ [id]: { elements: ids, a11y: ids } }` for the element fragments that need any.
+ */
+export function fragmentRequires(writers, styledBy) {
+  const byName = new Map(writers.map((writer) => [writer.name, writer]));
+  const fragmentsOf = ({ hooks }) => hooks.flatMap((hook) => styledBy(hook));
+  const needs = new Map();
+  for (const writer of writers) {
+    const own = fragmentsOf(writer).find((fragment) => fragment.startsWith("elements/"));
+    if (own === undefined) continue;
+    const shown = new Set([writer]);
+    for (const { renders } of shown)
+      for (const name of renders) if (byName.has(name)) shown.add(byName.get(name));
+    const needed = needs.get(own) ?? new Set();
+    for (const fragment of [...shown].flatMap(fragmentsOf)) needed.add(fragment);
+    needed.delete(own);
+    if (needed.size > 0) needs.set(own, needed);
+  }
+  const idsIn = (fragments, category) =>
+    [...fragments]
+      .filter((fragment) => fragment.startsWith(`${category}/`))
+      .map((fragment) => fragment.slice(category.length + 1))
+      .sort();
+  const requires = {};
+  for (const own of [...needs.keys()].sort()) {
+    const needed = needs.get(own);
+    requires[own.slice("elements/".length)] = {
+      elements: idsIn(needed, "elements"),
+      a11y: idsIn(needed, "a11y"),
+    };
+  }
+  return requires;
 }
 
 /**

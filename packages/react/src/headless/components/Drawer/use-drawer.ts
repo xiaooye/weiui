@@ -1,11 +1,15 @@
 import {
   createDrawerController,
   createSwipeDismissController,
+  type DrawerAnchor,
   type DrawerController,
+  type DrawerDragFrom,
+  type DrawerPlace,
   type DrawerSide,
+  type DrawerSnap,
+  type RoomSize,
   type SwipeDismissController,
 } from "@weiui/core";
-import { readEnvironment } from "@weiui/core/environment";
 import { useLocalizedOptions } from "../../../provider/config";
 import { useCoreController, useLatest } from "../../hooks/use-core-controller";
 import { useOwnerHeldDiagnostics } from "../../hooks/use-diagnostics";
@@ -24,15 +28,42 @@ export interface UseDrawerOptions {
   /** Edge the drawer slides in from; `start` and `end` follow the writing direction. @default "right" */
   side?: DrawerSide;
   /**
+   * The heights a bottom drawer stops at, each a share of the page's (`0.65`), or `"full"`: up to a
+   * strip at the top of the page. It opens at the first. @default as tall as what it holds
+   */
+  /** Where it stands instead while the window is wide: at a side, or in the middle as a dialog. */
+  wide?: DrawerPlace;
+  /** What it stands by with `wide="anchor"`, whatever opened it: an element, its ID, a function. */
+  anchor?: DrawerAnchor | null;
+  /** The side of it the drawer is on. @default "bottom" */
+  anchorSide?: "top" | "bottom" | "start" | "end";
+  /** Where it lines up along that side. @default "end" */
+  anchorAlign?: "start" | "center" | "end";
+  /** Whether Escape and the phone's way back go one step back first. @default true */
+  backOnDismiss?: boolean;
+  /** Whether something in it would be lost: it then stays open, and tells `onDismissBlocked`. */
+  dirty?: boolean | (() => boolean);
+  onDismissBlocked?: () => void;
+  /** From which width of the window on it is wide. @default "sm" */
+  wideFrom?: RoomSize;
+  snapPoints?: readonly DrawerSnap[];
+  /** Which of `snapPoints` it stops at, when the owner holds the state. */
+  snap?: DrawerSnap;
+  /**
+   * Called with the one a finger or its handle takes it to, and with the first as it closes from
+   * another: it opens there again.
+   */
+  onSnapChange?: (snap: DrawerSnap) => void;
+  /**
+   * What a finger pulls it by: a bottom drawer's handle and the bar of its title alone, or whatever
+   * in it does not scroll that way as well. @default "anywhere"
+   */
+  dragFrom?: DrawerDragFrom;
+  /**
    * Whether it is modal: the page behind is inert and does not scroll, and focus stays inside.
    * Not modal, the page behind stays usable. @default true
    */
   modal?: boolean;
-}
-
-/** Whether the reader asked for less motion: then nothing follows a drag. */
-export function prefersReducedMotion(): boolean {
-  return readEnvironment("reducedMotion");
 }
 
 /**
@@ -52,8 +83,19 @@ export function useDrawer(options: UseDrawerOptions): DrawerController {
       open: () => latest.current.open,
       onOpenChange: (next) => latest.current.onOpenChange?.(next),
       side: () => latest.current.side ?? "right",
+      wide: () => latest.current.wide,
+      anchor: () => latest.current.anchor,
+      anchorSide: () => latest.current.anchorSide,
+      anchorAlign: () => latest.current.anchorAlign,
+      backOnDismiss: () => latest.current.backOnDismiss ?? true,
+      dirty: () => latest.current.dirty,
+      onDismissBlocked: () => latest.current.onDismissBlocked?.(),
+      wideFrom: () => latest.current.wideFrom,
+      snapPoints: () => latest.current.snapPoints,
+      snap: () => latest.current.snap,
+      onSnapChange: (snap) => latest.current.onSnapChange?.(snap),
+      dragFrom: () => latest.current.dragFrom ?? "anywhere",
       modal: () => latest.current.modal ?? true,
-      swipeable: () => !prefersReducedMotion(),
       direction: readDirection,
       // The content is rendered only while open, and through its exit animation.
       closedContent: "unmounted",
@@ -77,7 +119,7 @@ export function useSwipeDismiss(options: UseSwipeDismissOptions): SwipeDismissCo
   const [controller] = useCoreController(() =>
     createSwipeDismissController({
       side: () => latest.current.side,
-      enabled: () => (latest.current.enabled ?? true) && !prefersReducedMotion(),
+      enabled: () => latest.current.enabled ?? true,
       onDismiss: () => latest.current.onDismiss(),
       direction: readDirection,
     }),

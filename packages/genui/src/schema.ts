@@ -12,10 +12,18 @@
  */
 
 import type { Catalog } from "./catalog/catalog";
-import type { CatalogComponent, PropType } from "./catalog/types";
+import type { CatalogComponent, PropDef, PropType } from "./catalog/types";
 import { DATE_PATTERN } from "./dates";
 import { EXPRESSION_OPS } from "./expr";
-import { GEN_EVENTS, GENUI_VERSION, ID_PATTERN, type JsonObject } from "./format";
+import { atPropsOf, MOTION_MAX_STAGGER, MOTION_WORDS } from "./fields";
+import {
+  GEN_EVENTS,
+  GENUI_VERSION,
+  ID_PATTERN,
+  type JsonObject,
+  ROOM_SIZE_NAMES,
+  VIEW_EVENTS,
+} from "./format";
 import {
   boxlessReason,
   LAYOUT_MAX_LAYER,
@@ -25,6 +33,7 @@ import {
 } from "./layout/rules";
 import type { ParamsSchema } from "./params";
 import { REF_PATTERN, REPEAT_NAME_PATTERN } from "./refs";
+import { escapeRegExp } from "./regexp";
 import { fieldsOf } from "./stream";
 
 export interface SchemaOptions {
@@ -35,10 +44,6 @@ export interface SchemaOptions {
 const DRAFT = "https://json-schema.org/draft/2020-12/schema";
 /** A JSON Pointer that goes through no `__proto__`, `constructor` or `prototype`. */
 const POINTER_PATTERN = "^(/(?!(__proto__|constructor|prototype)(/|$))[^/]+)+$";
-
-function escapeRegExp(text: string): string {
-  return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-}
 
 function propSchema(
   type: PropType,
@@ -106,6 +111,11 @@ function propSchema(
         if (type.required !== undefined) out.required = [...type.required];
         out.additionalProperties = false;
       }
+      break;
+    case "union":
+      out.anyOf = type.of.map((one) => propSchema(one, catalog, undefined, full));
+      break;
+    case "json":
       break;
   }
   if (full && description !== undefined) out.description = description;
@@ -211,6 +221,26 @@ function nodeSchema(
     if (catalog.layout && boxlessReason(entry.name) === undefined) {
       properties.layout = { $ref: "#/$defs/layout" };
     }
+    if (catalog.layout) properties.show = { $ref: "#/$defs/show" };
+    if (catalog.motion) properties.motion = { $ref: "#/$defs/motion" };
+  }
+  const atNames = catalog.layout ? atPropsOf(entry) : [];
+  if (atNames.length > 0) {
+    const own: JsonObject = {
+      type: "object",
+      properties: Object.fromEntries(
+        atNames.map((name) => [
+          name,
+          propSchema((entry.props[name] as PropDef).type, catalog, undefined, full),
+        ]),
+      ),
+      additionalProperties: false,
+    };
+    properties.at = {
+      type: "object",
+      properties: Object.fromEntries(ROOM_SIZE_NAMES.map((size) => [size, own])),
+      additionalProperties: false,
+    };
   }
   const text: JsonObject = full
     ? { type: "string", maxLength: catalog.limits.maxTextLength }
@@ -229,8 +259,8 @@ function nodeSchema(
   }
   // No children of its own, but slots: what fills a slot is listed among its children.
   else if (Object.keys(entry.slots).length > 0) properties.children = ids;
-  const events = entry.events.filter((event) => GEN_EVENTS.includes(event));
-  if (events.length > 0 && catalog.actions.size > 0) {
+  const events = entry.events.filter((event) => VIEW_EVENTS.includes(event));
+  if (events.length > 0 && (catalog.actions.size > 0 || catalog.trusted)) {
     properties.on = {
       type: "object",
       properties: Object.fromEntries(events.map((event) => [event, { $ref: "#/$defs/handler" }])),
@@ -341,8 +371,36 @@ function definitions(catalog: Catalog, full: boolean): JsonObject {
       required: ["id", "component"],
     };
     if (catalog.layout) {
-      ((defs.node as JsonObject).properties as JsonObject).layout = { $ref: "#/$defs/layout" };
+      Object.assign((defs.node as JsonObject).properties as JsonObject, {
+        layout: { $ref: "#/$defs/layout" },
+        show: { $ref: "#/$defs/show" },
+      });
     }
+    if (catalog.motion) {
+      ((defs.node as JsonObject).properties as JsonObject).motion = { $ref: "#/$defs/motion" };
+    }
+  }
+  if (catalog.layout) {
+    const size: JsonObject = { enum: [...ROOM_SIZE_NAMES] };
+    defs.show = {
+      type: "object",
+      properties: { from: size, until: size },
+      additionalProperties: false,
+    };
+  }
+  if (catalog.motion) {
+    defs.motion = {
+      type: "object",
+      properties: {
+        ...Object.fromEntries(
+          Object.entries(MOTION_WORDS).map(([key, words]) => [key, { enum: [...words] }]),
+        ),
+        appear: { type: "boolean" },
+        stagger: { type: "integer", minimum: 0, maximum: MOTION_MAX_STAGGER },
+        shift: { type: "boolean" },
+      },
+      additionalProperties: false,
+    };
   }
   if (catalog.layout) Object.assign(defs, layoutDefinitions(full));
   if (full) {
@@ -541,9 +599,7 @@ export function patchSchema(
       "field",
       { id, field: { enum: [...fieldsOf(catalog)] }, value: {} },
       ["id", "field", "value"],
-      catalog.layout
-        ? "Sets a node's when, each, loading, error, live, slot or layout; null removes it."
-        : "Sets a node's when, each, loading, error, live or slot; null removes it.",
+      `Sets a node's ${fieldsOf(catalog).join(", ")}; null removes it.`,
     ),
     op("root", { id }, ["id"], "Sets the root node."),
     op(
@@ -563,7 +619,7 @@ export function patchSchema(
         "on",
         {
           id,
-          event: { enum: [...GEN_EVENTS] },
+          event: { enum: [...(catalog.trusted ? VIEW_EVENTS : GEN_EVENTS)] },
           action: { anyOf: [{ enum: [...catalog.actions.keys()] }, { type: "null" }] },
           params: { type: "object", additionalProperties: { $ref: "#/$defs/expr" } },
         },

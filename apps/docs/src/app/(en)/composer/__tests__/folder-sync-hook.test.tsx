@@ -20,7 +20,7 @@ import type { SyncDirectory, SyncFileHandle } from "../folder-sync";
  */
 
 const DOC = {
-  version: "1.1",
+  version: "1.2",
   locale: "en",
   root: "root",
   nodes: [

@@ -5,28 +5,6 @@ import { AdaptiveSettings } from "../../../../../components/demos/AdaptiveSettin
 
 五个示例展示如何组合 WeiUI 的布局基础组件。先找到与应用结构最接近的示例，再根据实际内容调整区域尺寸、滚动方式与响应式布局。
 
-## 导出可运行的页面
-
-在已完成本地构建的 WeiUI 仓库中，选择页面、运行时和语言。以下命令会把登录页和当前组件包复制到新目录。导出中文版时，将 `--locale en` 改为 `--locale zh`。
-
-```sh
-node scripts/blocks/export.mjs --block login --framework vue --locale en --out ../login-vue
-cd ../login-vue
-pnpm install
-pnpm dev
-```
-
-`--framework` 支持 `react`、`vue`、`svelte` 和 `elements`。运行 `node scripts/blocks/export.mjs --list` 查看机器可读清单。内置数据只在当前页面生效，示例不会发送凭据或调用模型。
-
-| 页面 | 选项 | 在 main.js 中接入应用 |
-| --- | --- | --- |
-| 登录 | `login` | 向 `connect` 传入 `submit(data, signal)` 和 `recover()` |
-| 设置 | `settings` | 用 `submit` 保存资料，用 `onDirtyChange` 保护未保存的更改 |
-| 仪表盘 | `dashboard` | `load(period, signal)` 返回包含 `label` 和 `count` 的数组 |
-| 对话 | `conversation` | `respond(message, signal)` 返回逐段输出纯文本的异步迭代器 |
-
-对话使用预览版 AI 组件。仪表盘用文字和量表展示数据。图表和[数据表格](/docs/components/data)目前只提供 React 入口。
-
 ## 1. 侧边栏 + 主区域
 
 适用于有常驻导航的应用。起始侧放置导航，主区域展示页面内容。在窄视口下，可以将侧栏移入 Drawer。
@@ -375,8 +353,31 @@ export function QueueStatus({ loading, label }: { loading: boolean; label: strin
 }
 ```
 
+在 React 和 Vue 里，`Presence` 只能放一个元素，动效直接加在它上面，不会多出一层。Svelte 会在内容外面多包一层 `<div>`，自定义元素则有 `wui-motion-presence` 自己这一层。这时参与父级布局的是外面这一层，不是你的元素：
+
+- 放在 Grid 或 flex 容器里时，`grid-column`、`flex` 这类布局样式要写在外层上。Svelte 版 `Presence` 会把 `class`、`style` 等属性传给它的 `<div>`。
+- 放在列表里时，把 `Presence` 写在 `<li>` 里面。写在外面会让 `<div>` 直接出现在 `<ul>` 下。
+
+0.5.4 之后的版本里，Svelte 版 `Presence` 可以直接用你自己的元素，不加 `<div>`。传入 `child` 片段，再把 `props` 展开到元素上：
+
+```svelte
+<script lang="ts">
+  import { Presence } from "@wx-dev/ui/svelte/motion";
+
+  let { open, label }: { open: boolean; label: string } = $props();
+</script>
+
+<ul>
+  <Presence present={open} preset="fade">
+    {#snippet child({ props })}
+      <li {...props}>{label}</li>
+    {/snippet}
+  </Presence>
+</ul>
+```
+
 可选预设有 `fade`、`slide`、`scale` 和 `collapse`。一个元素只交给一套过渡机制处理。局部设置 `data-wui-motion="reduced"` 会缩短为淡入淡出，`none` 则立即完成。上级容器或操作系统可以进一步减少动效。播放、选择和保存直接响应操作，避免依赖动画结束回调。
 
 列表重排前用 `captureMotionLayout` 记录当前位置，更新后把快照和当前项交给 `playMotionLayout`。在同一个容器内使用稳定键。跨父级、虚拟列表或无法可靠测量时，直接显示最终顺序。
 
-继续了解[如何在 Composer 审阅布局修改](/docs/ai-guide)，或查看[带版本的工作流目录](/registry/index.json)。
+继续了解[如何在 Composer 审阅布局修改](/docs/design-exchange)，或查看[带版本的工作流目录](/registry/index.json)。

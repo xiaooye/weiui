@@ -19,6 +19,17 @@
     overscroll-behavior: contain;
     scrollbar-gutter: stable;
   }
+  /* In a drawer it fills the drawer, which has the edge and the shadow. A finger scrolls it, and
+     its content where that scrolls, up and down only: sideways the drawer goes with the finger. */
+  [data-wui-component="drawer"] .wui-sidebar {
+    inline-size: 100%;
+    border-inline-end: 0;
+    box-shadow: none;
+    touch-action: pan-y pinch-zoom;
+  }
+  [data-wui-component="drawer"] .wui-sidebar__content {
+    touch-action: pan-y pinch-zoom;
+  }
   .wui-sidebar[data-collapsed] {
     inline-size: 4rem;
   }
@@ -124,7 +135,7 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    font-size: var(--wui-font-size-md);
+    font-size: var(--wui-font-size-base);
   }
   .wui-sidebar__group {
     display: flex;

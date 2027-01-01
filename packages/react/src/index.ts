@@ -1,5 +1,6 @@
 import type {
   CommandPaletteItem as CoreCommandPaletteItem,
+  ListItemAction as CoreListItemAction,
   TreeNode as CoreTreeNode,
 } from "@weiui/core";
 import type { ReactNode } from "react";
@@ -7,8 +8,57 @@ import type { ReactNode } from "react";
 // Provider
 
 // New components
-export type { ToastPosition } from "@weiui/core";
+
+export type {
+  AppShellDockPull,
+  AppShellPartName,
+  At,
+  GridAt,
+  GridItemAt,
+  LyricsLine,
+  ReorderMove,
+  RoomSize,
+  ScrollPlace,
+  SpacingInset,
+  StackAt,
+  StackItemAt,
+  ToastPosition,
+} from "@weiui/core";
+export {
+  appShellPart,
+  appShellParts,
+  formatClock,
+  imagePart,
+  ROOM_SIZES,
+  scrollViewportOf,
+  sheetDrag,
+} from "@weiui/core";
 export { Alert, AlertDescription, type AlertProps, AlertTitle } from "./components/Alert";
+export {
+  AppShell,
+  AppShellActions,
+  type AppShellActionsProps,
+  AppShellBar,
+  type AppShellBarProps,
+  AppShellDock,
+  type AppShellDockProps,
+  AppShellIndex,
+  AppShellIndexGroup,
+  type AppShellIndexGroupProps,
+  AppShellIndexItem,
+  type AppShellIndexItemProps,
+  type AppShellIndexProps,
+  AppShellMain,
+  type AppShellMainProps,
+  AppShellNav,
+  AppShellNavItem,
+  type AppShellNavItemProps,
+  type AppShellNavProps,
+  AppShellPane,
+  type AppShellPaneProps,
+  type AppShellProps,
+} from "./components/AppShell";
+export { AppShellNotice, type AppShellNoticeProps } from "./components/AppShellNotice";
 export { AspectRatio, type AspectRatioProps } from "./components/AspectRatio";
 export { AutoComplete, type AutoCompleteProps } from "./components/AutoComplete";
 export {
@@ -37,6 +87,7 @@ export { Card, CardContent, CardFooter, CardHeader, type CardProps } from "./com
 export { Checkbox, type CheckboxProps } from "./components/Checkbox";
 export { Chip, type ChipProps } from "./components/Chip";
 export { Code, type CodeProps } from "./components/Code";
+export { Collapse, type CollapseProps } from "./components/Collapse";
 export { ColorPicker, type ColorPickerProps } from "./components/ColorPicker";
 export {
   Combobox,
@@ -50,6 +101,11 @@ export {
   type ComboboxItemProps,
   type ComboboxProps,
 } from "./components/Combobox";
+export {
+  CommentThread,
+  type CommentThreadHandle,
+  type CommentThreadProps,
+} from "./components/CommentThread";
 // Layout components
 export { Container, type ContainerProps } from "./components/Container";
 export { DatePicker, type DatePickerProps } from "./components/DatePicker";
@@ -74,17 +130,22 @@ export {
 export { Divider, type DividerProps } from "./components/Divider";
 export {
   Drawer,
+  DrawerBody,
+  type DrawerBodyProps,
   DrawerClose,
   type DrawerCloseProps,
   DrawerContent,
   type DrawerContentProps,
   DrawerFooter,
+  DrawerHandle,
+  type DrawerHandleProps,
   DrawerHeader,
   type DrawerProps,
   DrawerTrigger,
   type DrawerTriggerProps,
 } from "./components/Drawer";
 export { EmptyState, type EmptyStateProps } from "./components/EmptyState";
+export { FeedCard, type FeedCardProps } from "./components/FeedCard";
 // Form
 export {
   Field,
@@ -104,18 +165,33 @@ export { Grid, type GridProps } from "./components/Grid";
 export { GridItem, type GridItemProps } from "./components/GridItem";
 // Typography
 export { Heading, type HeadingProps } from "./components/Heading";
+export { HeroCard, type HeroCardProps } from "./components/HeroCard";
+export { IconTile, type IconTileProps } from "./components/IconTile";
+export { Image, type ImageProps } from "./components/Image";
 export { Input, type InputProps } from "./components/Input";
 export { InputNumber, type InputNumberProps } from "./components/InputNumber";
 export { InputOTP, type InputOTPProps } from "./components/InputOTP";
 export { Kbd, type KbdProps } from "./components/Kbd";
 export { Label, type LabelProps } from "./components/Label";
 export { Link, type LinkProps } from "./components/Link";
+export { List, type ListProps } from "./components/List";
+export { ListGroup, type ListGroupProps } from "./components/ListGroup";
+export { ListItem, type ListItemProps } from "./components/ListItem";
+export { Lyrics, type LyricsHandle, type LyricsProps } from "./components/Lyrics";
+export { MediaBar, type MediaBarProps } from "./components/MediaBar";
+export {
+  MediaViewer,
+  type MediaViewerHandle,
+  type MediaViewerProps,
+} from "./components/MediaViewer";
 export {
   Menu,
   MenuCheckboxItem,
   type MenuCheckboxItemProps,
   MenuContent,
   type MenuContentProps,
+  MenuContextTrigger,
+  type MenuContextTriggerProps,
   MenuGroup,
   type MenuGroupProps,
   MenuItem,
@@ -131,6 +207,8 @@ export {
   type MenuTriggerProps,
 } from "./components/Menu";
 export { MultiSelect, type MultiSelectProps } from "./components/MultiSelect";
+export { PagedText, type PagedTextHandle, type PagedTextProps } from "./components/PagedText";
+export { PlayingMark, type PlayingMarkProps } from "./components/PlayingMark";
 export {
   Popover,
   PopoverArrow,
@@ -143,8 +221,10 @@ export {
   PopoverTrigger,
   type PopoverTriggerProps,
 } from "./components/Popover";
-export { Portal, type PortalProps } from "./components/Portal";
+export { LocalTheme, type LocalThemeProps, Portal, type PortalProps } from "./components/Portal";
+export { PosterCard, type PosterCardProps } from "./components/PosterCard";
 export { ProgressBar, type ProgressBarProps } from "./components/ProgressBar";
+export { Prose, type ProseProps } from "./components/Prose";
 export {
   RadioGroup,
   RadioGroupItem,
@@ -152,7 +232,10 @@ export {
   type RadioGroupProps,
 } from "./components/RadioGroup";
 export { Rating, type RatingProps } from "./components/Rating";
+export { ReaderProgress, type ReaderProgressProps } from "./components/ReaderProgress";
+export { ScrollArea, type ScrollAreaProps } from "./components/ScrollArea";
 export { SearchInput, type SearchInputProps } from "./components/SearchInput";
+export { Shelf, type ShelfHandle, type ShelfProps } from "./components/Shelf";
 // Layout components - Sidebar + Drawer
 export {
   Sidebar,
@@ -174,6 +257,7 @@ export { Skeleton, type SkeletonProps } from "./components/Skeleton";
 // Advanced input components
 export { Slider, SliderMark, type SliderMarkProps, type SliderProps } from "./components/Slider";
 export { Spacer } from "./components/Spacer";
+export { Sparkline, type SparklineProps } from "./components/Sparkline";
 export { Spinner, type SpinnerProps } from "./components/Spinner";
 export { Stack, type StackProps } from "./components/Stack";
 export { StackItem, type StackItemProps } from "./components/StackItem";
@@ -206,6 +290,7 @@ export {
   type TimelineItemProps,
   type TimelineProps,
 } from "./components/Timeline";
+export { TimePicker, type TimePickerProps } from "./components/TimePicker";
 export { Toast, type ToastProps } from "./components/Toast";
 export {
   addToast,
@@ -232,10 +317,25 @@ export { TooltipProvider, type TooltipProviderProps } from "./components/Tooltip
 // DataTable and Chart are exported from dedicated subpaths ("@weiui/react/data-table", "@weiui/react/chart")
 // to keep the main barrel free of heavy deps (@tanstack/react-table, recharts).
 export { TreeView, type TreeViewProps } from "./components/TreeView";
+export {
+  CollapsingHeader,
+  type CollapsingHeaderHandle,
+  type CollapsingHeaderProps,
+} from "./compositions/CollapsingHeader";
+export { FilterBar, type FilterBarItem, type FilterBarProps } from "./compositions/FilterBar";
+export { LoadState, type LoadStateAction, type LoadStateProps } from "./compositions/LoadState";
+export { type MediaFrame, MediaItem, type MediaItemProps } from "./compositions/MediaItem";
 /** A node of `TreeView`'s `nodes`: Core's, with an `icon` React renders before its label. */
 export type TreeNode = CoreTreeNode<ReactNode>;
 /** A command of the palette; its `icon` is anything React renders. */
 export type CommandPaletteItem = CoreCommandPaletteItem<ReactNode>;
+/** What a swipe on a `ListItem` does; its `icon` is anything React renders. */
+export type ListItemAction = CoreListItemAction<ReactNode>;
+export {
+  VirtualList,
+  type VirtualListHandle,
+  type VirtualListProps,
+} from "./components/VirtualList";
 // Utility
 export { VisuallyHidden } from "./components/VisuallyHidden";
 // Re-export headless Select for convenience
@@ -252,6 +352,7 @@ export {
   type SelectValueProps,
 } from "./headless";
 export { useEnvironment } from "./headless/hooks/use-environment";
+export { type UseAppShellReturn, useAppShell } from "./provider/use-app-shell";
 export {
   useLocalizedOptions,
   useStrings,

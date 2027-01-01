@@ -1,6 +1,7 @@
 // Generated from packages/core/src/blueprint/components/tooltip.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated b5a2d4534a1668d7
+// @generated 14db1ccf16180646
 import {
+  afterExit,
   createTooltipController,
   layerSupport,
   showOverlay,
@@ -23,6 +24,7 @@ import { diagnosed, ownerHeld } from "../binding/diagnostics";
 import { useDocumentKeys, useOverlayLayer } from "../binding/page";
 import { partProps, without } from "../binding/part-props";
 import { type BindingOf, bindController } from "../binding/use-core-controller";
+import { onRise, whileOn } from "../binding/when";
 import { TooltipProviderContext } from "../TooltipProvider/TooltipProvider";
 
 export const TooltipContext = /* @__PURE__ */ createContext<
@@ -168,21 +170,36 @@ export const TooltipContent = /* @__PURE__ */ defineComponent({
           offset: root.offset(),
         }),
     );
+    const localOpened = ref(root.read().isOpen());
+    onRise(
+      () => root.read().isOpen(),
+      () => {
+        localOpened.value = true;
+      },
+    );
+    whileOn(
+      () => localOpened.value && !root.read().isOpen(),
+      () =>
+        afterExit(content.value, () => {
+          localOpened.value = false;
+        }),
+    );
     return () => {
       const controller = root.read();
-      const open = controller.isOpen()
-        ? [
-            ((ownProps) =>
-              props.asChild
-                ? asChild(slots.default?.(), ownProps)
-                : h("span", ownProps, slots.default?.()))({
-              ...partProps(controller.getContentProps(), attrs),
-              ref: content,
-              ...diagnosed({ overlay: ["Tooltip"] }),
-              class: ["wui-tooltip__content", attrs.class],
-            }),
-          ]
-        : [];
+      const open =
+        controller.isOpen() || localOpened.value
+          ? [
+              ((ownProps) =>
+                props.asChild
+                  ? asChild(slots.default?.(), ownProps)
+                  : h("span", ownProps, slots.default?.()))({
+                ...partProps(controller.getContentProps(), attrs),
+                ref: content,
+                ...diagnosed({ overlay: ["Tooltip"] }),
+                class: ["wui-tooltip__content", attrs.class],
+              }),
+            ]
+          : [];
       return h(
         Teleport,
         { to: props.to, disabled: props.inline || !known.value || native.value },

@@ -100,7 +100,7 @@ export type Opening =
 
 export function openingOf(text: string | undefined, current: Design): Opening {
   if (text === undefined) return { kind: "write" };
-  const { design, issues } = parseDesign(text);
+  const { design, issues } = parseDesign(text, { host: true });
   if (!design) return { kind: "refuse", issues };
   if (sameDesign(design, current)) return { kind: "same", text };
   return { kind: "conflict", design, text };
@@ -124,7 +124,7 @@ export type Reading =
 export function readingOf(text: string | undefined, synced: Synced, current: Design): Reading {
   if (text === undefined) return { kind: "stop", reason: "removed" };
   if (text === synced.text) return { kind: "none" };
-  const { design, issues } = parseDesign(text);
+  const { design, issues } = parseDesign(text, { host: true });
   if (!design) return { kind: "refuse", issues };
   if (sameDesign(design, current)) return { kind: "none" };
   if (!sameDesign(current, synced.base)) return { kind: "conflict", design, text };

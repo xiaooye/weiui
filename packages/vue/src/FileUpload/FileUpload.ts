@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/file-upload.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated bee6542dd9208676
+// @generated 6dcf7e0438fa10ff
 import {
   announceFormValue,
   createFileUploadController,
@@ -8,6 +8,7 @@ import {
   fieldValidityProps,
   fileNames,
   fileUploadStrings,
+  fillFileInput,
   formFieldInvalid,
   keyedEntries,
 } from "@weiui/core";
@@ -15,7 +16,7 @@ import { defineComponent, Fragment, h, type PropType, ref, useId } from "vue";
 import { stringsOf, useConfig } from "../binding/config";
 import { createContext } from "../binding/context";
 import { diagnosed } from "../binding/diagnostics";
-import { openFilePicker, setFiles, useFormReset, useSync } from "../binding/page";
+import { openFilePicker, useFormReset, useSync } from "../binding/page";
 import { partProps, without } from "../binding/part-props";
 import { type BindingOf, bindController } from "../binding/use-core-controller";
 import { FieldContext } from "../Field/Field";
@@ -93,6 +94,7 @@ export const FileUpload = /* @__PURE__ */ defineComponent({
           maxFiles: () => props.maxFiles,
           disabled: () => props.disabled,
           label: () => props.label ?? (attrs["aria-label"] as string | undefined),
+          hint: () => props.hint,
           labelledBy: () => attrs["aria-labelledby"] as string | undefined,
           describedBy: () => attrs["aria-describedby"] as string | undefined,
           files: () => props.files,
@@ -119,7 +121,7 @@ export const FileUpload = /* @__PURE__ */ defineComponent({
     const partId = useId();
     useSync(
       () => binding.read().getFiles(),
-      () => setFiles(input.value, binding.read().getFiles()),
+      () => fillFileInput(input.value, binding.read().getFiles()),
     );
     useSync(
       () => binding.read().getFiles(),
@@ -184,7 +186,7 @@ export const FileUpload = /* @__PURE__ */ defineComponent({
                   stringsOf(env, "fileUpload", fileUploadStrings).dropzone,
               ),
               props.hint !== undefined
-                ? h("span", { class: "wui-file-upload__hint" }, props.hint)
+                ? [" ", h("span", { class: "wui-file-upload__hint" }, props.hint)]
                 : null,
             ],
           ),

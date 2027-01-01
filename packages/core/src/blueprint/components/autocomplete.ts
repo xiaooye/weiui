@@ -28,6 +28,7 @@ import {
   item,
   labelOf,
   list,
+  method,
   model,
   not,
   preventDefault,
@@ -232,7 +233,12 @@ export const autocomplete = blueprint({
             "Called when a press lands outside both the list and its field (including the clear button). Call `event.preventDefault()` to keep it open.",
         },
       },
-      layer: { anchor: element("input"), offset: 4, matchWidth: true },
+      layer: {
+        anchor: element("input"),
+        offset: 4,
+        matchWidth: true,
+        dismiss: method("close"),
+      },
       // A press in the list keeps focus in the field.
       on: { mousedown: preventDefault },
       children: [slot()],

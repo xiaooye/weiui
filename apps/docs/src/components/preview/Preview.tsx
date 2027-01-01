@@ -1,6 +1,5 @@
 "use client";
 
-import { components as composable } from "@weiui/composer-engine/catalog";
 import {
   Button,
   Code,
@@ -17,26 +16,22 @@ import {
   TooltipTrigger,
   WeiUIProvider,
 } from "@weiui/react";
-import Link from "next/link";
 import { type ReactNode, useRef, useState } from "react";
-import { useLocale, useMessages } from "../../i18n/client";
-import { localizePath } from "../../i18n/config";
-import { format } from "../../i18n/index";
+import { useMessages } from "../../i18n/client";
+import { format } from "../../i18n/format";
 import { lightTokens } from "../../lib/light-tokens";
-import { playgroundHref } from "../../lib/playground";
 import { PreviewFrame } from "./PreviewFrame";
 
 export interface PreviewProps {
   children: ReactNode;
   code?: string;
   label?: string;
-  component?: string;
 }
 
 type ViewportPreset = "100%" | "768" | "375";
 type TabId = "preview" | "code";
 
-export function Preview({ children, code, label, component }: PreviewProps) {
+export function Preview({ children, code, label }: PreviewProps) {
   const [tab, setTab] = useState<TabId>("preview");
   const stage = useRef<HTMLDivElement>(null);
   const [codeHeight, setCodeHeight] = useState<number>();
@@ -52,13 +47,6 @@ export function Preview({ children, code, label, component }: PreviewProps) {
   const [viewport, setViewport] = useState<ViewportPreset>("100%");
   const messages = useMessages();
   const t = messages.preview;
-
-  const locale = useLocale();
-  // The Composer's catalog holds it: the playground opens on it.
-  const playground =
-    component && composable.includes(component)
-      ? localizePath(playgroundHref(component), locale)
-      : undefined;
 
   const onCopy = async () => {
     if (!code) return;
@@ -152,11 +140,6 @@ export function Preview({ children, code, label, component }: PreviewProps) {
                 </TooltipContent>
               </Tooltip>
             )}
-            {playground ? (
-              <Link href={playground} className="wui-preview__edit-link">
-                {t.openInPlayground} <span aria-hidden="true">→</span>
-              </Link>
-            ) : null}
           </Stack>
         </Stack>
         <TabsContent value="preview" ref={stage} className="wui-preview__stage-wrap">

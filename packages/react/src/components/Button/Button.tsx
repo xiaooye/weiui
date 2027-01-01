@@ -1,8 +1,11 @@
 // Generated from packages/core/src/blueprint/components/button.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 6d1d496d3019d9ef
+// @generated 311abd1a8ba8618f
 "use client";
 import {
   announceOnPage,
+  atSize,
+  atSizes,
+  type ButtonAt,
   preparePageAnnouncer,
   semanticPart,
   spinnerStrings as spinnerDefaults,
@@ -31,29 +34,59 @@ const buttonVariants = {
     ghost: "wui-button--ghost",
     soft: "wui-button--soft",
     link: "wui-button--link",
+    overlay: "wui-button--overlay",
   },
-  color: { primary: "", destructive: "wui-button--destructive", success: "", warning: "" },
+  color: {
+    primary: "",
+    neutral: "wui-button--neutral",
+    destructive: "wui-button--destructive",
+    success: "wui-button--success",
+    warning: "wui-button--warning",
+  },
+  shape: { box: "", round: "wui-button--round" },
 } as const;
 
 export interface ButtonProps
   extends Omit<
     ComponentPropsWithoutRef<"button">,
     | "asChild"
+    | "at"
     | "children"
     | "color"
+    | "dim"
     | "disabled"
+    | "dot"
     | "endIcon"
     | "fullWidth"
     | "iconOnly"
+    | "lines"
     | "loading"
+    | "shape"
     | "size"
     | "startIcon"
     | "variant"
   > {
-  /** Its size. Default: its ButtonGroup's, else `md`. */
-  size?: "sm" | "md" | "lg" | "xl" | "icon";
+  /** `1`: its label stays on one line, and ends in an ellipsis where there is no room for it. */
+  lines?: 1;
+  /**
+   * Its size. Default: its ButtonGroup's, else `md`. `xs` is drawn 32 pixels tall and takes a press
+   * over the full target.
+   */
+  size?: "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "icon";
+  /**
+   * Its props by the size of the room it stands in (the shell's content or pane, a dialog, a
+   * drawer, or `data-wui-room`; the window outside them): `xs` from 400px, `sm` 640, `md` 768, `lg`
+   * 1024, `xl` 1280, `2xl` 1536, `3xl` 2048. A size applies from its width up; what it leaves unset
+   * comes from the next smaller one, then from the component's own props. It may set `size`.
+   */
+  at?: ButtonAt;
   /** Out of reach: no press, and not in the tab order. */
   disabled?: boolean;
+  /**
+   * Not possible for now, yet pressed and focused as ever: it is drawn faintly and says
+   * `aria-disabled`, and its press can tell why.
+   */
+  dim?: boolean;
   /**
    * Shows a spinner while an action runs: the button keeps its name and its place in the tab order,
    * takes no press, and says through the page's live region that it is loading.
@@ -61,10 +94,23 @@ export interface ButtonProps
   loading?: boolean;
   /** Square padding, for a button that holds only an icon (give it `aria-label`). */
   iconOnly?: boolean;
-  /** @remarks Visual treatment of the button: solid, outline, ghost, soft or link. */
-  variant?: "solid" | "outline" | "ghost" | "soft" | "link";
-  /** @remarks Semantic color of the button, such as primary or destructive. */
-  color?: "primary" | "destructive" | "success" | "warning";
+  /** Whether its icon has a dot: something is new. Say so in its `aria-label` as well. */
+  dot?: boolean;
+  /**
+   * @remarks Visual treatment of the button: solid, outline, ghost, soft or link, or `overlay`
+   * (white on a dark ground, for a button over a picture, whatever its color).
+   */
+  variant?: "solid" | "outline" | "ghost" | "soft" | "link" | "overlay";
+  /**
+   * @remarks Semantic color of the button, such as primary or destructive. `neutral` is the text's
+   * own.
+   */
+  color?: "primary" | "neutral" | "destructive" | "success" | "warning";
+  /**
+   * @remarks `box` has the theme's corners. `round` is a pill, or a circle with `iconOnly`: 44, 64
+   * and 68 pixels as `lg`, `xl` and `2xl`.
+   */
+  shape?: "box" | "round";
   /** @remarks Expands the button to the width of its container. */
   fullWidth?: boolean;
   /** The content of its `startIcon` slot. */
@@ -83,18 +129,24 @@ export interface ButtonProps
 export const Button = /* @__PURE__ */ Object.assign(
   /* @__PURE__ */ forwardRef<HTMLButtonElement, ButtonProps>(function Button(
     {
+      lines,
       size,
+      at,
       disabled = false,
+      dim = false,
       loading,
       iconOnly = false,
+      dot = false,
       variant: suppliedVariant,
       color: suppliedColor,
+      shape: suppliedShape,
       fullWidth: suppliedFullWidth,
       startIcon,
       endIcon,
       asChild = false,
       children,
       className,
+      style,
       ...rest
     },
     ref,
@@ -103,6 +155,7 @@ export const Button = /* @__PURE__ */ Object.assign(
     const variant =
       suppliedVariant === undefined ? (configured?.variant ?? "solid") : suppliedVariant;
     const color = suppliedColor === undefined ? (configured?.color ?? "primary") : suppliedColor;
+    const shape = suppliedShape === undefined ? (configured?.shape ?? "box") : suppliedShape;
     const fullWidth =
       suppliedFullWidth === undefined ? (configured?.fullWidth ?? false) : suppliedFullWidth;
     const spinnerStrings = useGroupStrings("spinner", spinnerDefaults);
@@ -123,15 +176,39 @@ export const Button = /* @__PURE__ */ Object.assign(
       announceOnPage(document, effect1Arg0);
     }, [effect1, effect1Arg0]);
     const nameRef = useAccessibleNameRef<HTMLButtonElement>("Button", asChild, ref);
+    const wuiButtonAtBlockStyle = atSize(
+      at,
+      size ?? buttonGroup?.size ?? "md",
+      "--wui-button-block",
+    );
+    const wuiButtonAtInlineStyle = atSize(
+      at,
+      size ?? buttonGroup?.size ?? "md",
+      "--wui-button-inline",
+    );
+    const wuiButtonAtEdgeStyle = atSize(at, size ?? buttonGroup?.size ?? "md", "--wui-button-edge");
+    const wuiButtonAtFontStyle = atSize(at, size ?? buttonGroup?.size ?? "md", "--wui-button-font");
+    const wuiButtonAtCornerStyle = atSize(
+      at,
+      size ?? buttonGroup?.size ?? "md",
+      "--wui-button-corner",
+    );
+    const wuiButtonAtSquareStyle = atSize(
+      at,
+      size ?? buttonGroup?.size ?? "md",
+      "--wui-button-square",
+    );
     const sizeValue = size ?? buttonGroup?.size ?? "md";
     const disabledValue = disabled || loading;
     const elementProps = {
       ...semanticPart("button", "root", { variant, size: sizeValue, disabled: disabledValue }),
       type: asChild ? undefined : "button",
       ...rest,
+      "data-at": atSizes(at),
       disabled,
       "aria-busy": loading ? "true" : undefined,
-      "aria-disabled": disabledValue ? "true" : undefined,
+      "aria-disabled": disabled || loading || dim ? "true" : undefined,
+      "data-dim": dim ? "" : undefined,
       "data-loading": loading ? "" : undefined,
       onClick: (event: ReactMouseEvent<HTMLButtonElement>) => {
         if (loading) {
@@ -140,15 +217,41 @@ export const Button = /* @__PURE__ */ Object.assign(
         }
         rest.onClick?.(event);
       },
+      style: {
+        ...style,
+        ...(wuiButtonAtBlockStyle === undefined
+          ? {}
+          : { "--wui-button-at-block": wuiButtonAtBlockStyle }),
+        ...(wuiButtonAtInlineStyle === undefined
+          ? {}
+          : { "--wui-button-at-inline": wuiButtonAtInlineStyle }),
+        ...(wuiButtonAtEdgeStyle === undefined
+          ? {}
+          : { "--wui-button-at-edge": wuiButtonAtEdgeStyle }),
+        ...(wuiButtonAtFontStyle === undefined
+          ? {}
+          : { "--wui-button-at-font": wuiButtonAtFontStyle }),
+        ...(wuiButtonAtCornerStyle === undefined
+          ? {}
+          : { "--wui-button-at-corner": wuiButtonAtCornerStyle }),
+        ...(wuiButtonAtSquareStyle === undefined
+          ? {}
+          : { "--wui-button-at-square": wuiButtonAtSquareStyle }),
+      },
       className: cn(
         "wui-button",
+        sizeValue === "xs" && "wui-button--xs",
         sizeValue === "sm" && "wui-button--sm",
         sizeValue === "lg" && "wui-button--lg",
         sizeValue === "xl" && "wui-button--xl",
+        sizeValue === "2xl" && "wui-button--2xl",
         sizeValue === "icon" && "wui-button--icon",
         iconOnly && "wui-button--icon-only",
+        dot && "wui-button--dotted",
+        lines != null && "wui-truncate",
         buttonVariants.variant[variant],
         buttonVariants.color[color],
+        buttonVariants.shape[shape],
         fullWidth && "wui-button--full-width",
         className,
       ),
@@ -161,7 +264,7 @@ export const Button = /* @__PURE__ */ Object.assign(
       <button ref={nameRef} {...elementProps}>
         {loading ? (
           <span aria-hidden="true" className="wui-button-icon">
-            <Spinner size={sizeValue === "lg" ? "md" : "sm"} label="" />
+            <Spinner size={sizeValue === "lg" || sizeValue === "2xl" ? "md" : "sm"} label="" />
           </span>
         ) : null}
         {!loading && startIcon != null ? (

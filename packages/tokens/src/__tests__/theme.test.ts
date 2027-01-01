@@ -369,7 +369,7 @@ describe("createTheme — invalid input", () => {
     [
       "typo",
       { brand: "#155dfc", densty: "compact" },
-      /unknown option "densty" — the options are brand, neutral, radius, density, fonts/,
+      /unknown option "densty" — the options are brand, neutral, radius, density, depth, oled, fonts/,
     ],
   ];
   for (const [name, input, message] of cases) {

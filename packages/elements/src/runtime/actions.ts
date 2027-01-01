@@ -30,15 +30,6 @@ export function openFilePicker(target: unknown): void {
   (elementOf(target) as HTMLElement | null)?.click();
 }
 
-/** Gives a file input the files listed. */
-export function setFiles(target: unknown, files: unknown): void {
-  const input = elementOf(target);
-  if (!(input instanceof HTMLInputElement) || typeof DataTransfer === "undefined") return;
-  const transfer = new DataTransfer();
-  for (const file of (files as readonly File[] | undefined) ?? []) transfer.items.add(file);
-  input.files = transfer.files;
-}
-
 /** Scrolls an element by `top`, or to its end. */
 export function scrollBy(target: unknown, how: unknown): void {
   const node = elementOf(target);

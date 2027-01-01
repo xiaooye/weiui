@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/checkbox.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 936042f4ecb70158 -->
+<!-- @generated 88bd7d7994e20ba0 -->
 <script lang="ts">
 import { createChoiceController, flagOf, messageOf, resetChoiceInput } from "@weiui/core";
 import { useConfig } from "../../binding/config.svelte.ts";
@@ -18,6 +18,7 @@ let {
   indeterminate,
   disabled,
   label,
+  wrap,
   invalid,
   description,
   error,
@@ -105,7 +106,14 @@ const variants = {
       class="wui-checkbox__input"
       {@attach diagnosed({"label":"Checkbox","visible":"Checkbox"})}
     />{#if children !== undefined || (label !== undefined)}
-      <label {...partProps(binding.controller.getLabelProps())} class="wui-checkbox__label">
+      <label
+        {...partProps(binding.controller.getLabelProps())}
+        class={[
+          "wui-checkbox__label",
+          (wrap === "anywhere") && "wui-wrap-anywhere",
+          (wrap === "pre-wrap") && "wui-wrap-pre",
+        ]}
+      >
         {#if children}
           {@render children({ checked: binding.controller.isChecked(), indeterminate: binding.controller.isIndeterminate() })}
         {:else}

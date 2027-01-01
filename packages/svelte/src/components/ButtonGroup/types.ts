@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/button-group.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file.
-// @generated 7e2783717d280c52
+// @generated fbe8a41f2d2df120
 import type { Snippet } from "svelte";
 import type { SvelteHTMLElements } from "svelte/elements";
 
@@ -17,7 +17,7 @@ export interface ButtonGroupProps
   /** `attached` joins the buttons; `spaced` keeps each one's corners, with a gap. */
   variant?: "attached" | "spaced";
   /** The size of each button that gives none of its own. */
-  size?: "sm" | "md" | "lg" | "xl" | "icon";
+  size?: "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "icon";
   /** The content. */
   children?: Snippet;
   /**

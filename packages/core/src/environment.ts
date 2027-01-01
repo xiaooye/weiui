@@ -61,10 +61,14 @@ export interface EnvironmentView {
     addEventListener?: (type: "change", listener: () => void) => void;
     removeEventListener?: (type: "change", listener: () => void) => void;
   };
+  innerWidth?: number;
   innerHeight?: number;
   visualViewport?: {
+    width?: number;
     height: number;
     offsetTop: number;
+    /** How much a pinch magnifies the page: 1 for none. */
+    scale?: number;
     addEventListener(type: "resize" | "scroll", listener: () => void): void;
     removeEventListener(type: "resize" | "scroll", listener: () => void): void;
   } | null;
@@ -126,7 +130,12 @@ function platformOf(view: EnvironmentView): EnvironmentFacts["platform"] {
 export function readKeyboardInset(view: EnvironmentView | undefined = pageView()): number {
   const visual = view?.visualViewport;
   if (visual === null || visual === undefined || view?.innerHeight === undefined) return 0;
-  const lost = view.innerHeight - (visual.height + visual.offsetTop);
+  const { scale = 1 } = visual;
+  // A pinch shows less of the page, which no keyboard covers: the height counts as unmagnified. The
+  // widths, which a keyboard leaves alone, say by how much: iOS shrinks the window's sizes as well.
+  const zoom =
+    scale !== 1 && view.innerWidth && visual.width ? view.innerWidth / visual.width : scale;
+  const lost = view.innerHeight - (visual.height * zoom + visual.offsetTop);
   return lost > 1 ? Math.round(lost) : 0;
 }
 

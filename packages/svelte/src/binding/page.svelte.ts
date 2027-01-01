@@ -11,6 +11,7 @@ import {
   layerSupport,
   notePresses,
   type OverlayOptions,
+  originOf,
   partSelector,
   returnFocus,
   type WeiUIEvent,
@@ -87,17 +88,26 @@ export function useScrollOutside(
 }
 
 /**
- * Core's content props take whether Escape may dismiss; the consumer is asked with a cancelable
- * `KeyboardEvent`: `preventDefault()` keeps it open.
+ * Whether the consumer lets its content close, as of an Escape: asked with a cancelable
+ * `KeyboardEvent`, `preventDefault()` keeps it open. Asked for the browser's requests to close as
+ * well (Android's back).
  */
+export function allowsEscape(
+  onEscapeKeyDown: ((event: KeyboardEvent) => void) | undefined,
+): boolean {
+  if (onEscapeKeyDown === undefined) return true;
+  const asked = new KeyboardEvent("keydown", { key: "Escape", cancelable: true });
+  onEscapeKeyDown(asked);
+  return !asked.defaultPrevented;
+}
+
+/** The consumer's `onEscapeKeyDown`, in the form Core's content props take. */
 export function askOnEscape(
   onEscapeKeyDown: ((event: KeyboardEvent) => void) | undefined,
 ): ((event: WeiUIEvent) => void) | undefined {
   if (onEscapeKeyDown === undefined) return undefined;
   return (event) => {
-    const asked = new KeyboardEvent("keydown", { key: "Escape", cancelable: true });
-    onEscapeKeyDown(asked);
-    if (asked.defaultPrevented) event.preventDefault?.();
+    if (!allowsEscape(onEscapeKeyDown)) event.preventDefault?.();
   };
 }
 
@@ -182,7 +192,7 @@ export function useFocusMoves(moves: FocusMoves): void {
         before = focusOrigin(content);
         if (moves.layer && moves.show) hide = moves.show(content, moves.layer());
         if (moves.enter === false || !allowed(moves.askEnter?.(), "openautofocus")) return;
-        if (!focusFirst(focusableElements(content))) content.focus();
+        focusFirst([...focusableElements(content), content]);
         return;
       }
       hide?.();
@@ -267,15 +277,18 @@ export function useFocusFollowsHighlight(
     track();
     const element = content();
     if (!open() || !element) return;
-    untrack(() => (element.querySelector<HTMLElement>(highlighted) ?? element).focus());
+    untrack(() => focusFirst([element.querySelector<HTMLElement>(highlighted) ?? element], false));
   });
 }
 
-/** A keydown listener: Tab leaves as if from `from()` (the trigger), not from what is about to go. */
+/**
+ * A keydown listener: Tab leaves as if from `from()` (the trigger), not from what is about to go.
+ * Where there is none, from what had focus as the content opened.
+ */
 export function tabFrom(from: () => MaybeElement): (event: Event) => void {
   return (event) => {
     if ((event as KeyboardEvent).key !== "Tab") return;
-    from()?.focus();
+    (from() ?? originOf(event.currentTarget as Element | null))?.focus();
     // The content goes as the menu closes; until it is gone, the browser's Tab would go into it from
     // the trigger (Firefox takes an open popover's content to follow the button it opened from).
     // Out of reach for this Tab only: a runtime that keeps it on the page has it back by the next
@@ -349,24 +362,28 @@ export function useTopLayer(modal: () => boolean): {
 }
 
 /**
- * An attachment that moves its element to the end of the element `to` selects (the page's
- * `body`), and back where it was once `to` is `undefined`: an overlay's fallback where the
- * browser has no top layer. The element must be the only node of its block.
+ * An attachment that moves its element to the end of the element `to` selects (the page's `body`),
+ * or gives for it (Core's `toastPlace`), and back where it was once `to` is `undefined`: an
+ * overlay's fallback where the browser has no top layer. The element must be the only node of its
+ * block.
  */
-export function portal(to: string | undefined) {
+export function portal(to: string | ((element: Element) => Element | undefined) | undefined) {
   return (element: Element) => {
     if (to === undefined) return;
-    const host = element.ownerDocument.querySelector(to);
-    if (host === null) return;
+    const host = typeof to === "string" ? element.ownerDocument.querySelector(to) : to(element);
+    if (!host) return;
     const mark = element.ownerDocument.createComment("");
     element.before(mark);
     host.append(element);
     // Svelte removes a block by its own nodes, which the element is, and a component by its
-    // place, which the mark is: whichever went, the other goes too. Neither gone, it moves back.
+    // place, which the mark is: whichever went, the other goes too, also out of a host that went
+    // with it (a modal's). Neither gone, it moves back.
     return () => {
-      if (!element.isConnected) mark.remove();
-      else if (!mark.isConnected) element.remove();
-      else mark.replaceWith(element);
+      if (element.isConnected && mark.isConnected) mark.replaceWith(element);
+      else {
+        mark.remove();
+        element.remove();
+      }
     };
   };
 }
@@ -378,13 +395,21 @@ export function portal(to: string | undefined) {
  */
 export function whileOn(active: () => unknown, run: () => unknown): void {
   const holds = $derived(Boolean(active()));
+  let stop: (() => void) | undefined;
+  const end = () => {
+    stop?.();
+    stop = undefined;
+  };
   $effect(() => {
-    if (!holds) return;
-    return untrack(() => {
-      const given = run();
-      return typeof given === "function" ? (given as () => void) : undefined;
+    const now = holds;
+    untrack(() => {
+      // Here, not as the last run is torn down: there Svelte shows it everything as it was before.
+      end();
+      const given = now ? run() : undefined;
+      if (typeof given === "function") stop = given as () => void;
     });
   });
+  $effect(() => end);
 }
 
 /** Each time `value()` turns from not holding to holding, once on the page, `run` is done. */
@@ -433,17 +458,6 @@ export function focusAfterRender(target: MaybeElement | string | undefined): voi
 /** Opens the file chooser of a native file input: its activation, as a click on it is. */
 export function openFilePicker(element: MaybeElement): void {
   if (element instanceof HTMLInputElement && element.type === "file") element.click();
-}
-
-/**
- * Puts `files` in a native file input, so its form submits them, where the page can build a file
- * list (`DataTransfer`). The input's own `change` is not sent: nothing was chosen.
- */
-export function setFiles(element: MaybeElement, files: readonly unknown[]): void {
-  if (!(element instanceof HTMLInputElement) || typeof DataTransfer !== "function") return;
-  const transfer = new DataTransfer();
-  for (const file of files) if (file instanceof File) transfer.items.add(file);
-  element.files = transfer.files;
 }
 
 /** Carries out a controller's scroll instruction (`{ top }`, or `{ to: "end" }`) on an element. */

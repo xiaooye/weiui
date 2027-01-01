@@ -90,10 +90,12 @@ const INTEGRATIONS =
  * The boxes of `element`'s absolutely positioned `::before` / `::after`: WeiUI's hit areas that
  * reach the target size around a glyph drawn smaller (runtime-contract.css), out of the layout.
  * A pseudo-element is part of its element for pointer events, so a press on it is a press on the
- * control. `own` is the element's border box; the pseudo-element is placed from its padding box.
+ * control. The pseudo-element is placed from the padding box of its containing block: the element
+ * where that is positioned itself, else the nearest one around it that is (a list item, whose link
+ * reaches over the whole of it).
  *
  * An area counts only where the press really reaches `element`: its centre and its four corners
- * (1px in) are probed with `elementFromPoint`, and if any probe in the viewport lands on something
+ * (1px in, and inside the rounding of a corner, which takes no press) are probed with `elementFromPoint`, and if any probe in the viewport lands on something
  * that is neither the control nor inside it (a neighbour's box over it), the whole area is left
  * out and the control is measured by its own box. Hit areas that overlap a neighbour do not count.
  */
@@ -113,10 +115,13 @@ function pseudoHitAreas(element: Element, own: DOMRect): DOMRect[] {
     const html = element instanceof HTMLElement ? element : undefined;
     const scaleX = html && html.offsetWidth > 0 ? own.width / html.offsetWidth : 1;
     const scaleY = html && html.offsetHeight > 0 ? own.height / html.offsetHeight : 1;
-    const x = own.left + (Number.parseFloat(host.borderLeftWidth) + left) * scaleX;
-    const y = own.top + (Number.parseFloat(host.borderTopWidth) + top) * scaleY;
+    const block = host.position === "static" && html?.offsetParent ? html.offsetParent : element;
+    const from = block === element ? own : block.getBoundingClientRect();
+    const frame = block === element ? host : getComputedStyle(block);
+    const x = from.left + (Number.parseFloat(frame.borderLeftWidth) + left) * scaleX;
+    const y = from.top + (Number.parseFloat(frame.borderTopWidth) + top) * scaleY;
     const area = new DOMRect(x, y, width * scaleX, height * scaleY);
-    if (reaches(element, area)) areas.push(area);
+    if (reaches(element, area, rounding(element, style))) areas.push(area);
   }
   return areas;
 }
@@ -134,14 +139,34 @@ function sameRange(element: Element, hit: Element): boolean {
   );
 }
 
-/** Whether a press at the centre and the corners of `area` (1px in) lands on `element` or inside it. */
-function reaches(element: Element, area: DOMRect): boolean {
+/**
+ * How far in from a corner of a hit area a press lands: past the rounding of the area itself, or of
+ * what cuts it (a group of rows with round corners). A rounded control is no smaller a target for it,
+ * and one measured by its own box is not probed at its corners at all.
+ */
+function rounding(element: Element, area: CSSStyleDeclaration): number {
+  let radius = Number.parseFloat(area.borderTopLeftRadius) || 0;
+  for (let up = element.parentElement; up !== null; up = up.parentElement) {
+    const style = getComputedStyle(up);
+    if (style.overflowX === "visible" && style.overflowY === "visible") continue;
+    radius = Math.max(radius, Number.parseFloat(style.borderTopLeftRadius) || 0);
+    break;
+  }
+  return Math.min(radius, 32) * (1 - Math.SQRT1_2);
+}
+
+/**
+ * Whether a press at the centre and the corners of `area` (1px in, and `round` more) lands on
+ * `element` or inside it.
+ */
+function reaches(element: Element, area: DOMRect, round = 0): boolean {
+  const by = 1 + round;
   const points: Array<[number, number]> = [
     [area.left + area.width / 2, area.top + area.height / 2],
-    [area.left + 1, area.top + 1],
-    [area.right - 1, area.top + 1],
-    [area.left + 1, area.bottom - 1],
-    [area.right - 1, area.bottom - 1],
+    [area.left + by, area.top + by],
+    [area.right - by, area.top + by],
+    [area.left + by, area.bottom - by],
+    [area.right - by, area.bottom - by],
   ];
   for (const [x, y] of points) {
     if (x < 0 || y < 0 || x >= innerWidth || y >= innerHeight) continue;
@@ -234,6 +259,23 @@ const insideScroller = (element: Element) => {
 };
 
 /**
+ * Whether `element` only carries others and something inside the window cuts it: the track of a
+ * viewer, moved aside by one picture. It shows nothing itself, so nothing of it is lost. What it
+ * carries is looked at one by one, where a track that is reported stands for all of it.
+ */
+const cutCarrier = (element: Element, ownText: boolean, width: number) => {
+  if (ownText || element.childElementCount === 0 || a11y.roleOf(element) !== undefined)
+    return false;
+  for (let parent = element.parentElement; parent !== null; parent = parent.parentElement) {
+    if (parent === document.body) return false;
+    if (!clips(getComputedStyle(parent).overflowX)) continue;
+    const frame = parent.getBoundingClientRect();
+    return frame.left >= -1 && frame.right <= width + 1;
+  }
+  return false;
+};
+
+/**
  * What the page does when it is narrow: the document scrolling sideways, elements outside the
  * viewport, text cut off by something that does not scroll. Content inside a container that
  * scrolls on its own is not the page's overflow.
@@ -247,11 +289,15 @@ export function reflow(): ReflowReport {
   for (const element of Array.from(document.body.querySelectorAll("*"))) {
     if (!visible(element) || visuallyHidden(element) || insideScroller(element)) continue;
     const box = element.getBoundingClientRect();
-    if ((box.right > width + 1 || box.left < -1) && !outside.some((out) => out.contains(element)))
-      outside.push(element);
     const ownText = Array.from(element.childNodes).some(
       (node) => node.nodeType === Node.TEXT_NODE && (node.nodeValue ?? "").trim() !== "",
     );
+    if (
+      (box.right > width + 1 || box.left < -1) &&
+      !outside.some((out) => out.contains(element)) &&
+      !cutCarrier(element, ownText, width)
+    )
+      outside.push(element);
     if (!ownText) continue;
     const style = getComputedStyle(element);
     if (

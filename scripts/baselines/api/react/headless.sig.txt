@@ -199,6 +199,24 @@ UseAccordionOptions.value	value?: readonly string[]
 UseAlertOptions	interface UseAlertOptions
 UseAlertOptions.color	color?: AlertVariant
 UseAlertOptions.onDismiss	onDismiss?: () => void
+UseAppShellNoticeOptions	interface UseAppShellNoticeOptions
+UseAppShellNoticeOptions.above	above?: readonly Element[]
+UseAppShellNoticeOptions.action	action?: string
+UseAppShellNoticeOptions.label	label?: string
+UseAppShellNoticeOptions.onAction	onAction?: () => void
+UseAppShellNoticeOptions.onHold	onHold?: (held: boolean) => void
+UseAppShellNoticeOptions.open	open?: boolean
+UseAppShellNoticeOptions.urgent	urgent?: boolean
+UseAppShellOptions	interface UseAppShellOptions
+UseAppShellOptions.breakpoints	breakpoints?: Partial<AppShellBreakpoints>
+UseAppShellOptions.hideOnScroll	hideOnScroll?: { down?: number; up?: number; }
+UseAppShellOptions.hysteresis	hysteresis?: number
+UseAppShellOptions.id	id?: string
+UseAppShellOptions.keyboard	keyboard?: "cover" | "avoid"
+UseAppShellOptions.onLayoutChange	onLayoutChange?: (layout: AppShellLayout) => void
+UseAppShellOptions.skipLabel	skipLabel?: string
+UseAppShellOptions.solo	solo?: boolean
+UseAppShellOptions.widthSteps	widthSteps?: Partial<AppShellWidths<readonly number[]>>
 UseAutoCompleteOptions	interface UseAutoCompleteOptions
 UseAutoCompleteOptions.allowCustomValue	allowCustomValue?: boolean
 UseAutoCompleteOptions.autoHighlight	autoHighlight?: boolean
@@ -223,6 +241,7 @@ UseCalendarOptions.autoFocus	autoFocus?: boolean
 UseCalendarOptions.defaultValue	defaultValue?: Date | null
 UseCalendarOptions.disabled	disabled?: boolean
 UseCalendarOptions.firstDayOfWeek	firstDayOfWeek?: CalendarWeekday
+UseCalendarOptions.granularity	granularity?: "day" | "month"
 UseCalendarOptions.id	id?: string
 UseCalendarOptions.isDateDisabled	isDateDisabled?: (date: Date) => boolean
 UseCalendarOptions.label	label?: string
@@ -231,8 +250,9 @@ UseCalendarOptions.max	max?: Date
 UseCalendarOptions.min	min?: Date
 UseCalendarOptions.mode	mode?: "single" | "range"
 UseCalendarOptions.monthChoice	monthChoice?: boolean
-UseCalendarOptions.onRangeChange	onRangeChange?: (range: [ Date, Date ]) => void
+UseCalendarOptions.onRangeChange	onRangeChange?: (range: CalendarRange) => void
 UseCalendarOptions.onValueChange	onValueChange?: (date: Date) => void
+UseCalendarOptions.openEnded	openEnded?: boolean
 UseCalendarOptions.range	range?: CalendarRange
 UseCalendarOptions.value	value?: Date | null
 UseCalendarOptions.yearRange	yearRange?: readonly [ number, number ]
@@ -275,21 +295,50 @@ UseComboboxOptions.open	open?: boolean
 UseComboboxOptions.openOnFocus	openOnFocus?: boolean
 UseComboboxOptions.value	value?: string
 UseCommandPaletteOptions	interface UseCommandPaletteOptions<Item extends CommandPaletteItem>
+UseCommandPaletteOptions.defaultQuery	defaultQuery?: string
+UseCommandPaletteOptions.embedded	embedded?: boolean
 UseCommandPaletteOptions.filter	filter?: CommandPaletteFilter<Item>
+UseCommandPaletteOptions.hotkey	hotkey?: string
 UseCommandPaletteOptions.id	id?: string
 UseCommandPaletteOptions.items	items: readonly Item[]
 UseCommandPaletteOptions.label	label?: string
 UseCommandPaletteOptions.loading	loading?: boolean
+UseCommandPaletteOptions.loop	loop?: boolean
 UseCommandPaletteOptions.modal	modal?: boolean
+UseCommandPaletteOptions.numbered	numbered?: boolean
 UseCommandPaletteOptions.onOpenChange	onOpenChange?: (open: boolean) => void
+UseCommandPaletteOptions.onQueryChange	onQueryChange?: (query: string) => void
 UseCommandPaletteOptions.onSelect	onSelect?: (item: Item) => void
 UseCommandPaletteOptions.open	open?: boolean
+UseCommandPaletteOptions.query	query?: string
 UseCommandPaletteOptions.recent	recent?: CommandPaletteRecent
+UseCommentThreadOptions	interface UseCommentThreadOptions
+UseCommentThreadOptions.area	area?: ScrollAreaController
+UseCommentThreadOptions.branch	branch?: string
+UseCommentThreadOptions.comments	comments: readonly ThreadComment[]
+UseCommentThreadOptions.defaultBranch	defaultBranch?: string
+UseCommentThreadOptions.defaultFolds	defaultFolds?: Readonly<Record<string, boolean>>
+UseCommentThreadOptions.defaultSort	defaultSort?: string
+UseCommentThreadOptions.estimateSize	estimateSize?: (comment: ThreadComment, width: number) => number
+UseCommentThreadOptions.firstReply	firstReply?: boolean
+UseCommentThreadOptions.folds	folds?: Readonly<Record<string, boolean>>
+UseCommentThreadOptions.label	label?: string
+UseCommentThreadOptions.onAuthor	onAuthor?: (comment: ThreadComment) => void
+UseCommentThreadOptions.onBranchChange	onBranchChange?: (branch: string) => void
+UseCommentThreadOptions.onFoldsChange	onFoldsChange?: (folds: Readonly<Record<string, boolean>>) => void
+UseCommentThreadOptions.onLoadMore	onLoadMore?: (id: string) => void
+UseCommentThreadOptions.onReachEnd	onReachEnd?: () => void
+UseCommentThreadOptions.onSortChange	onSortChange?: (sort: string) => void
+UseCommentThreadOptions.openLevels	openLevels?: number
+UseCommentThreadOptions.overscan	overscan?: number
+UseCommentThreadOptions.sort	sort?: string
+UseCommentThreadOptions.sorts	sorts?: readonly ThreadSort[]
 UseDatePickerOptions	interface UseDatePickerOptions
 UseDatePickerOptions.clearable	clearable?: boolean
 UseDatePickerOptions.defaultValue	defaultValue?: Date | null
 UseDatePickerOptions.describedBy	describedBy?: string
 UseDatePickerOptions.disabled	disabled?: boolean
+UseDatePickerOptions.granularity	granularity?: "day" | "month"
 UseDatePickerOptions.id	id?: string
 UseDatePickerOptions.isDateDisabled	isDateDisabled?: (date: Date) => boolean
 UseDatePickerOptions.label	label?: string
@@ -298,10 +347,12 @@ UseDatePickerOptions.locale	locale?: string
 UseDatePickerOptions.max	max?: Date
 UseDatePickerOptions.min	min?: Date
 UseDatePickerOptions.mode	mode?: "single" | "range"
-UseDatePickerOptions.onRangeChange	onRangeChange?: (range: [ Date, Date ]) => void
+UseDatePickerOptions.onRangeChange	onRangeChange?: (range: CalendarRange) => void
 UseDatePickerOptions.onValueChange	onValueChange?: (date: Date | null) => void
+UseDatePickerOptions.openEnded	openEnded?: boolean
 UseDatePickerOptions.placeholder	placeholder?: string
 UseDatePickerOptions.range	range?: CalendarRange
+UseDatePickerOptions.readOnly	readOnly?: boolean
 UseDatePickerOptions.value	value?: Date | null
 UseDialogOptions	interface UseDialogOptions
 UseDialogOptions.defaultOpen	defaultOpen?: boolean
@@ -321,12 +372,28 @@ UseDisclosureReturn.onClose	onClose: () => void
 UseDisclosureReturn.onOpen	onOpen: () => void
 UseDisclosureReturn.onToggle	onToggle: () => void
 UseDrawerOptions	interface UseDrawerOptions
+UseDrawerOptions.anchor	anchor?: DrawerAnchor | null
+UseDrawerOptions.anchorAlign	anchorAlign?: "start" | "center" | "end"
+UseDrawerOptions.anchorSide	anchorSide?: "top" | "bottom" | "start" | "end"
+UseDrawerOptions.backOnDismiss	backOnDismiss?: boolean
 UseDrawerOptions.defaultOpen	defaultOpen?: boolean
+UseDrawerOptions.dirty	dirty?: boolean | (() => boolean)
+UseDrawerOptions.dragFrom	dragFrom?: DrawerDragFrom
 UseDrawerOptions.id	id?: string
 UseDrawerOptions.modal	modal?: boolean
+UseDrawerOptions.onDismissBlocked	onDismissBlocked?: () => void
 UseDrawerOptions.onOpenChange	onOpenChange?: (open: boolean) => void
+UseDrawerOptions.onSnapChange	onSnapChange?: (snap: DrawerSnap) => void
 UseDrawerOptions.open	open?: boolean
 UseDrawerOptions.side	side?: DrawerSide
+UseDrawerOptions.snap	snap?: DrawerSnap
+UseDrawerOptions.snapPoints	snapPoints?: readonly DrawerSnap[]
+UseDrawerOptions.wide	wide?: DrawerPlace
+UseDrawerOptions.wideFrom	wideFrom?: RoomSize
+UseFeedCardOptions	interface UseFeedCardOptions<Action extends ListItemAction = ListItemAction> extends Pick<UseListItemOptions<Action>, "href" | "external" | "onSelect" | "disabled" | "selected" | "current" | "expanded" | "swipeStart" | "swipeEnd">
+UseFeedCardOptions.defaultTextOpen	defaultTextOpen?: boolean
+UseFeedCardOptions.onTextOpenChange	onTextOpenChange?: (textOpen: boolean) => void
+UseFeedCardOptions.textOpen	textOpen?: boolean
 UseFieldOptions	interface UseFieldOptions
 UseFieldOptions.announceError	announceError?: boolean
 UseFieldOptions.disabled	disabled?: boolean
@@ -348,6 +415,7 @@ UseFileUploadOptions.accept	accept?: string
 UseFileUploadOptions.describedBy	describedBy?: string
 UseFileUploadOptions.disabled	disabled?: boolean
 UseFileUploadOptions.files	files?: readonly File[]
+UseFileUploadOptions.hint	hint?: string
 UseFileUploadOptions.label	label?: string
 UseFileUploadOptions.labelledBy	labelledBy?: string
 UseFileUploadOptions.maxFiles	maxFiles?: number
@@ -374,6 +442,19 @@ UseFormValidationOptions.onInvalidSubmit	onInvalidSubmit?: (errors: Readonly<Rec
 UseFormValidationOptions.onValidSubmit	onValidSubmit?: (values: Output, details: { submitter: unknown; }) => void
 UseFormValidationOptions.schema	schema?: StandardSchemaV1<unknown, Output>
 UseFormValidationOptions.values	values?: unknown
+UseImageOptions	interface UseImageOptions
+UseImageOptions.alt	alt?: string
+UseImageOptions.fit	fit?: ImageFit
+UseImageOptions.loading	loading?: "lazy" | "eager"
+UseImageOptions.onBadge	onBadge?: () => void
+UseImageOptions.onRetry	onRetry?: () => void
+UseImageOptions.placeholder	placeholder?: string
+UseImageOptions.position	position?: string
+UseImageOptions.priority	priority?: boolean
+UseImageOptions.ratio	ratio?: number | string
+UseImageOptions.sizes	sizes?: string
+UseImageOptions.src	src?: string
+UseImageOptions.srcSet	srcSet?: string
 UseInputNumberOptions	interface UseInputNumberOptions
 UseInputNumberOptions.defaultValue	defaultValue?: number
 UseInputNumberOptions.describedBy	describedBy?: string
@@ -413,6 +494,8 @@ UseInputOptions.id	id?: string
 UseInputOptions.invalid	invalid?: boolean
 UseInputOptions.maxLength	maxLength?: number
 UseInputOptions.onClear	onClear?: () => void
+UseInputOptions.onEnter	onEnter?: (value: string) => void
+UseInputOptions.onEscape	onEscape?: (value: string) => void
 UseInputOptions.purpose	purpose?: InputPurpose
 UseInputOptions.readOnly	readOnly?: boolean
 UseInputOptions.revealable	revealable?: boolean
@@ -428,11 +511,94 @@ UseKeyboardNavReturn	interface UseKeyboardNavReturn
 UseKeyboardNavReturn.activeIndex	activeIndex: number
 UseKeyboardNavReturn.getItemProps	getItemProps: (index: number) => { tabIndex: number; onKeyDown: (e: React.KeyboardEvent) => void; }
 UseKeyboardNavReturn.setActiveIndex	setActiveIndex: (index: number) => void
-UseMenuOptions	interface UseMenuOptions
+UseListGroupOptions	interface UseListGroupOptions
+UseListGroupOptions.described	described?: boolean
+UseListGroupOptions.id	id?: string
+UseListGroupOptions.labelled	labelled?: boolean
+UseListItemOptions	interface UseListItemOptions<Action extends ListItemAction = ListItemAction>
+UseListItemOptions.checked	checked?: boolean
+UseListItemOptions.choice	choice?: string
+UseListItemOptions.current	current?: boolean
+UseListItemOptions.disabled	disabled?: boolean
+UseListItemOptions.expanded	expanded?: boolean
+UseListItemOptions.external	external?: boolean
+UseListItemOptions.href	href?: string
+UseListItemOptions.onCheckedChange	onCheckedChange?: (checked: boolean) => void
+UseListItemOptions.onChoiceChange	onChoiceChange?: (value: string) => void
+UseListItemOptions.onSelect	onSelect?: () => void
+UseListItemOptions.options	options?: readonly ListItemChoice[]
+UseListItemOptions.selected	selected?: boolean
+UseListItemOptions.swipeEnd	swipeEnd?: Action
+UseListItemOptions.swipeStart	swipeStart?: Action
+UseLyricsOptions	interface UseLyricsOptions
+UseLyricsOptions.eye	eye?: number
+UseLyricsOptions.foundLine	foundLine?: number
+UseLyricsOptions.label	label?: string
+UseLyricsOptions.lines	lines: readonly LyricsLine[]
+UseLyricsOptions.offset	offset?: number
+UseLyricsOptions.onEyeLineChange	onEyeLineChange?: (line: number | undefined) => void
+UseLyricsOptions.onFollowChange	onFollowChange?: (following: boolean) => void
+UseLyricsOptions.onSeek	onSeek?: (position: number) => void
+UseLyricsOptions.position	position?: number
+UseLyricsOptions.rate	rate?: number
+UseLyricsOptions.trackKey	trackKey?: string | number
+UseMediaBarOptions	interface UseMediaBarOptions
+UseMediaBarOptions.duration	duration?: number
+UseMediaBarOptions.formatValueText	formatValueText?: (seconds: number) => string
+UseMediaBarOptions.onNext	onNext?: () => void
+UseMediaBarOptions.onPrevious	onPrevious?: () => void
+UseMediaBarOptions.onSeek	onSeek?: (seconds: number) => void
+UseMediaBarOptions.position	position?: number
+UseMediaBarOptions.rate	rate?: number
+UseMediaBarOptions.trackKey	trackKey?: string | number
+UseMediaViewerOptions	interface UseMediaViewerOptions
+UseMediaViewerOptions.apart	apart?: readonly string[]
+UseMediaViewerOptions.at	at?: number
+UseMediaViewerOptions.chrome	chrome?: boolean
+UseMediaViewerOptions.chromeDelay	chromeDelay?: number
+UseMediaViewerOptions.coverAlone	coverAlone?: boolean
+UseMediaViewerOptions.defaultAt	defaultAt?: number
+UseMediaViewerOptions.defaultChrome	defaultChrome?: boolean
+UseMediaViewerOptions.defaultOverview	defaultOverview?: boolean
+UseMediaViewerOptions.defaultPlace	defaultPlace?: ViewerPlace
+UseMediaViewerOptions.defaultPlaying	defaultPlaying?: boolean
+UseMediaViewerOptions.defaultScale	defaultScale?: number
+UseMediaViewerOptions.interval	interval?: number
+UseMediaViewerOptions.items	items: readonly MediaViewerItem[]
+UseMediaViewerOptions.label	label?: string
+UseMediaViewerOptions.layout	layout?: MediaViewerLayout
+UseMediaViewerOptions.onAtChange	onAtChange?: (at: number) => void
+UseMediaViewerOptions.onChromeChange	onChromeChange?: (chrome: boolean) => void
+UseMediaViewerOptions.onClose	onClose?: () => void
+UseMediaViewerOptions.onLargeChange	onLargeChange?: (large: boolean) => void
+UseMediaViewerOptions.onOverviewChange	onOverviewChange?: (overview: boolean) => void
+UseMediaViewerOptions.onPastEnd	onPastEnd?: (way: 1 | -1) => void
+UseMediaViewerOptions.onPlaceChange	onPlaceChange?: (place: ViewerPlaceNow) => void
+UseMediaViewerOptions.onPlayingChange	onPlayingChange?: (playing: boolean) => void
+UseMediaViewerOptions.onScaleChange	onScaleChange?: (scale: number) => void
+UseMediaViewerOptions.onTap	onTap?: (x: number, y: number) => boolean | undefined
+UseMediaViewerOptions.origin	origin?: (item: MediaViewerItem, index: number) => unknown
+UseMediaViewerOptions.overview	overview?: boolean
+UseMediaViewerOptions.panes	panes?: MediaViewerPanes
+UseMediaViewerOptions.paused	paused?: boolean
+UseMediaViewerOptions.playing	playing?: boolean
+UseMediaViewerOptions.preload	preload?: number
+UseMediaViewerOptions.quickTap	quickTap?: boolean
+UseMediaViewerOptions.rtl	rtl?: boolean
+UseMediaViewerOptions.scale	scale?: number
+UseMediaViewerOptions.stripSpeed	stripSpeed?: number
+UseMediaViewerOptions.stripStep	stripStep?: number
+UseMediaViewerOptions.tapSides	tapSides?: boolean
+UseMenuOptions	interface UseMenuOptions<Action extends MenuAction = MenuAction>
+UseMenuOptions.actions	actions?: readonly Action[]
 UseMenuOptions.defaultOpen	defaultOpen?: boolean
 UseMenuOptions.id	id?: string
+UseMenuOptions.moreAfter	moreAfter?: number
+UseMenuOptions.onAction	onAction?: (action: Action) => void
 UseMenuOptions.onOpenChange	onOpenChange?: (open: boolean) => void
+UseMenuOptions.onStepChange	onStepChange?: (step: readonly string[]) => void
 UseMenuOptions.open	open?: boolean
+UseMenuOptions.step	step?: readonly string[]
 UseMultiSelectOptions	interface UseMultiSelectOptions<Item extends CollectionItem>
 UseMultiSelectOptions.creatable	creatable?: boolean
 UseMultiSelectOptions.defaultValue	defaultValue?: readonly string[]
@@ -448,6 +614,33 @@ UseMultiSelectOptions.max	max?: number
 UseMultiSelectOptions.onCreate	onCreate?: (value: string) => void
 UseMultiSelectOptions.onValueChange	onValueChange?: (value: string[]) => void
 UseMultiSelectOptions.value	value?: readonly string[]
+UsePagedTextOptions	interface UsePagedTextOptions
+UsePagedTextOptions.chapters	chapters: readonly TextChapter[]
+UsePagedTextOptions.defaultPlace	defaultPlace?: TextPlace
+UsePagedTextOptions.fontFamily	fontFamily?: string
+UsePagedTextOptions.fontSize	fontSize?: number
+UsePagedTextOptions.hit	hit?: number
+UsePagedTextOptions.hits	hits?: readonly TextSpan[]
+UsePagedTextOptions.indent	indent?: "auto" | "in" | "none"
+UsePagedTextOptions.label	label?: string
+UsePagedTextOptions.layout	layout?: PagedTextLayout
+UsePagedTextOptions.line	line?: number
+UsePagedTextOptions.lineHeight	lineHeight?: number
+UsePagedTextOptions.margin	margin?: number
+UsePagedTextOptions.marks	marks?: readonly TextMark[]
+UsePagedTextOptions.measure	measure?: number
+UsePagedTextOptions.onMarkPress	onMarkPress?: (id: string) => void
+UsePagedTextOptions.onMiddle	onMiddle?: (press: TextPress) => void
+UsePagedTextOptions.onNeed	onNeed?: (chapter: string) => void
+UsePagedTextOptions.onPastEnd	onPastEnd?: (way: 1 | -1) => void
+UsePagedTextOptions.onPlaceChange	onPlaceChange?: (place: TextPlace, reason: TextPlaceReason) => void
+UsePagedTextOptions.onPress	onPress?: (place: Required<TextPlace>, press: TextPress) => boolean | undefined
+UsePagedTextOptions.onProgress	onProgress?: (progress: TextProgress) => void
+UsePagedTextOptions.pace	pace?: number
+UsePagedTextOptions.paused	paused?: boolean
+UsePagedTextOptions.speed	speed?: number
+UsePagedTextOptions.spoken	spoken?: TextSpan
+UsePagedTextOptions.tapZones	tapZones?: "sides" | "forward" | "off"
 UsePaginationOptions	interface UsePaginationOptions
 UsePaginationOptions.defaultPage	defaultPage?: number
 UsePaginationOptions.defaultPageSize	defaultPageSize?: number
@@ -467,6 +660,10 @@ UsePopoverOptions.modal	modal?: boolean
 UsePopoverOptions.onOpenChange	onOpenChange?: (open: boolean) => void
 UsePopoverOptions.open	open?: boolean
 UsePopoverOptions.stickyOnScroll	stickyOnScroll?: boolean
+UseProseOptions	interface UseProseOptions
+UseProseOptions.mark	mark?: ProsePhrase
+UseProseOptions.onPhrase	onPhrase?: (index: number, phrase: ProsePhrase) => void
+UseProseOptions.phrases	phrases?: readonly ProsePhrase[]
 UseRadioGroupOptions	interface UseRadioGroupOptions
 UseRadioGroupOptions.defaultValue	defaultValue?: string
 UseRadioGroupOptions.disabled	disabled?: boolean
@@ -489,6 +686,26 @@ UseRatingOptions.max	max?: number
 UseRatingOptions.onValueChange	onValueChange?: (value: number) => void
 UseRatingOptions.readOnly	readOnly?: boolean
 UseRatingOptions.value	value?: number
+UseReaderProgressOptions	interface UseReaderProgressOptions
+UseReaderProgressOptions.formatValue	formatValue?: (value: number) => string
+UseReaderProgressOptions.onPull	onPull?: (value: number | undefined) => void
+UseReaderProgressOptions.onSeek	onSeek?: (value: number) => void
+UseReaderProgressOptions.step	step?: number
+UseReaderProgressOptions.value	value: number
+UseScrollAreaOptions	interface UseScrollAreaOptions
+UseScrollAreaOptions.anchor	anchor?: ScrollPlace | null
+UseScrollAreaOptions.axis	axis?: ScrollAxis
+UseScrollAreaOptions.follow	follow?: ScrollFollow | null
+UseScrollAreaOptions.label	label?: string
+UseScrollAreaOptions.labelledBy	labelledBy?: string
+UseScrollAreaOptions.lane	lane?: boolean
+UseScrollAreaOptions.onAnchor	onAnchor?: (place: ScrollPlace) => void
+UseScrollAreaOptions.onFollowChange	onFollowChange?: (following: boolean) => void
+UseScrollAreaOptions.onPull	onPull?: (pull: ScrollPull) => unknown
+UseScrollAreaOptions.onReachEnd	onReachEnd?: () => void
+UseScrollAreaOptions.pull	pull?: ScrollPull
+UseScrollAreaOptions.reachMargin	reachMargin?: number
+UseScrollAreaOptions.restoreKey	restoreKey?: string
 UseSelectOptions	interface UseSelectOptions
 UseSelectOptions.defaultValue	defaultValue?: string
 UseSelectOptions.id	id?: string
@@ -497,6 +714,21 @@ UseSelectOptions.onOpenChange	onOpenChange?: (open: boolean) => void
 UseSelectOptions.onValueChange	onValueChange?: (value: string) => void
 UseSelectOptions.open	open?: boolean
 UseSelectOptions.value	value?: string
+UseShelfOptions	interface UseShelfOptions
+UseShelfOptions.area	area?: ScrollAreaController
+UseShelfOptions.current	current?: string
+UseShelfOptions.defaultFolds	defaultFolds?: Readonly<Record<string, boolean>>
+UseShelfOptions.estimateSize	estimateSize?: (width: number) => number
+UseShelfOptions.folds	folds?: Readonly<Record<string, boolean>>
+UseShelfOptions.gap	gap?: number
+UseShelfOptions.label	label?: string
+UseShelfOptions.lanes	lanes?: number
+UseShelfOptions.maxLanes	maxLanes?: number
+UseShelfOptions.minItemWidth	minItemWidth?: number
+UseShelfOptions.onFoldsChange	onFoldsChange?: (folds: Readonly<Record<string, boolean>>) => void
+UseShelfOptions.onReachEnd	onReachEnd?: () => void
+UseShelfOptions.overscan	overscan?: number
+UseShelfOptions.sections	sections: readonly ShelfSection[]
 UseSidebarOptions	interface UseSidebarOptions
 UseSidebarOptions.collapsed	collapsed?: boolean
 UseSidebarOptions.defaultCollapsed	defaultCollapsed?: boolean
@@ -504,20 +736,44 @@ UseSidebarOptions.diagnostics	diagnostics?: false
 UseSidebarOptions.id	id?: string
 UseSidebarOptions.onCollapsedChange	onCollapsedChange?: (collapsed: boolean) => void
 UseSliderOptions	interface UseSliderOptions
+UseSliderOptions.buffered	buffered?: number
 UseSliderOptions.defaultValue	defaultValue?: SliderValue
 UseSliderOptions.describedBy	describedBy?: string
 UseSliderOptions.diagnostics	diagnostics?: false
 UseSliderOptions.disabled	disabled?: boolean
+UseSliderOptions.formatHint	formatHint?: (value: number) => string
 UseSliderOptions.formatValueText	formatValueText?: (value: number) => string
 UseSliderOptions.id	id?: string
 UseSliderOptions.label	label?: string
 UseSliderOptions.labelledBy	labelledBy?: string
+UseSliderOptions.marks	marks?: readonly SliderSegment[]
 UseSliderOptions.max	max?: number
 UseSliderOptions.min	min?: number
 UseSliderOptions.onValueChange	onValueChange?: (value: number | number[]) => void
+UseSliderOptions.onValueCommit	onValueCommit?: (value: number | number[]) => void
 UseSliderOptions.orientation	orientation?: "horizontal" | "vertical"
+UseSliderOptions.origin	origin?: number
+UseSliderOptions.rate	rate?: number
+UseSliderOptions.readOnly	readOnly?: boolean
+UseSliderOptions.showHint	showHint?: boolean
 UseSliderOptions.step	step?: number
+UseSliderOptions.trackKey	trackKey?: string | number
 UseSliderOptions.value	value?: SliderValue
+UseSliderOptions.variant	variant?: SliderVariant
+UseSparklineOptions	interface UseSparklineOptions
+UseSparklineOptions.bare	bare?: boolean
+UseSparklineOptions.floor	floor?: number
+UseSparklineOptions.formatValue	formatValue?: (value: number) => string
+UseSparklineOptions.interactive	interactive?: boolean
+UseSparklineOptions.label	label?: string
+UseSparklineOptions.labels	labels?: readonly string[]
+UseSparklineOptions.onTargetChange	onTargetChange?: (target: number) => void
+UseSparklineOptions.shape	shape?: "line" | "step"
+UseSparklineOptions.target	target?: number
+UseSparklineOptions.targetLabel	targetLabel?: string
+UseSparklineOptions.targetSnap	targetSnap?: readonly number[]
+UseSparklineOptions.targetStep	targetStep?: number
+UseSparklineOptions.values	values: readonly number[]
 UseSpeedDialOptions	interface UseSpeedDialOptions
 UseSpeedDialOptions.closeDelay	closeDelay?: number
 UseSpeedDialOptions.defaultOpen	defaultOpen?: boolean
@@ -552,6 +808,7 @@ UseSwitchOptions.onCheckedChange	onCheckedChange?: (checked: boolean) => void
 UseTabsOptions	interface UseTabsOptions
 UseTabsOptions.activationMode	activationMode?: TabsActivationMode
 UseTabsOptions.defaultValue	defaultValue?: string
+UseTabsOptions.detached	detached?: boolean
 UseTabsOptions.id	id?: string
 UseTabsOptions.loop	loop?: boolean
 UseTabsOptions.onValueChange	onValueChange?: (value: string) => void
@@ -568,13 +825,32 @@ UseTextareaOptions.invalid	invalid?: boolean
 UseTextareaOptions.maxLength	maxLength?: number
 UseTextareaOptions.maxRows	maxRows?: number
 UseTextareaOptions.minRows	minRows?: number
+UseTextareaOptions.onEnter	onEnter?: (value: string) => void
+UseTextareaOptions.onEscape	onEscape?: (value: string) => void
 UseTextareaOptions.value	value?: string
+UseTimePickerOptions	interface UseTimePickerOptions
+UseTimePickerOptions.clearable	clearable?: boolean
+UseTimePickerOptions.defaultValue	defaultValue?: string | null
+UseTimePickerOptions.describedBy	describedBy?: string
+UseTimePickerOptions.disabled	disabled?: boolean
+UseTimePickerOptions.id	id?: string
+UseTimePickerOptions.label	label?: string
+UseTimePickerOptions.labelledBy	labelledBy?: string
+UseTimePickerOptions.locale	locale?: string
+UseTimePickerOptions.max	max?: string
+UseTimePickerOptions.min	min?: string
+UseTimePickerOptions.onValueChange	onValueChange?: (value: string | null) => void
+UseTimePickerOptions.placeholder	placeholder?: string
+UseTimePickerOptions.readOnly	readOnly?: boolean
+UseTimePickerOptions.step	step?: number
+UseTimePickerOptions.value	value?: string | null
 UseToastOptions	interface UseToastOptions
 UseToastOptions.duration	duration: number
 UseToastOptions.onDismiss	onDismiss: () => void
 UseToastOptions.urgent	urgent?: boolean
 UseToggleGroupOptions	interface UseToggleGroupOptions
 UseToggleGroupOptions.defaultValue	defaultValue?: ToggleGroupValue
+UseToggleGroupOptions.deselectable	deselectable?: boolean
 UseToggleGroupOptions.diagnostics	diagnostics?: false
 UseToggleGroupOptions.disabled	disabled?: boolean
 UseToggleGroupOptions.firstItem	firstItem?: string
@@ -621,6 +897,21 @@ UseTreeViewOptions.onSelectedIdsChange	onSelectedIdsChange?: (ids: string[]) => 
 UseTreeViewOptions.selected	selected?: string
 UseTreeViewOptions.selectedIds	selectedIds?: readonly string[]
 UseTreeViewOptions.selectionMode	selectionMode?: "single" | "multiple"
+UseVirtualListOptions	interface UseVirtualListOptions
+UseVirtualListOptions.area	area?: ScrollAreaController
+UseVirtualListOptions.count	count: number
+UseVirtualListOptions.estimateSize	estimateSize?: number | ((index: number, laneWidth: number) => number)
+UseVirtualListOptions.gap	gap?: number
+UseVirtualListOptions.getKey	getKey?: (index: number) => RowKey
+UseVirtualListOptions.isHeading	isHeading?: (index: number) => boolean
+UseVirtualListOptions.isWide	isWide?: (index: number) => boolean
+UseVirtualListOptions.label	label?: string
+UseVirtualListOptions.lanes	lanes?: number
+UseVirtualListOptions.maxLanes	maxLanes?: number
+UseVirtualListOptions.minLaneWidth	minLaneWidth?: number
+UseVirtualListOptions.onReachEnd	onReachEnd?: () => void
+UseVirtualListOptions.overscan	overscan?: number
+UseVirtualListOptions.rowGap	rowGap?: number
 WeiUIConfig	interface WeiUIConfig
 WeiUIConfig.announce	readonly announce: AnnounceMode
 WeiUIConfig.announcer	readonly announcer: Announcer | undefined
@@ -646,18 +937,22 @@ getFocusableElements	function getFocusableElements(container: HTMLElement): HTML
 isShortcutDefinition	function isShortcutDefinition(shortcut: string): boolean
 useAccordion	function useAccordion(options: UseAccordionOptions): AccordionController
 useAlert	function useAlert(options: UseAlertOptions): AlertController
+useAppShell	function useAppShell(options?: UseAppShellOptions): AppShellController
+useAppShellNotice	function useAppShellNotice(options?: UseAppShellNoticeOptions): AppShellNoticeController
 useAutoComplete	function useAutoComplete(options: UseAutoCompleteOptions): ComboboxController
 useCalendar	function useCalendar(options: UseCalendarOptions): CalendarController
 useCheckbox	function useCheckbox(options: UseCheckboxOptions): ChoiceController
 useColorPicker	function useColorPicker(options: UseColorPickerOptions): ColorPickerController
 useCombobox	function useCombobox(options: UseComboboxOptions): ComboboxController
 useCommandPalette	function useCommandPalette<Item extends CommandPaletteItem>(options: UseCommandPaletteOptions<Item>): CommandPaletteController<Item>
+useCommentThread	function useCommentThread(options: UseCommentThreadOptions): CommentThreadController
 useControllable	function useControllable<T>(props: { value?: T; defaultValue: T; onChange?: (value: T) => void; }): [ T, (next: T) => void ]
 useDatePicker	function useDatePicker(options: UseDatePickerOptions): DatePickerController
 useDialog	function useDialog(options: UseDialogOptions): DialogController
 useDisclosure	function useDisclosure(props?: UseDisclosureProps): UseDisclosureReturn
 useDrawer	function useDrawer(options: UseDrawerOptions): DrawerController
 useEnvironment	function useEnvironment<Fact extends EnvironmentFact>(fact: Fact): EnvironmentFacts[Fact]
+useFeedCard	function useFeedCard<Action extends ListItemAction>(options: UseFeedCardOptions<Action>): FeedCardController<Action>
 useField	function useField(options: UseFieldOptions): FieldController
 useFieldValidation	function useFieldValidation(options: UseFieldValidationOptions): FieldValidation
 useFileUpload	function useFileUpload(options: UseFileUploadOptions): FileUploadController<File>
@@ -667,23 +962,35 @@ useFormValidation	function useFormValidation<Output = FormValues>(options: UseFo
 useFormValidationContext	function useFormValidationContext(): FormValidationController<unknown> | null
 useFormValidationState	function useFormValidationState(validation: FormValidationController<unknown> | null | undefined): FormValidationState | undefined
 useId	function useId(prefix?: string): string
+useImage	function useImage(options: UseImageOptions): ImageController
 useInput	function useInput(options: UseInputOptions): InputController
 useInputNumber	function useInputNumber(options: UseInputNumberOptions): InputNumberController
 useInputOTP	function useInputOTP(options: UseInputOTPOptions): InputOTPController
 useKeyboardNav	function useKeyboardNav(props: UseKeyboardNavProps): UseKeyboardNavReturn
+useListGroup	function useListGroup(options: UseListGroupOptions): ListGroupController
+useListItem	function useListItem<Action extends ListItemAction>(options: UseListItemOptions<Action>): ListItemController<Action>
 useLocalizedOptions	function useLocalizedOptions<Group extends keyof WeiStrings>(group: Group, locale?: string): { strings: () => Partial<WeiStrings[Group]> | undefined; locale: () => string; }
-useMenu	function useMenu(options?: UseMenuOptions): MenuController
+useLyrics	function useLyrics(options: UseLyricsOptions): LyricsController
+useMediaBar	function useMediaBar(options: UseMediaBarOptions): MediaBarController
+useMediaViewer	function useMediaViewer(options: UseMediaViewerOptions): MediaViewerController
+useMenu	function useMenu<Action extends MenuAction = MenuAction>(options?: UseMenuOptions<Action>): MenuController<Action>
 useMultiSelect	function useMultiSelect<Item extends CollectionItem>(options: UseMultiSelectOptions<Item>): MultiSelectController<Item>
 useOutsideClick	function useOutsideClick(ref: RefObject<HTMLElement | null>, handler: () => void, active: boolean, ignoreRef?: RefObject<HTMLElement | null>, activation?: "press" | "release"): void
+usePagedText	function usePagedText(options: UsePagedTextOptions): PagedTextController
 usePagination	function usePagination(options: UsePaginationOptions): PaginationController
 usePopover	function usePopover(options?: UsePopoverOptions): PopoverController
+useProse	function useProse(options: UseProseOptions): ProseController
 useRadioGroup	function useRadioGroup(options: UseRadioGroupOptions): RadioGroupController
 useRating	function useRating(options: UseRatingOptions): RatingController
+useReaderProgress	function useReaderProgress(options: UseReaderProgressOptions): ReaderProgressController
+useScrollArea	function useScrollArea(options?: UseScrollAreaOptions): ScrollAreaController
 useSelect	function useSelect(options: UseSelectOptions): SelectController
+useShelf	function useShelf(options: UseShelfOptions): ShelfController
 useShortcut	function useShortcut(shortcut: string): ShortcutDisplay
 useShortcut#2	function useShortcut(shortcut: string | undefined): ShortcutDisplay | undefined
 useSidebar	function useSidebar(options: UseSidebarOptions): SidebarController
 useSlider	function useSlider(options: UseSliderOptions): SliderController
+useSparkline	function useSparkline(options: UseSparklineOptions): SparklineController
 useSpeedDial	function useSpeedDial(options?: UseSpeedDialOptions): SpeedDialController
 useSplitter	function useSplitter(options: UseSplitterOptions): SplitterController
 useStepper	function useStepper(options: UseStepperOptions): StepperController
@@ -691,18 +998,25 @@ useStrings	function useStrings<Group extends WeiUIStringGroup>(group: Group): { 
 useSwitch	function useSwitch(options: UseSwitchOptions): ChoiceController
 useTabs	function useTabs(options: UseTabsOptions): TabsController
 useTextarea	function useTextarea(options: UseTextareaOptions): TextareaController
+useTimePicker	function useTimePicker(options: UseTimePickerOptions): TimePickerController
 useToast	function useToast(options: UseToastOptions): ToastController
 useToggle	function useToggle(props?: UseToggleProps): { isPressed: boolean; onToggle: () => void; getToggleProps: () => { "aria-pressed": boolean; role: "switch"; }; }
 useToggleGroup	function useToggleGroup(options: UseToggleGroupOptions): ToggleGroupController
 useTooltip	function useTooltip(options?: UseTooltipOptions): TooltipController
 useTransfer	function useTransfer<Item extends CollectionItem>(options: UseTransferOptions<Item>): TransferController<Item>
 useTreeView	function useTreeView<Node extends TreeViewNode>(options: UseTreeViewOptions<Node>): TreeViewController<Node>
+useVirtualList	function useVirtualList(options: UseVirtualListOptions): VirtualListController
 useWeiUI	function useWeiUI(): WeiUIConfig
 internal:AccordionController	as in core/index.sig.txt
 internal:AlertController	as in core/index.sig.txt
 internal:AlertVariant	as in core/index.sig.txt
 internal:AnnounceMode	as in core/ai.sig.txt
 internal:Announcer	as in core/ai.sig.txt
+internal:AppShellBreakpoints	as in core/index.sig.txt
+internal:AppShellController	as in core/index.sig.txt
+internal:AppShellLayout	as in core/index.sig.txt
+internal:AppShellNoticeController	as in core/index.sig.txt
+internal:AppShellWidths	as in core/index.sig.txt
 internal:CalendarController	as in core/index.sig.txt
 internal:CalendarRange	as in core/index.sig.txt
 internal:CalendarWeekday	as in core/index.sig.txt
@@ -715,13 +1029,19 @@ internal:CommandPaletteController	as in core/index.sig.txt
 internal:CommandPaletteFilter	as in core/index.sig.txt
 internal:CommandPaletteItem	as in core/index.sig.txt
 internal:CommandPaletteRecent	as in core/index.sig.txt
+internal:CommentThreadController	as in core/index.sig.txt
 internal:ComponentDefaults	as in core/index.sig.txt
 internal:DatePickerController	as in core/index.sig.txt
 internal:DialogController	as in core/index.sig.txt
+internal:DrawerAnchor	as in core/index.sig.txt
 internal:DrawerController	as in core/index.sig.txt
+internal:DrawerDragFrom	as in core/index.sig.txt
+internal:DrawerPlace	as in core/index.sig.txt
 internal:DrawerSide	as in core/index.sig.txt
+internal:DrawerSnap	as in core/index.sig.txt
 internal:EnvironmentFact	as in core/environment.sig.txt
 internal:EnvironmentFacts	as in core/environment.sig.txt
+internal:FeedCardController	as in core/index.sig.txt
 internal:FieldController	as in core/index.sig.txt
 internal:FileRejection	as in core/index.sig.txt
 internal:FileUploadController	as in core/index.sig.txt
@@ -731,23 +1051,54 @@ internal:FormFirstCheck	as in core/index.sig.txt
 internal:FormValidationController	as in core/index.sig.txt
 internal:FormValidationState	as in core/index.sig.txt
 internal:FormValues	as in core/index.sig.txt
+internal:ImageController	as in core/index.sig.txt
+internal:ImageFit	as in core/index.sig.txt
 internal:InputController	as in core/index.sig.txt
 internal:InputNumberController	as in core/index.sig.txt
 internal:InputOTPController	as in core/index.sig.txt
 internal:InputPurpose	as in core/index.sig.txt
+internal:ListGroupController	as in core/index.sig.txt
+internal:ListItemAction	as in core/index.sig.txt
+internal:ListItemChoice	as in core/index.sig.txt
+internal:ListItemController	as in core/index.sig.txt
 internal:ListboxFilter	as in core/index.sig.txt
+internal:LyricsController	as in core/index.sig.txt
+internal:LyricsLine	as in core/index.sig.txt
+internal:MediaBarController	as in core/index.sig.txt
+internal:MediaViewerController	as in core/index.sig.txt
+internal:MediaViewerItem	as in core/index.sig.txt
+internal:MediaViewerLayout	as in core/index.sig.txt
+internal:MediaViewerPanes	as in core/index.sig.txt
+internal:MenuAction	as in core/index.sig.txt
 internal:MenuController	as in core/index.sig.txt
 internal:MultiSelectController	as in core/index.sig.txt
 internal:OtpPattern	as in core/index.sig.txt
+internal:PagedTextController	as in core/index.sig.txt
+internal:PagedTextLayout	as in core/index.sig.txt
 internal:PaginationController	as in core/index.sig.txt
 internal:PopoverController	as in core/index.sig.txt
+internal:ProseController	as in core/index.sig.txt
+internal:ProsePhrase	as in core/index.sig.txt
 internal:RadioGroupController	as in core/index.sig.txt
 internal:RatingController	as in core/index.sig.txt
+internal:ReaderProgressController	as in core/index.sig.txt
+internal:RoomSize	as in core/index.sig.txt
+internal:RowKey	as in core/index.sig.txt
+internal:ScrollAreaController	as in core/index.sig.txt
+internal:ScrollAxis	as in core/index.sig.txt
+internal:ScrollFollow	as in core/index.sig.txt
+internal:ScrollPlace	as in core/index.sig.txt
+internal:ScrollPull	as in core/index.sig.txt
 internal:SelectController	as in core/index.sig.txt
+internal:ShelfController	as in core/index.sig.txt
+internal:ShelfSection	as in core/index.sig.txt
 internal:ShortcutDisplay	as in core/index.sig.txt
 internal:SidebarController	as in core/index.sig.txt
 internal:SliderController	as in core/index.sig.txt
+internal:SliderSegment	as in core/index.sig.txt
 internal:SliderValue	as in core/index.sig.txt
+internal:SliderVariant	as in core/index.sig.txt
+internal:SparklineController	as in core/index.sig.txt
 internal:SpeedDialController	as in core/index.sig.txt
 internal:SpeedDialDirection	as in core/index.sig.txt
 internal:SpeedDialTriggerMode	as in core/index.sig.txt
@@ -759,8 +1110,18 @@ internal:TabsActivationMode	type internal:TabsActivationMode = "automatic" | "ma
 internal:TabsActivationMode@2	as in core/index.sig.txt
 internal:TabsController	as in core/index.sig.txt
 internal:TabsOrientation	as in core/index.sig.txt
+internal:TextChapter	as in core/index.sig.txt
 internal:TextDirection	as in core/index.sig.txt
+internal:TextMark	as in core/index.sig.txt
+internal:TextPlace	as in core/index.sig.txt
+internal:TextPlaceReason	as in core/index.sig.txt
+internal:TextPress	as in core/index.sig.txt
+internal:TextProgress	as in core/index.sig.txt
+internal:TextSpan	as in core/index.sig.txt
 internal:TextareaController	as in core/index.sig.txt
+internal:ThreadComment	as in core/index.sig.txt
+internal:ThreadSort	as in core/index.sig.txt
+internal:TimePickerController	as in core/index.sig.txt
 internal:ToastController	as in core/index.sig.txt
 internal:ToggleGroupController	as in core/index.sig.txt
 internal:ToggleGroupValue	as in core/index.sig.txt
@@ -770,6 +1131,9 @@ internal:TransferChangeDetails	as in core/index.sig.txt
 internal:TransferController	as in core/index.sig.txt
 internal:TreeViewController	as in core/index.sig.txt
 internal:TreeViewNode	as in core/index.sig.txt
+internal:ViewerPlace	as in core/index.sig.txt
+internal:ViewerPlaceNow	as in core/index.sig.txt
+internal:VirtualListController	as in core/index.sig.txt
 internal:WeiCoreStrings	as in core/index.sig.txt
 internal:WeiFormat	as in core/index.sig.txt
 internal:WeiStrings	as in core/index.sig.txt

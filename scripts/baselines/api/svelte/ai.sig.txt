@@ -89,7 +89,7 @@ ConfirmationEditor#2	from svelte
 ConfirmationEditorProps	interface ConfirmationEditorProps extends Omit<SvelteHTMLElements["div"], "children" | "child">
 ConfirmationEditorProps.child	child?: Snippet<[ { props: Record<string, unknown>; } ]>
 ConfirmationEditorProps.children	children?: Snippet
-ConfirmationProps	interface ConfirmationProps extends Omit<SvelteHTMLElements["div"], "children" | "id" | "title" | "description" | "destructive" | "status" | "streaming" | "approveLabel" | "denyLabel" | "editLabel" | "presentation" | "focusOnAppear" | "initialFocus" | "announce" | "onApprove" | "onDeny" | "onEdit" | "details">
+ConfirmationProps	interface ConfirmationProps extends Omit<SvelteHTMLElements["div"], "children" | "id" | "title" | "description" | "destructive" | "status" | "streaming" | "approveLabel" | "denyLabel" | "editLabel" | "presentation" | "focusOnAppear" | "initialFocus" | "announce" | "variant" | "onApprove" | "onDeny" | "onEdit" | "details">
 ConfirmationProps.announce	announce?: boolean
 ConfirmationProps.approveLabel	approveLabel?: string
 ConfirmationProps.children	children?: Snippet
@@ -108,6 +108,7 @@ ConfirmationProps.presentation	presentation?: "inline" | "dialog"
 ConfirmationProps.status	status: ConfirmationStatus
 ConfirmationProps.streaming	streaming?: boolean
 ConfirmationProps.title	title: string
+ConfirmationProps.variant	variant?: "framed" | "bare"
 ConfirmationResult	from svelte
 ConfirmationResult#2	from svelte
 ConfirmationResultProps	interface ConfirmationResultProps extends Omit<SvelteHTMLElements["p"], "children">

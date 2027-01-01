@@ -1,12 +1,12 @@
 // Generated from packages/core/src/blueprint/components/button-group.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated a6a4bdf0d3ccc1fd
+// @generated f27e02043f3f9558
 import { semanticPart } from "@weiui/core";
 import { defineComponent, h, type PropType, type SlotsType, type VNode } from "vue";
 import { asChild } from "../binding/as-child";
 import { createContext } from "../binding/context";
 
 export const ButtonGroupContext = /* @__PURE__ */ createContext<{
-  readonly size: "sm" | "md" | "lg" | "xl" | "icon" | undefined;
+  readonly size: "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "icon" | undefined;
 }>("ButtonGroup");
 
 /**
@@ -22,7 +22,7 @@ export const ButtonGroup = /* @__PURE__ */ defineComponent({
     /** `attached` joins the buttons; `spaced` keeps each one's corners, with a gap. */
     variant: { type: String as PropType<"attached" | "spaced">, default: "attached" },
     /** The size of each button that gives none of its own. */
-    size: { type: String as PropType<"sm" | "md" | "lg" | "xl" | "icon"> },
+    size: { type: String as PropType<"xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "icon"> },
     /**
      * Render the single child element in place of this part's own element, with the part's props
      * merged onto it; what the part would render inside it is the child's own.

@@ -55,6 +55,30 @@
     "./react/chart": {
       "types": "./dist/react/chart.d.ts",
       "import": "./dist/react/chart.js"
+    },
+    "./host": {
+      "types": "./dist/host.d.ts",
+      "import": "./dist/host.js"
+    },
+    "./ops": {
+      "types": "./dist/ops.d.ts",
+      "import": "./dist/ops.js"
+    },
+    "./compile": {
+      "types": "./dist/compile.d.ts",
+      "import": "./dist/compile.js"
+    },
+    "./compile-cli": {
+      "types": "./dist/compile-cli.d.ts",
+      "import": "./dist/compile-cli.js"
+    },
+    "./react/view": {
+      "types": "./dist/react/view.d.ts",
+      "import": "./dist/react/view.js"
+    },
+    "./dom": {
+      "types": "./dist/dom.d.ts",
+      "import": "./dist/dom.js"
     }
   },
   "files": [

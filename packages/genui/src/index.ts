@@ -60,12 +60,14 @@ export {
   isComputed,
   truthy,
 } from "./expr";
+export { AT_PROPS, MOTION_WORDS } from "./fields";
 export {
   DEFAULT_LIMITS,
   GEN_EVENTS,
   GENUI_FORMAT,
   GENUI_MINOR_VERSION,
   GENUI_VERSION,
+  type GenAt,
   type GenBinding,
   type GenDocumentInput,
   type GenError,
@@ -75,9 +77,11 @@ export {
   type GenHandler,
   type GenLimits,
   type GenLive,
+  type GenMotion,
   type GenNode,
   type GenNodeInput,
   type GenRepeat,
+  type GenShow,
   type GenTree,
   type GenVersion,
   ID_PATTERN,
@@ -85,6 +89,9 @@ export {
   type JsonObject,
   type JsonValue,
   parseVersion,
+  ROOM_SIZE_NAMES,
+  type RoomSize,
+  VIEW_EVENTS,
 } from "./format";
 export {
   type CollectedForm,
@@ -132,6 +139,7 @@ export {
   type GenPatchStream,
   type GenSource,
   type GenStream,
+  OP_EXAMPLES,
   type PatchStreamOptions,
   sameNode,
   staticSource,

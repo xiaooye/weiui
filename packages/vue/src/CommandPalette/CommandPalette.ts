@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/command-palette.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 71a1a0c925881baa
+// @generated fb10e3fb2e84cc2b
 import {
   type CommandPaletteController,
   type CommandPaletteFilter,
@@ -7,6 +7,7 @@ import {
   type CommandPaletteRecent,
   commandPaletteStrings,
   createCommandPaletteController,
+  focusPart,
   formatFor,
   formatShortcut,
   isShortcutDefinition,
@@ -31,6 +32,7 @@ import {
 import { stringsOf, useConfig, usePlatform } from "../binding/config";
 import { createContext } from "../binding/context";
 import { diagnosed, ownerHeld } from "../binding/diagnostics";
+import { glyph } from "../binding/glyphs";
 import { trapFocus, useDocumentKeys, useFocusMoves, useOutsidePress } from "../binding/page";
 import { partProps, withListener } from "../binding/part-props";
 import { type BindingOf, bindController } from "../binding/use-core-controller";
@@ -56,6 +58,23 @@ export const CommandPalette = /* @__PURE__ */ defineComponent({
      * `v-model:open`.
      */
     open: { type: Boolean, default: undefined },
+    /**
+     * The owner's query, while it holds one: shown as given, and changes are only reported.
+     * `v-model:query`.
+     */
+    query: String,
+    /** What is searched for as it opens. */
+    defaultQuery: String,
+    embedded: { type: Boolean, default: false },
+    /**
+     * The key that opens and closes it anywhere on the page, as a command's `shortcut` is
+     * written; `"none"` for none.
+     */
+    hotkey: { type: String, default: "mod+k" },
+    /** Alt+1 to Alt+9 run the first nine commands as they are listed, and each shows its key. */
+    numbered: { type: Boolean, default: false },
+    /** The arrow keys go from the last command on to the first, and back. */
+    loop: { type: Boolean, default: false },
     /** A command was chosen: by a press, Enter, or its shortcut. */
     onSelect: { type: Function as PropType<(item: CommandPaletteItem<VNodeChild>) => void> },
     /**
@@ -79,6 +98,15 @@ export const CommandPalette = /* @__PURE__ */ defineComponent({
     placeholder: String,
     /** What the list reads when no command matches. Default: the strings table's. */
     emptyText: String,
+    /**
+     * Focus goes to the search field as an `embedded` palette appears. One in a dialog of its own
+     * always does so.
+     */
+    autoFocus: Boolean,
+    /** A button beside the search field closes it, for a thumb. */
+    closable: Boolean,
+    /** A line under the list says what Enter would run, and the keys. */
+    showStatus: Boolean,
     /** What it says while `loading`. Default: the strings table's. */
     loadingLabel: String,
     /**
@@ -94,7 +122,7 @@ export const CommandPalette = /* @__PURE__ */ defineComponent({
     /** Render the open content where it is written instead of moving it to `to`. */
     inline: Boolean,
   },
-  emits: { "update:open": (_value: boolean) => true },
+  emits: { "update:open": (_value: boolean) => true, "update:query": (_value: string) => true },
   slots: Object as SlotsType<{ emptyState?: () => VNode[] }>,
   setup(props, { attrs, emit, slots }) {
     const env = useConfig();
@@ -109,6 +137,13 @@ export const CommandPalette = /* @__PURE__ */ defineComponent({
         items: () => props.items,
         open: () => props.open,
         onOpenChange: (value) => emit("update:open", value),
+        query: () => props.query,
+        defaultQuery: props.defaultQuery,
+        onQueryChange: (value) => emit("update:query", value),
+        embedded: () => props.embedded,
+        hotkey: () => props.hotkey,
+        numbered: () => props.numbered,
+        loop: () => props.loop,
         get onSelect() {
           return props.onSelect;
         },
@@ -135,11 +170,11 @@ export const CommandPalette = /* @__PURE__ */ defineComponent({
     useOutsidePress(
       () => [element.value],
       binding.controller,
-      () => binding.read().isOpen(),
+      () => binding.read().isOpen() && !binding.read().isEmbedded(),
       () => props.onInteractOutside,
     );
     useFocusMoves({
-      open: () => known.value && binding.read().isOpen(),
+      open: () => known.value && binding.read().isOpen() && !binding.read().isEmbedded(),
       content: () => element.value,
       layer: (element: HTMLElement) =>
         showUnanchoredOverlay(element, {
@@ -155,6 +190,10 @@ export const CommandPalette = /* @__PURE__ */ defineComponent({
     whileOn(
       () => binding.read().isOpen(),
       () => binding.read().opened(),
+    );
+    whileOn(
+      () => props.embedded && props.autoFocus,
+      () => focusPart(element.value, "command-palette", "input"),
     );
     whileOn(
       () => binding.read().isOpen() && props.loading,
@@ -214,6 +253,13 @@ export const CommandPalette = /* @__PURE__ */ defineComponent({
                     ),
                     class: "wui-command__input",
                   }),
+                  props.closable
+                    ? h(
+                        "button",
+                        { ...partProps(controller.getCloseProps()), class: "wui-command__close" },
+                        glyph("close"),
+                      )
+                    : null,
                 ]),
                 h("div", { ...partProps(controller.getListProps()), class: "wui-command__list" }, [
                   !props.loading && !(controller.getGroups().length === 0)
@@ -254,33 +300,49 @@ export const CommandPalette = /* @__PURE__ */ defineComponent({
                                       { class: "wui-command__item-label" },
                                       entry?.item?.label,
                                     ),
-                                    entry?.item?.shortcut !== undefined
-                                      ? h("span", { class: "wui-command__item-shortcut" }, [
-                                          isShortcutDefinition(entry?.item?.shortcut)
-                                            ? [
-                                                h(
-                                                  "span",
-                                                  { "aria-hidden": "true" },
-                                                  formatShortcut(
-                                                    entry?.item?.shortcut,
-                                                    readPlatform(),
-                                                    stringsOf(env, "kbd", kbdStrings),
-                                                    formatFor(env().locale),
-                                                  )?.text,
-                                                ),
-                                                h(
-                                                  "span",
-                                                  { class: "wui-sr-only" },
-                                                  formatShortcut(
-                                                    entry?.item?.shortcut,
-                                                    readPlatform(),
-                                                    stringsOf(env, "kbd", kbdStrings),
-                                                    formatFor(env().locale),
-                                                  )?.label,
-                                                ),
-                                              ]
-                                            : entry?.item?.shortcut,
-                                        ])
+                                    !(controller.getDisabledReason(entry?.index) === "")
+                                      ? h(
+                                          "span",
+                                          {
+                                            ...partProps(controller.getReasonProps(entry?.index)),
+                                            class: "wui-command__item-reason",
+                                          },
+                                          controller.getDisabledReason(entry?.index),
+                                        )
+                                      : null,
+                                    !(controller.getShortcut(entry?.index) === "")
+                                      ? [
+                                          controller.getShortcut(entry?.index) !== undefined
+                                            ? h("span", { class: "wui-command__item-shortcut" }, [
+                                                isShortcutDefinition(
+                                                  controller.getShortcut(entry?.index),
+                                                )
+                                                  ? [
+                                                      h(
+                                                        "span",
+                                                        { "aria-hidden": "true" },
+                                                        formatShortcut(
+                                                          controller.getShortcut(entry?.index),
+                                                          readPlatform(),
+                                                          stringsOf(env, "kbd", kbdStrings),
+                                                          formatFor(env().locale),
+                                                        )?.text,
+                                                      ),
+                                                      h(
+                                                        "span",
+                                                        { class: "wui-sr-only" },
+                                                        formatShortcut(
+                                                          controller.getShortcut(entry?.index),
+                                                          readPlatform(),
+                                                          stringsOf(env, "kbd", kbdStrings),
+                                                          formatFor(env().locale),
+                                                        )?.label,
+                                                      ),
+                                                    ]
+                                                  : controller.getShortcut(entry?.index),
+                                              ])
+                                            : null,
+                                        ]
                                       : null,
                                   ],
                                 ),
@@ -291,6 +353,13 @@ export const CommandPalette = /* @__PURE__ */ defineComponent({
                       )
                     : null,
                 ]),
+                props.showStatus && !(controller.getStatusText() === "")
+                  ? h(
+                      "div",
+                      { ...partProps(controller.getStatusProps()), class: "wui-command__status" },
+                      controller.getStatusText(),
+                    )
+                  : null,
                 props.loading
                   ? h("div", { class: "wui-command-palette__loading" }, [
                       h("span", { "aria-hidden": "true" }, h(Spinner, { size: "sm", label: "" })),

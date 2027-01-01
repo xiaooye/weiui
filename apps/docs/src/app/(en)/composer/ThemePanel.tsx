@@ -3,9 +3,11 @@
 import type { DesignTheme, Language } from "@weiui/composer-engine";
 import { Button, Input, SelectItem } from "@weiui/react";
 import { useState } from "react";
-import { format, messagesOf } from "../../../i18n";
+import { composerMessages } from "../../../i18n/composer";
+import { format } from "../../../i18n/format";
 import {
   DENSITIES,
+  DEPTHS,
   type Evaluation,
   evaluate,
   formatRatio,
@@ -14,7 +16,7 @@ import {
   type ThemeValues,
   toThemeInput,
 } from "../themes/lib/theme-state";
-import { Choice } from "./Inspector";
+import { Choice } from "./Choice";
 import { themeValuesOf } from "./model";
 
 /**
@@ -33,7 +35,7 @@ export function ThemePanel({
   onTheme(next: DesignTheme | undefined): void;
   onClose(): void;
 }) {
-  const t = messagesOf(locale).composer.files;
+  const t = composerMessages(locale).files;
   const [values, setValues] = useState<ThemeValues>(() => themeValuesOf(theme));
   const [result, setResult] = useState<Evaluation | undefined>(() =>
     theme ? evaluate(themeValuesOf(theme)) : undefined,
@@ -96,6 +98,26 @@ export function ThemePanel({
                   {DENSITIES.map((density) => (
                     <SelectItem className="wui-select__item" key={density} value={density}>
                       {t.densities[density]}
+                    </SelectItem>
+                  ))}
+                </Choice>
+              </div>
+            );
+          if (field === "depth" || field === "oled")
+            return (
+              <div key={field} className="wc-theme-field">
+                <Choice
+                  id={id}
+                  label={t.themeFields[field]}
+                  value={values[field]}
+                  onValueChange={(value) => change(field, value)}
+                >
+                  {(field === "depth"
+                    ? DEPTHS.map((depth) => [depth, t.depths[depth]] as const)
+                    : (["false", "true"] as const).map((on) => [on, t.oled[on]] as const)
+                  ).map(([value, name]) => (
+                    <SelectItem className="wui-select__item" key={value} value={value}>
+                      {name}
                     </SelectItem>
                   ))}
                 </Choice>

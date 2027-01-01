@@ -63,11 +63,11 @@ describe("buildRegistry", () => {
     expect(tabs.accessibility.some((line) => line.includes("Home / End"))).toBe(true);
   });
 
-  it("holds no fact the specification has: no spec option is repeated in props", () => {
+  it("lists every prop of the React component, and none of the runtime facts", () => {
     const dialog = JSON.parse(
       readFileSync(join(dir, "Dialog.json"), "utf-8"),
     ) as RegistryComponentSchema;
-    expect(dialog.props.map((p) => p.name)).not.toContain("modal");
+    expect(dialog.props.map((p) => p.name)).toContain("modal");
     expect(Object.keys(dialog)).not.toContain("runtime");
   });
 

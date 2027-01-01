@@ -25,7 +25,7 @@ import ComposerPage from "../page";
  */
 
 const DESIGN = {
-  version: "1.1",
+  version: "1.2",
   locale: "en",
   root: "root",
   nodes: [{ id: "root", component: "Stack", children: [] }],

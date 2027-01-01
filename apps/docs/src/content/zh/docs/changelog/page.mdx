@@ -26,33 +26,35 @@
 ## 0.5.0
 
 - 在 [Composer](/composer) 中载入原始投影后，可粘贴 `edit_design` 的结构化结果或其中的提案。勾选要采纳的修改，即可查看每个字段的最终变化。
-- `@wx-dev/ui/genui/exchange`（Preview）新增 [`reviewSelection`](/docs/ai-guide)，按原始顺序重放所选操作。现有 v1 文件继续可用，宿主仍需核对权限和修订。详见[升级指南](/docs/migration/upgrading)。
+- `@wx-dev/ui/genui/exchange`（Preview）新增 [`reviewSelection`](/docs/design-exchange)，按原始顺序重放所选操作。现有 v1 文件继续可用，宿主仍需核对权限和修订。详见[升级指南](/docs/migration/upgrading)。
 
 ## 0.4.0
 
 - [Composer](/composer) 现在会标出可移动的区块和可选的属性值。你可以只采纳放大歌词字号的修改，保留封面的位置。宿主应用负责复核并保存提案。
-- 使用 [MCP 工具](/docs/ai-guide) 时，向 `read_design` 传入公开投影查看编辑权限，再将同一份投影交给 `edit_design` 生成提案。文件交换 API 仍处于 Preview 阶段。启用 `choices` 前，请先升级所有读取端并提高宿主目录修订号。旧版读取端会拒绝这个字段。
+- 使用 [MCP 工具](/docs/design-exchange) 时，向 `read_design` 传入公开投影查看编辑权限，再将同一份投影交给 `edit_design` 生成提案。文件交换 API 仍处于 Preview 阶段。启用 `choices` 前，请先升级所有读取端并提高宿主目录修订号。旧版读取端会拒绝这个字段。
 - 用法检查遇到目录中未登记的应用组件或图标时，会跳过在线查询。
 
 ## 0.3.0
 
 - 通过 [Composer](/composer) 分享受限的设计投影，逐项审阅、撤销或重做修改，再由宿主按当前修订核对结果。文件交换 API 处于 Preview 阶段。
 - React、Vue、Svelte 和自定义元素可选择使用[可中断动效](/docs/patterns/layouts)。减弱动效时使用短暂淡入淡出，关闭动效时立即切换状态。
-- 通过虚构音乐工作区、文件检索和分组设置体验应用流程。[AI 开发指南](/docs/ai-guide)说明了如何从 CLI、MCP 和组件目录读取匹配版本的工作流信息。
+- 通过虚构音乐工作区、文件检索和分组设置体验应用流程。[设计交换指南](/docs/design-exchange)说明了如何从 CLI、MCP 和组件目录读取匹配版本的工作流信息。
 
 ## 0.2.0
 
-- 使用 `weiui context --file <path>` 离线检查单个文件。报告标明源码快照，并将用法警告与需要人工判断的位置分开列出。
-- 通过 `WeiUIProvider` 或 `connectDefaults` 为组件树设置外观默认值。组件上显式指定的属性仍然优先。
-- Select、Combobox、MultiSelect、AutoComplete 和 DatePicker 支持取消外部交互触发的关闭行为。
-- 菜单淡入和淡出时，边缘与触发按钮保持对齐。
-- 设置卡片可选双栏布局，窄屏对话框可从底部展开，桌面应用栏可指定标题拖动区域。设置页和仪表盘的导出项目补充了宿主操作的接入与清理说明。
+- 这一节原先还列了组件默认值、窄屏底部面板等功能，它们在 0.1.0 里就有，现已移到 0.1.0。
+- 菜单淡入和淡出时，边缘与触发按钮保持对齐。组件包只改了这一处。
+- 用 `npx @wx-dev/ui-cli context --file <path>` 离线检查单个文件。报告把用法警告和需要人工判断的位置分开列出。
+- 用法检查不再把 WeiUI 自带的工具类误报为 Tailwind。对话框标题可能由子组件渲染时，会提示你自行确认。
 
 ## 0.1.0
 
 - 通过同一个包的子路径使用 React、Vue、Svelte 5 或 Elements 版组件。各运行时共享与框架无关的核心逻辑、样式表及设计令牌。
 - 统一公开 API 的命名规则，并提供用于重命名的 codemod。详见[升级](/docs/migration/upgrading)。
 - 使用主题生成器创建符合对比度要求的配色。详见[主题定制](/docs/theming)。
+- 通过 `WeiUIProvider` 或 `connectDefaults` 为组件树设置外观默认值。组件上显式指定的属性仍然优先。
+- 用户点击弹层外部时，可以取消关闭。Select、Combobox、MultiSelect、AutoComplete 和 DatePicker 支持这个操作。
+- 设置卡片可选双栏布局，窄屏对话框可从底部展开，桌面应用栏可指定标题拖动区域。
 - 提供构建聊天及代理交互界面的预览组件。详见 [AI 组件](/docs/ai-components)。
 - 提供面向 AI 编码代理的 CLI、MCP 服务器和 `llms.txt`。详见[与 AI 代理一起构建](/docs/ai-guide)。
 

@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useMessages } from "../../i18n/client";
+import { useLocale } from "../../i18n/client";
+import { homeMessages } from "../../i18n/home";
 import { markPath } from "./Mark";
 
 const face =
@@ -175,7 +176,7 @@ export function LayerStack() {
   useEffect(() => {
     if (ready) scene.current?.update(open, paused ?? true);
   }, [open, paused, ready]);
-  const t = useMessages().home.hero;
+  const t = homeMessages(useLocale()).hero;
   return (
     <div
       className="wei-stack"

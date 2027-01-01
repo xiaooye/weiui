@@ -10,10 +10,10 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@weiui/react";
-import Link from "next/link";
 import { useState } from "react";
 import { useLocalizedHref, useMessages } from "../../i18n/client";
 import { siteConfig } from "../../lib/site-config";
+import { IntentLink } from "./IntentLink";
 import { Sidebar } from "./Sidebar";
 
 export function MobileNav() {
@@ -66,7 +66,9 @@ export function MobileNav() {
             <Stack direction="column" gap={1} className="wui-docs-mobile-nav__primary">
               {siteConfig.primaryNav.map((item) => (
                 <Button key={item.href} asChild variant="ghost" size="sm">
-                  <Link href={localized(item.href)}>{messages.primaryNav[item.href]}</Link>
+                  <IntentLink href={localized(item.href)}>
+                    {messages.primaryNav[item.href]}
+                  </IntentLink>
                 </Button>
               ))}
             </Stack>

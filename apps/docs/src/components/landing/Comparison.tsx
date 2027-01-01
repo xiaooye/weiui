@@ -3,8 +3,9 @@
 import { ArrowRight } from "@weiui/icons/react";
 import NextLink from "next/link";
 import { useState } from "react";
-import { format } from "../../i18n";
-import { useLocalizedHref, useMessages } from "../../i18n/client";
+import { useLocale, useLocalizedHref } from "../../i18n/client";
+import { format } from "../../i18n/format";
+import { homeMessages } from "../../i18n/home";
 import { CodeBlock } from "../mdx/CodeBlock";
 
 const choices = ["React", "Vue", "Svelte", "Elements"] as const;
@@ -64,7 +65,7 @@ export function Comparison({
   examples: Record<string, string>;
 }) {
   const localized = useLocalizedHref();
-  const t = useMessages().home.compare;
+  const t = homeMessages(useLocale()).compare;
   const [selected, setSelected] = useState<Runtime | null>(null);
   return (
     <section className="wei-runtimes" aria-label={t.framework}>

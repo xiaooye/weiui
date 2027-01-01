@@ -15,7 +15,8 @@ import {
 import { Badge, Button, Input, Textarea } from "@weiui/react";
 import dynamic from "next/dynamic";
 import { type FormEvent, useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
-import { format, type Messages, messagesOf } from "../../../i18n";
+import { type ComposerMessages, composerMessages } from "../../../i18n/composer";
+import { format } from "../../../i18n/format";
 import styles from "./exchange.module.css";
 import {
   accept,
@@ -43,7 +44,7 @@ const SamplePreview = dynamic(() =>
   import("../../../components/workflows").then((m) => m.Workflows),
 );
 
-type Words = Messages["composer"]["exchange"];
+type Words = ComposerMessages["exchange"];
 interface Pending {
   proposal: ExchangeProposal;
   selected: number[];
@@ -442,7 +443,7 @@ export function ExchangePanel({
   visible: boolean;
   initialFile?: File;
 }) {
-  const words = messagesOf(locale).composer;
+  const words = composerMessages(locale);
   const t = words.exchange;
   const [session, setSession] = useState<Session>();
   const [selected, setSelected] = useState("");

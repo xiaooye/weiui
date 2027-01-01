@@ -1,7 +1,13 @@
 // Generated from packages/core/src/blueprint/components/calendar.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 4aae727f8db20761
+// @generated cd763236634051c9
 "use client";
-import type { CalendarController, CalendarMode, CalendarRange, CalendarWeekday } from "@weiui/core";
+import type {
+  CalendarController,
+  CalendarGranularity,
+  CalendarMode,
+  CalendarRange,
+  CalendarWeekday,
+} from "@weiui/core";
 import {
   type ComponentPropsWithoutRef,
   createContext,
@@ -32,6 +38,7 @@ export interface CalendarProps
     | "defaultValue"
     | "disabled"
     | "firstDayOfWeek"
+    | "granularity"
     | "isDateDisabled"
     | "label"
     | "locale"
@@ -41,11 +48,13 @@ export interface CalendarProps
     | "monthChoice"
     | "onRangeChange"
     | "onValueChange"
+    | "openEnded"
     | "range"
     | "value"
     | "yearRange"
   > {
   mode?: CalendarMode;
+  granularity?: CalendarGranularity;
   /**
    * The owner's value, while it holds one: shown as given, and changes are only reported. With
    * `onValueChange`, the owner holds it.
@@ -55,8 +64,13 @@ export interface CalendarProps
   defaultValue?: Date | null;
   /** The owner's span, in range mode, for an owner that holds it itself. */
   range?: CalendarRange;
-  /** Called with a span once both of its ends are chosen, first to last: the consumer's to keep. */
-  onRangeChange?: (range: [Date, Date]) => void;
+  /**
+   * Called with a span once both of its ends are chosen, first to last: the consumer's to keep.
+   * With `openEnded`, also with a span of one end, the other `null`.
+   */
+  onRangeChange?: (range: CalendarRange) => void;
+  /** A span may have one end only: the first choice is reported at once. */
+  openEnded?: boolean;
   /** The earliest day that can be chosen. Its time of day does not count. */
   min?: Date;
   /** The latest day that can be chosen. Its time of day does not count. */
@@ -69,7 +83,11 @@ export interface CalendarProps
   firstDayOfWeek?: CalendarWeekday;
   /** Names the calendar. */
   label?: string;
-  /** The first and the last year the year choice offers. */
+  /**
+   * The first and the last year the year choice offers. Of a span of more than 150 years it lists
+   * those within 50 of the year on show, then every tenth up to 200 away, then every hundredth:
+   * choosing one brings the years around it.
+   */
   yearRange?: readonly [number, number];
   /**
    * The header offers the month and the year as two choices (`getMonthSelectProps`,
@@ -81,7 +99,7 @@ export interface CalendarProps
   autoFocus?: boolean;
   /** The BCP 47 locale its month and weekday names follow. Default: the provider's. */
   locale?: string;
-  /** Called with the value an interaction asks for. */
+  /** Called with the day a choice asks for, in single mode. */
   onValueChange?: (date: Date) => void;
   /** The content of its `day` slot, or a function of what it gives that content. */
   day?:
@@ -112,10 +130,12 @@ export const Calendar = /* @__PURE__ */ Object.assign(
   /* @__PURE__ */ forwardRef<HTMLDivElement, CalendarProps>(function Calendar(
     {
       mode = "single",
+      granularity = "day",
       value,
       defaultValue,
       range,
       onRangeChange,
+      openEnded = false,
       min,
       max,
       isDateDisabled,
@@ -139,11 +159,13 @@ export const Calendar = /* @__PURE__ */ Object.assign(
     const controller = useCalendar({
       id: rest.id,
       mode,
+      granularity,
       value,
       defaultValue,
       onValueChange,
       range,
       onRangeChange,
+      openEnded,
       min,
       max,
       isDateDisabled,
@@ -180,18 +202,20 @@ export const Calendar = /* @__PURE__ */ Object.assign(
             </button>
             {monthChoice ? (
               <div className="wui-calendar__dropdowns">
-                <select
-                  {...domProps<ComponentPropsWithoutRef<"select">>(
-                    controller.getMonthSelectProps(),
-                  )}
-                  className="wui-calendar__select"
-                >
-                  {controller.getMonthOptions().map((option) => (
-                    <Fragment key={option.month}>
-                      <option value={option.month}>{option.label}</option>
-                    </Fragment>
-                  ))}
-                </select>
+                {!(granularity === "month") ? (
+                  <select
+                    {...domProps<ComponentPropsWithoutRef<"select">>(
+                      controller.getMonthSelectProps(),
+                    )}
+                    className="wui-calendar__select"
+                  >
+                    {controller.getMonthOptions().map((option) => (
+                      <Fragment key={option.month}>
+                        <option value={option.month}>{option.label}</option>
+                      </Fragment>
+                    ))}
+                  </select>
+                ) : null}
                 <select
                   {...domProps<ComponentPropsWithoutRef<"select">>(controller.getYearSelectProps())}
                   className="wui-calendar__select"
@@ -222,22 +246,24 @@ export const Calendar = /* @__PURE__ */ Object.assign(
             {...domProps<ComponentPropsWithoutRef<"table">>(controller.getGridProps())}
             className="wui-calendar__grid"
           >
-            <thead>
-              <tr>
-                {controller.getWeekdays().map((weekday) => (
-                  <Fragment key={weekday.day}>
-                    <th
-                      {...domProps<ComponentPropsWithoutRef<"th">>(
-                        controller.getWeekdayProps(weekday),
-                      )}
-                      className="wui-calendar__weekday"
-                    >
-                      {weekday.label}
-                    </th>
-                  </Fragment>
-                ))}
-              </tr>
-            </thead>
+            {!(granularity === "month") ? (
+              <thead>
+                <tr>
+                  {controller.getWeekdays().map((weekday) => (
+                    <Fragment key={weekday.day}>
+                      <th
+                        {...domProps<ComponentPropsWithoutRef<"th">>(
+                          controller.getWeekdayProps(weekday),
+                        )}
+                        className="wui-calendar__weekday"
+                      >
+                        {weekday.label}
+                      </th>
+                    </Fragment>
+                  ))}
+                </tr>
+              </thead>
+            ) : null}
             <tbody>
               {controller.getWeeks().map((week) => (
                 <Fragment key={week.key}>
@@ -258,7 +284,7 @@ export const Calendar = /* @__PURE__ */ Object.assign(
                           >
                             {(typeof day === "function"
                               ? day({ date: date, state: controller.getDayState(date) })
-                              : day) ?? date.getDate()}
+                              : day) ?? controller.getDayLabel(date)}
                           </button>
                         </td>
                       </Fragment>

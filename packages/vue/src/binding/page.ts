@@ -9,8 +9,10 @@ import {
   focusOrigin,
   notePresses,
   type OverlayEntry,
+  originOf,
   partSelector,
   returnFocus,
+  toastPlace,
   trapFocus as trapTab,
   type WeiUIEvent,
   watchFormReset,
@@ -18,6 +20,7 @@ import {
 } from "@weiui/core";
 import {
   computed,
+  getCurrentInstance,
   type InjectionKey,
   inject,
   nextTick,
@@ -26,6 +29,8 @@ import {
   onScopeDispose,
   onUpdated,
   provide,
+  type ShallowRef,
+  shallowRef,
   watch,
   watchPostEffect,
 } from "vue";
@@ -146,6 +151,19 @@ export function useOverlayLayer(
   });
 }
 
+/**
+ * Where Core has the page's toasts shown (`toastPlace`): the element a toaster moves to, which an
+ * open modal takes in. `undefined` until it is on the page, and where it stays as written.
+ */
+export function useToastPlace(): Readonly<ShallowRef<HTMLElement | undefined>> {
+  const place = shallowRef<HTMLElement>();
+  const instance = getCurrentInstance();
+  onMounted(() => {
+    place.value = toastPlace(instance?.proxy?.$el as Element);
+  });
+  return place;
+}
+
 export interface FocusMoves {
   open: () => boolean;
   content: () => MaybeElement;
@@ -169,7 +187,6 @@ export interface FocusMoves {
   askBack?: () => ((event: Event) => void) | undefined;
 }
 
-/** Moves focus into an overlay as it opens, and back out as it closes. */
 /** Whether the consumer lets a step happen: asked with a cancelable event, it refuses with `preventDefault()`. */
 function allowed(ask: ((event: Event) => void) | undefined, type: string): boolean {
   if (ask === undefined) return true;
@@ -179,20 +196,30 @@ function allowed(ask: ((event: Event) => void) | undefined, type: string): boole
 }
 
 /**
- * Core's content props take whether Escape may dismiss; the consumer is asked with a cancelable
- * `KeyboardEvent`: `preventDefault()` keeps it open. (Added 2026-12-17.)
+ * Whether the consumer lets its content close, as of an Escape: asked with a cancelable
+ * `KeyboardEvent`, `preventDefault()` keeps it open. Asked for the browser's requests to close as
+ * well (Android's back).
  */
+export function allowsEscape(
+  onEscapeKeyDown: ((event: KeyboardEvent) => void) | undefined,
+): boolean {
+  if (onEscapeKeyDown === undefined) return true;
+  const asked = new KeyboardEvent("keydown", { key: "Escape", cancelable: true });
+  onEscapeKeyDown(asked);
+  return !asked.defaultPrevented;
+}
+
+/** The consumer's `onEscapeKeyDown`, in the form Core's content props take. */
 export function askOnEscape(
   onEscapeKeyDown: ((event: KeyboardEvent) => void) | undefined,
 ): ((event: WeiUIEvent) => void) | undefined {
   if (onEscapeKeyDown === undefined) return undefined;
   return (event) => {
-    const asked = new KeyboardEvent("keydown", { key: "Escape", cancelable: true });
-    onEscapeKeyDown(asked);
-    if (asked.defaultPrevented) event.preventDefault?.();
+    if (!allowsEscape(onEscapeKeyDown)) event.preventDefault?.();
   };
 }
 
+/** Moves focus into an overlay as it opens, and back out as it closes. */
 export function useFocusMoves(moves: FocusMoves): void {
   let was = false;
   let before: MaybeElement;
@@ -214,7 +241,7 @@ export function useFocusMoves(moves: FocusMoves): void {
       if (moves.layer && content) hide = moves.layer(content);
       if (moves.enter === false || !content || !allowed(moves.askEnter?.(), "openautofocus"))
         return;
-      if (!focusFirst(focusableElements(content))) content.focus();
+      focusFirst([...focusableElements(content), content]);
       return;
     }
     hide?.();
@@ -288,18 +315,23 @@ export function useFocusFollowsHighlight(
 ): void {
   const highlighted = `${partSelector(component, "item")}[data-highlighted]`;
   watchPostEffect(() => {
-    track();
+    // Read before the highlight, as `useFocusMoves` reads it: of the effects a change concerns,
+    // the first to have read it runs first, and that one notes where focus was.
     const element = content();
     if (!open() || !element) return;
-    (element.querySelector<HTMLElement>(highlighted) ?? element).focus();
+    track();
+    focusFirst([element.querySelector<HTMLElement>(highlighted) ?? element], false);
   });
 }
 
-/** A keydown listener: Tab leaves as if from `from()` (the trigger), not from what is about to go. */
+/**
+ * A keydown listener: Tab leaves as if from `from()` (the trigger), not from what is about to go.
+ * Where there is none, from what had focus as the content opened.
+ */
 export function tabFrom(from: () => MaybeElement): (event: Event) => void {
   return (event) => {
     if ((event as KeyboardEvent).key !== "Tab") return;
-    from()?.focus();
+    (from() ?? originOf(event.currentTarget as Element | null))?.focus();
     // The content goes as the menu closes; until it is gone, the browser's Tab would go into it from
     // the trigger (Firefox takes an open popover's content to follow the button it opened from).
     // Out of reach for this Tab only: a runtime that keeps it on the page has it back by the next
@@ -329,17 +361,6 @@ export function clearInput(element: MaybeElement): void {
 /** Opens the file chooser of a native file input: its activation, as a click on it is. */
 export function openFilePicker(element: MaybeElement): void {
   if (element instanceof HTMLInputElement && element.type === "file") element.click();
-}
-
-/**
- * Puts `files` in a native file input, so its form submits them, where the page can build a file
- * list (`DataTransfer`). The input's own `change` is not sent: nothing was chosen.
- */
-export function setFiles(element: MaybeElement, files: readonly unknown[]): void {
-  if (!(element instanceof HTMLInputElement) || typeof DataTransfer !== "function") return;
-  const transfer = new DataTransfer();
-  for (const file of files) if (file instanceof File) transfer.items.add(file);
-  element.files = transfer.files;
 }
 
 /** Once mounted, and each time `value()` changes, `sync(value)`: Core told what it cannot read. */

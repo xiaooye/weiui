@@ -1,0 +1,9 @@
+WuiListElement	class WuiListElement extends WuiElement<WuiListEventMap>
+WuiListElement.density	density: "dense" | "comfortable" | "relaxed"
+WuiListElement.family	static readonly family: Family
+WuiListElement.label	label: string | undefined
+WuiListEventMap	interface WuiListEventMap extends HTMLElementEventMap
+WuiListEventMap.reorder	reorder: CustomEvent<unknown>
+defineList	function defineList(): void
+internal:Family	as in elements/index.sig.txt
+internal:WuiElement	as in elements/index.sig.txt

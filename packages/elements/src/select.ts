@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/select.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 232fbcf835b7ffa6
+// @generated 70707e99b1422714
 import {
   announceFormValue,
   fieldValidityProps,
@@ -212,7 +212,18 @@ const family: Family = {
       },
       rf: [["content", 0]],
       b: [
-        [layer, { an: (x: X) => x.ref("trigger"), of: 4, mw: 1 }],
+        [
+          layer,
+          {
+            an: (x: X) => x.ref("trigger"),
+            of: 4,
+            mw: 1,
+            di:
+              (x: X) =>
+              (...a: unknown[]) =>
+                x.c.close?.(...a),
+          },
+        ],
         [outsidePress, { i: (x: X) => [x.ref("trigger")], k: "interact-outside" }],
         [checks, { c: { overlay: ["Select"] } }],
       ],

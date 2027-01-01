@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/file-upload.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated c9f442407d51b29f
+// @generated 4b3b16ab33abff8e
 "use client";
 import {
   announceFormValue,
@@ -8,6 +8,7 @@ import {
   fieldValidityProps,
   fileNames,
   fileUploadStrings as fileUploadDefaults,
+  fillFileInput,
   formFieldInvalid,
   keyedEntries,
 } from "@weiui/core";
@@ -32,7 +33,7 @@ import {
 } from "../../headless/components/Form/form-context";
 import { useControlLabelRef } from "../../headless/hooks/use-diagnostics";
 import { useFormReset } from "../../headless/hooks/use-form-reset";
-import { openFilePicker, setFiles, useFollowing } from "../../headless/hooks/use-page";
+import { openFilePicker, useFollowing } from "../../headless/hooks/use-page";
 import { domProps } from "../../headless/utils/dom-props";
 import { keepTyped } from "../../headless/utils/keep-typed";
 import { useGroupStrings } from "../../provider/config";
@@ -108,7 +109,7 @@ export interface FileUploadProps
   form?: string;
   /** The form is invalid while no file is held. */
   required?: boolean;
-  /** Called with the files an interaction asks for. */
+  /** Called with the new file list whenever it changes, whoever holds it. */
   onFilesChange?: (files: File[]) => void;
   /** This part has no default content slot; children are not rendered. */
   children?: ReactNode;
@@ -157,6 +158,7 @@ export const FileUpload = /* @__PURE__ */ Object.assign(
       maxFiles,
       disabled,
       label: label ?? attrAriaLabel,
+      hint,
       labelledBy: attrAriaLabelledby,
       describedBy: attrAriaDescribedby,
       files,
@@ -169,7 +171,7 @@ export const FileUpload = /* @__PURE__ */ Object.assign(
     });
     useFormReset(formAnchorRef, () => controller.reset());
     const effect0 = controller.getFiles();
-    useFollowing(effect0, () => setFiles(inputRef.current, controller.getFiles()));
+    useFollowing(effect0, () => fillFileInput(inputRef.current, controller.getFiles()));
     const effect1 = controller.getFiles();
     useFollowing(effect1, () => controller.releasePreviews());
     const effect2 = controller.getFiles();
@@ -220,7 +222,12 @@ export const FileUpload = /* @__PURE__ */ Object.assign(
             <span className="wui-file-upload__text">
               {label ?? attrAriaLabel ?? fileUploadStrings.dropzone}
             </span>
-            {hint != null ? <span className="wui-file-upload__hint">{hint}</span> : null}
+            {hint != null ? (
+              <>
+                {" "}
+                <span className="wui-file-upload__hint">{hint}</span>
+              </>
+            ) : null}
           </div>
           {!(controller.getFiles().length === 0) ? (
             <div

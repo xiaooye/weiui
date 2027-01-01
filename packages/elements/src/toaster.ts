@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/toaster.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated e2fa77347ef2c595
+// @generated ee850dec0a742705
 import { type ToastPosition, toastStrings } from "@weiui/core";
 import { createToasterController } from "@weiui/core/controllers";
 import {
@@ -11,6 +11,7 @@ import {
   w,
   type X,
 } from "./runtime/element.js";
+import { hosted } from "./runtime/hosted.js";
 import { it } from "./runtime/item.js";
 import { binding } from "./runtime/models.js";
 import { nest } from "./runtime/nest.js";
@@ -27,7 +28,7 @@ const family: Family = {
   root: {
     n: "Toaster",
     r: (x: X, pl: Place) => {
-      el(
+      hosted(
         x,
         pl,
         "1",

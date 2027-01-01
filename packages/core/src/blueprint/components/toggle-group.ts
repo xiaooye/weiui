@@ -35,6 +35,7 @@ export const toggleGroup = blueprint({
   options: {
     type: asProp({ default: "single" }),
     value: asModel({ current: call("getValue") }),
+    deselectable: asProp(),
     disabled: asProp(),
     orientation: asProp(),
     label: asProp(),
@@ -46,7 +47,10 @@ export const toggleGroup = blueprint({
   parts: {
     ToggleGroup: {
       variantDescriptions: {
+        variant:
+          "`segmented`: buttons in a tray, a pressed one raised. `plain`: buttons on their own, a pressed one lightly tinted.",
         size: "Size of the toggle buttons in the group.",
+        fullWidth: "All of the width it is given, which the buttons share.",
       },
       tag: "div",
       part: "root",
@@ -54,8 +58,12 @@ export const toggleGroup = blueprint({
         "wui-toggle-group",
         { class: "wui-toggle-group--vertical", when: eq(prop("orientation"), "vertical") },
       ],
-      variants: { size: { sm: "wui-toggle-group--sm", md: "", lg: "wui-toggle-group--lg" } },
-      defaultVariants: { size: "md" },
+      variants: {
+        variant: { segmented: "", plain: "wui-toggle-group--plain" },
+        size: { sm: "wui-toggle-group--sm", md: "", lg: "wui-toggle-group--lg" },
+        fullWidth: { true: "wui-toggle-group--full-width", false: "" },
+      },
+      defaultVariants: { variant: "segmented", size: "md", fullWidth: false },
       props: formValueProps,
       // The group is where assistive technology meets the control: its validity shows there.
       validity: formValidity(prop("name")),

@@ -47,6 +47,22 @@ The layer order from lowest to highest priority:
 5. `wui-elements` — component classes
 6. `wui-utilities` — utility classes
 
+The utility classes, for plain HTML and for any component that takes a class name. A step that is not listed does not exist:
+
+| Classes | What they set |
+|---------|---------------|
+| `wui-gap-1`, `wui-gap-2`, `wui-gap-3`, `wui-gap-4`, `wui-gap-5`, `wui-gap-6`, `wui-gap-8` | `gap`, a step of the spacing scale |
+| `wui-p-0`, `wui-p-1`, `wui-p-2`, `wui-p-3`, `wui-p-4`, `wui-p-5`, `wui-p-6`, `wui-p-8` | `padding`, a step of the spacing scale |
+| `wui-m-0`, `wui-m-auto` | `margin` |
+| `wui-text-xs`, `wui-text-sm`, `wui-text-base`, `wui-text-lg`, `wui-text-xl`, `wui-text-2xl`, `wui-text-3xl` | Font size |
+| `wui-font-regular`, `wui-font-medium`, `wui-font-semibold`, `wui-font-bold` | Font weight |
+| `wui-text-foreground`, `wui-text-muted`, `wui-text-primary`, `wui-text-destructive`, `wui-text-success` | Text color |
+| `wui-text-start`, `wui-text-center`, `wui-text-end` | Text alignment |
+| `wui-truncate` | One line, ending in an ellipsis where the text does not fit; put the whole text in `title`. For Text, Heading, Link, Button or a plain element; in Elements it goes on `<wui-text>` or `<wui-heading>`, not on the tag inside |
+| `wui-sr-only` | Hidden from view, read by screen readers |
+
+The [layout components](/docs/components/layout) (Stack, Grid, Container and the rest) keep their rules in this layer too.
+
 ## Naming Convention
 
 WeiUI uses BEM (Block, Element, Modifier) with a `wui-` prefix:
@@ -113,6 +129,11 @@ Every component in the CSS layer renders correctly in static HTML. There is no h
 <button class="wui-button wui-button--outline">Outline</button>
 <button class="wui-button wui-button--ghost">Ghost</button>
 <button class="wui-button wui-button--soft">Soft</button>
+
+<!-- Color modifiers, for any variant -->
+<button class="wui-button wui-button--solid wui-button--destructive">Delete</button>
+<button class="wui-button wui-button--outline wui-button--success">Approve</button>
+<button class="wui-button wui-button--ghost wui-button--warning">Pause</button>
 
 <!-- Size modifiers -->
 <button class="wui-button wui-button--solid wui-button--sm">Small</button>

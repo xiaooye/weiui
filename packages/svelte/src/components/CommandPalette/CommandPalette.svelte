@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/command-palette.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 2dfc7542850f1cf4 -->
+<!-- @generated 7ab27bfa48ba22e7 -->
 <!--
 @component
 The palette: a modal dialog, shown while open, that Ctrl/⌘+K anywhere on the page opens and closes.
@@ -9,6 +9,7 @@ import {
   type CommandPaletteItem,
   commandPaletteStrings as commandPaletteDefaults,
   createCommandPaletteController,
+  focusPart,
   formatFor,
   formatShortcut,
   isShortcutDefinition,
@@ -20,6 +21,7 @@ import {
 import { stringsOf, useConfig, usePlatform } from "../../binding/config.svelte.ts";
 import { bindController, ownerModel, partProps, withListener } from "../../binding/core.svelte.ts";
 import { diagnosed } from "../../binding/diagnostics.svelte.ts";
+import Glyph from "../../binding/Glyph.svelte";
 import {
   portal,
   useDocumentKeys,
@@ -36,6 +38,12 @@ let {
   id,
   items,
   open = $bindable(),
+  query = $bindable(),
+  defaultQuery,
+  embedded = false,
+  hotkey = "mod+k",
+  numbered = false,
+  loop = false,
   onSelect,
   filter,
   recent,
@@ -44,11 +52,15 @@ let {
   modal = true,
   placeholder,
   emptyText,
+  autoFocus = false,
+  closable = false,
+  showStatus = false,
   loadingLabel,
   onInteractOutside,
   to = "body",
   inline = false,
   onOpenChange,
+  onQueryChange,
   emptyState,
   class: className,
   ...rest
@@ -63,6 +75,10 @@ const openModel = ownerModel(
   (next) => (open = next),
   true,
 );
+const queryModel = ownerModel(
+  () => query,
+  (next) => (query = next),
+);
 // Where the browser has no top layer, the open content moves to the end of the page.
 const topLayer = useTopLayer(() => binding.controller.isModal());
 const target = $derived(inline || topLayer.current ? undefined : to);
@@ -76,6 +92,17 @@ const binding = bindController(() =>
       openModel.set(value);
       onOpenChange?.(value);
     },
+    query: () => queryModel.current,
+    defaultQuery: defaultQuery,
+    onQueryChange: (next) => {
+      const value = next;
+      queryModel.set(value);
+      onQueryChange?.(value);
+    },
+    embedded: () => embedded,
+    hotkey: () => hotkey,
+    numbered: () => numbered,
+    loop: () => loop,
     get onSelect() {
       return onSelect;
     },
@@ -94,11 +121,11 @@ CommandPaletteContext.set(binding);
 useOutsidePress(
   () => [elementElement],
   binding.controller,
-  () => binding.controller.isOpen(),
+  () => binding.controller.isOpen() && !binding.controller.isEmbedded(),
   () => onInteractOutside,
 );
 useFocusMoves({
-  open: () => topLayer.known && binding.controller.isOpen(),
+  open: () => topLayer.known && binding.controller.isOpen() && !binding.controller.isEmbedded(),
   content: () => elementElement,
   layer: () => ({
     modal: binding.controller.isModal(),
@@ -114,6 +141,10 @@ useDocumentKeys(
 whileOn(
   () => binding.controller.isOpen(),
   () => binding.controller.opened(),
+);
+whileOn(
+  () => embedded && autoFocus,
+  () => focusPart(elementElement, "command-palette", "input"),
 );
 whileOn(
   () => binding.controller.isOpen() && loading,
@@ -146,7 +177,11 @@ whileOn(
         binding.controller.setQuery((event.currentTarget as HTMLInputElement).value);
         }))}
         class="wui-command__input"
-      />
+      />{#if closable}
+        <button {...partProps(binding.controller.getCloseProps())} class="wui-command__close">
+          <Glyph name="close" />
+        </button>
+      {/if}
     </div><div {...partProps(binding.controller.getListProps())} class="wui-command__list">
       {#if (!loading) && (!(binding.controller.getGroups().length === 0))}
         {#each binding.controller.getGroups() as group (group?.key)}
@@ -169,25 +204,38 @@ whileOn(
                   </span>
                 {/if}<span class="wui-command__item-label">
                   {entry?.item?.label}
-                </span>{#if entry?.item?.shortcut !== undefined}
-                  <span class="wui-command__item-shortcut">
-                    {#if isShortcutDefinition(entry?.item?.shortcut)}
-                      <span aria-hidden="true">
-                        {formatShortcut(entry?.item?.shortcut, envPlatform(), stringsOf(env, "kbd", kbdDefaults), formatFor(env().locale))?.text}
-                      </span><span class="wui-sr-only">
-                        {formatShortcut(entry?.item?.shortcut, envPlatform(), stringsOf(env, "kbd", kbdDefaults), formatFor(env().locale))?.label}
-                      </span>
-                    {:else}
-                      {entry?.item?.shortcut}
-                    {/if}
+                </span>{#if !(binding.controller.getDisabledReason(entry?.index) === "")}
+                  <span
+                    {...partProps(binding.controller.getReasonProps(entry?.index))}
+                    class="wui-command__item-reason"
+                  >
+                    {binding.controller.getDisabledReason(entry?.index)}
                   </span>
+                {/if}{#if !(binding.controller.getShortcut(entry?.index) === "")}
+                  {#if binding.controller.getShortcut(entry?.index) !== undefined}
+                    <span class="wui-command__item-shortcut">
+                      {#if isShortcutDefinition(binding.controller.getShortcut(entry?.index))}
+                        <span aria-hidden="true">
+                          {formatShortcut(binding.controller.getShortcut(entry?.index), envPlatform(), stringsOf(env, "kbd", kbdDefaults), formatFor(env().locale))?.text}
+                        </span><span class="wui-sr-only">
+                          {formatShortcut(binding.controller.getShortcut(entry?.index), envPlatform(), stringsOf(env, "kbd", kbdDefaults), formatFor(env().locale))?.label}
+                        </span>
+                      {:else}
+                        {binding.controller.getShortcut(entry?.index)}
+                      {/if}
+                    </span>
+                  {/if}
                 {/if}
               </div>
             {/each}
           </div>
         {/each}
       {/if}
-    </div>{#if loading}
+    </div>{#if showStatus && (!(binding.controller.getStatusText() === ""))}
+      <div {...partProps(binding.controller.getStatusProps())} class="wui-command__status">
+        {binding.controller.getStatusText()}
+      </div>
+    {/if}{#if loading}
       <div class="wui-command-palette__loading">
         <span aria-hidden="true">
           <Spinner size="sm" label="" />

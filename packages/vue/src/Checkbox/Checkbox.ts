@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/checkbox.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated c339b6d2b895a64e
+// @generated 80049c0375ba0168
 import {
   type ChoiceController,
   createChoiceController,
@@ -55,6 +55,11 @@ export const Checkbox = /* @__PURE__ */ defineComponent({
     disabled: { type: Boolean, default: undefined },
     /** The visible label; the default slot can stand in for it. */
     label: String,
+    /**
+     * How it breaks: `anywhere` also inside a word that is too long for the line (an address, a
+     * file name); `pre-wrap` keeps its own line breaks and spaces. Unset: between words.
+     */
+    wrap: { type: String as PropType<"anywhere" | "pre-wrap"> },
     /** Marks the checkbox invalid. Without it, its Field's error state, else its own `error`. */
     invalid: { type: Boolean, default: undefined },
     /**
@@ -162,7 +167,14 @@ export const Checkbox = /* @__PURE__ */ defineComponent({
             slots.default !== undefined || props.label !== undefined
               ? h(
                   "label",
-                  { ...partProps(controller.getLabelProps()), class: "wui-checkbox__label" },
+                  {
+                    ...partProps(controller.getLabelProps()),
+                    class: [
+                      "wui-checkbox__label",
+                      props.wrap === "anywhere" && "wui-wrap-anywhere",
+                      props.wrap === "pre-wrap" && "wui-wrap-pre",
+                    ],
+                  },
                   slots.default?.({
                     checked: controller.isChecked(),
                     indeterminate: controller.isIndeterminate(),

@@ -20,6 +20,19 @@ export interface UseCommandPaletteOptions<Item extends CommandPaletteItem> {
   open?: boolean;
   /** Called with the open state an interaction asks for. */
   onOpenChange?: (open: boolean) => void;
+  /** What is searched for, when the owner holds that. */
+  query?: string;
+  /** What is searched for as it opens. */
+  defaultQuery?: string;
+  onQueryChange?: (query: string) => void;
+  /** Stands where it is written, instead of in a dialog of its own. */
+  embedded?: boolean;
+  /** The key that opens and closes it anywhere on the page; "none" for none. @default "mod+k" */
+  hotkey?: string;
+  /** Alt+1 to Alt+9 run the first nine commands as they are listed, and each shows its key. */
+  numbered?: boolean;
+  /** The arrow keys go from the last command on to the first, and back. */
+  loop?: boolean;
   /** Called with the command a press, Enter or its shortcut chose. */
   onSelect?: (item: Item) => void;
   /** The search; Core's `commandContains` while absent. */
@@ -58,6 +71,13 @@ export function useCommandPalette<Item extends CommandPaletteItem>(
       items: () => latest.current.items,
       open: () => latest.current.open,
       onOpenChange: (next) => latest.current.onOpenChange?.(next),
+      query: () => latest.current.query,
+      defaultQuery: options.defaultQuery,
+      onQueryChange: (next) => latest.current.onQueryChange?.(next),
+      embedded: () => latest.current.embedded ?? false,
+      hotkey: () => latest.current.hotkey,
+      numbered: () => latest.current.numbered ?? false,
+      loop: () => latest.current.loop ?? false,
       onSelect: (item) => latest.current.onSelect?.(item),
       filter: () => latest.current.filter,
       recent: () => latest.current.recent,

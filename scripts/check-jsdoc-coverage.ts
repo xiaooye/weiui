@@ -21,7 +21,14 @@ for (const file of project.getSourceFiles()) {
     if (!iface.getName().endsWith("Props")) continue;
     for (const prop of iface.getProperties()) {
       total++;
-      const hasDoc = prop.getJsDocs().some((d) => d.getDescription().trim().length > 0);
+      // A `@remarks` block alone is its description too, as the documentation reads it.
+      const hasDoc = prop
+        .getJsDocs()
+        .some(
+          (d) =>
+            d.getDescription().trim().length > 0 ||
+            d.getTags().some((tag) => tag.getTagName() === "remarks" && tag.getCommentText()),
+        );
       if (hasDoc) documented++;
       else
         missing.push(

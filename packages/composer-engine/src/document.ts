@@ -15,21 +15,53 @@ import {
   type Field,
   isComponent,
   isContainer,
+  isHostComponent,
   notInCatalog,
   type Row,
   rules,
   type Scalar,
   type Value,
+  viewRules,
 } from "./catalog.js";
 
 export type Language = "en" | "zh";
 /** A node of a design. `layout`: its box in its parent, as GenUI's `layout` is (`@weiui/genui/layout`). */
-export interface DesignNode extends Pick<GenNodeInput, "id" | "children" | "slot" | "layout"> {
+export interface DesignNode
+  extends Pick<
+    GenNodeInput,
+    "id" | "children" | "slot" | "layout" | "at" | "show" | "motion" | LiveField
+  > {
   component: Component;
   props?: Record<string, Value>;
 }
 export interface Document extends Pick<GenDocumentInput, "version" | "root" | "locale"> {
   nodes: DesignNode[];
+  /** A view's sample data: what its nodes read while it is drawn here. */
+  data?: GenDocumentInput["data"];
+}
+/** What a view's node says of the application's data and actions: kept as written. */
+export const LIVE_FIELDS = ["bind", "on", "when", "each", "loading", "error", "live"] as const;
+export type LiveField = (typeof LIVE_FIELDS)[number];
+/** How a document is read: with `host`, a view too, by the catalog of a view. */
+export interface ReadOptions {
+  readonly host?: boolean;
+}
+
+/**
+ * Whether a document is a view: it has data, a node that reads some or acts, or a component only an
+ * application may use.
+ */
+export function isView(input: unknown): boolean {
+  if (!isRecord(input) || !Array.isArray(input.nodes)) return false;
+  return (
+    input.data !== undefined ||
+    input.nodes.some(
+      (node) =>
+        isRecord(node) &&
+        (LIVE_FIELDS.some((field) => node[field] !== undefined) ||
+          (typeof node.component === "string" && isHostComponent(node.component))),
+    )
+  );
 }
 
 const NAMES: Readonly<Record<string, string>> = {
@@ -60,6 +92,9 @@ function initial(field: Field, id: string, name: string): Value {
   // A record is what a list holds (rows, columns), never a field of its own.
   if (type.type === "record") throw new Error(`${name}.${field.key}: a record outside a list`);
   if (type.type === "dateOrRange") return "2026-01-01";
+  // Only a view's catalog has these.
+  if (type.type === "union") return initial({ ...field, type: type.of[0] ?? type }, id, name);
+  if (type.type === "json") return [];
   if (type.enum?.[0] !== undefined) return type.enum[0];
   if (type.type !== "string") return type.minimum ?? 0;
   if (type.format === "url") return "https://example.com";
@@ -84,7 +119,8 @@ export function makeNode(id: string, component: Component, locale: Language): De
       props[field.key] = initial(field, id, name);
   }
   // What GenUI's profile gives it to start with (a chart's few rows), over the empty values above.
-  for (const [key, value] of Object.entries(rules.components.get(component)?.example ?? {})) {
+  const given = (rules.components.get(component) ?? viewRules.components.get(component))?.example;
+  for (const [key, value] of Object.entries(given ?? {})) {
     if (!isValue(value)) throw new Error(`${component}.${key}: an example a design cannot hold`);
     props[key] = value;
   }
@@ -263,11 +299,15 @@ export class DocumentError extends Error {
 }
 
 /** No silent data loss: report every feature a design cannot edit or export. Never throws. */
-export function checkDocument(input: unknown): {
+export function checkDocument(
+  input: unknown,
+  options: ReadOptions = {},
+): {
   doc?: Document;
   issues: Issue[];
   warnings?: Issue[];
 } {
+  if (options.host && isView(input)) return checkView(input as GenDocumentInput);
   const result = validateDocument(input, rules, { mode: "strict" });
   const rawNodes = isRecord(input) && Array.isArray(input.nodes) ? input.nodes : [];
   // Only structural notices that keep every child are safe to edit. A warning
@@ -360,8 +400,28 @@ export function checkDocument(input: unknown): {
   }
   return { ...(issues.length ? {} : { doc: doc as Document }), issues, ...notices };
 }
-export function readDocument(input: unknown): Document {
-  const { doc, issues } = checkDocument(input);
+/** A view, by its own catalog: everything it says is kept, what it reads of data included. */
+function checkView(input: GenDocumentInput): { doc?: Document; issues: Issue[] } {
+  const { tree, errors } = validateDocument(input, viewRules, { mode: "strict" });
+  const issues: Issue[] = errors.filter((issue) => issue.severity === "error");
+  if (issues.length || !tree)
+    return {
+      issues: issues.length
+        ? issues
+        : [
+            {
+              code: "invalid-document",
+              path: "",
+              message: "Not a GenUI document.",
+              hint: "Write { version, root, nodes }.",
+              severity: "error",
+            },
+          ],
+    };
+  return { doc: { ...toDocument(tree), version: input.version } as Document, issues };
+}
+export function readDocument(input: unknown, options: ReadOptions = {}): Document {
+  const { doc, issues } = checkDocument(input, options);
   if (!doc) throw new DocumentError(issues);
   return doc;
 }
@@ -380,10 +440,10 @@ export function revisionOf(doc: Document): string {
   b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909);
   return [b, a].map((half) => (half >>> 0).toString(16).padStart(8, "0")).join("");
 }
-export function importJson(source: string): Document {
+export function importJson(source: string, options: ReadOptions = {}): Document {
   if (source.length > rules.limits.maxDocumentChars)
     throw new Error(`> ${rules.limits.maxDocumentChars}`);
-  return readDocument(JSON.parse(source));
+  return readDocument(JSON.parse(source), options);
 }
 export function exportJson(doc: Document): string {
   return canonicalJson(doc, true);

@@ -101,7 +101,9 @@ its own element and the behaviors it uses.
   entry, with that entry as its scope (a calendar's `day`, an autocomplete's `option`, a rating's
   `icon`, a message's `part`, a prompt trigger popup's `item`), the element renders its own
   content: what you write once in the
-  page cannot stand in every entry. Style each through its classes and `data-*` attributes.
+  page cannot stand in every entry. Style each through its classes and `data-*` attributes. A
+  VirtualList has nothing of its own to put in a row: give its `content` property a function of
+  `{ index }` that returns the row's node.
 - **A slot given as nothing.** Where other runtimes take a slot given as `null` (an alert's icon),
   write an empty element for it, `<span slot="icon"></span>`: what holds the slot is left out.
 - **AI language.** Set the container's `lang` and call `connectAiStrings(container, zhCN.strings.ai)`
@@ -268,7 +270,7 @@ walks.
 - ConfirmationApprove: `data-part="approve"` on a `<button>`.
 - ConfirmationEditor: `data-part="editor"` on a `<div>`.
 - ConfirmationResult: `data-part="result"` on a `<p>`.
-- Attributes: `confirmation-title`, `description`, `destructive`, `status`, `streaming`, `approve-label`, `deny-label`, `edit-label`, `presentation`, `focus-on-appear`, `initial-focus`, `announce`.
+- Attributes: `confirmation-title`, `description`, `destructive`, `status`, `streaming`, `approve-label`, `deny-label`, `edit-label`, `presentation`, `focus-on-appear`, `initial-focus`, `announce`, `variant`.
 - Events: `approve`, `deny`, `edit`.
 
 ```html
@@ -593,6 +595,85 @@ walks.
 </wui-alert>
 ```
 
+### `<wui-app-shell>` — AppShell
+
+`import { defineAppShell } from "@weiui/elements/app-shell";` Class `WuiAppShellElement`.
+
+- The element is AppShell's root (`div` in other runtimes).
+- AppShellNav: `data-part="nav"` on a `<nav>`.
+- AppShellNavItem: `data-part="navItem"` on a `<div>`; value `data-value`, label `data-label`, note `data-note`, badge `data-badge`, dot `data-dot`, href `data-href`, current `data-current`, separated `data-separated`.
+- AppShellBar: `data-part="bar"` on a `<header>`.
+- AppShellIndex: `data-part="index"` on a `<nav>`; presentation `data-presentation`, expandLabel `data-expand-label`.
+- AppShellIndexGroup: `data-part="indexGroup"` on a `<div>`; label `data-label`.
+- AppShellIndexItem: `data-part="indexItem"` on a `<div>`, inside its AppShellIndex; value `data-value`, label `data-label`, note `data-note`, tail `data-tail`, action `data-action`, current `data-current`.
+- AppShellMain: `data-part="main"` on a `<main>`.
+- AppShellPane: `data-part="pane"` on a `<section>`; open `data-open`, kind `data-kind`, level `data-level`, label `data-label`, backLabel `data-back-label`, flush `data-flush`.
+- AppShellDock: `data-part="dock"` on a `<section>`; player `data-player`.
+- AppShellActions: `data-part="actions"` on a `<section>`.
+- Written by the element as needed: `<a data-part="skip" class="wui-app-shell__skip">`, `<span class="wui-app-shell__nav-dot">`, `<span class="wui-app-shell__nav-label">`, `<span class="wui-app-shell__nav-name">`, `<span class="wui-app-shell__nav-badge">`, `<span class="wui-app-shell__nav-away">`, `<span class="wui-app-shell__nav-note">`, `<button data-part="indexExpand" class="wui-app-shell__index-expand">`, `<div class="wui-app-shell__index-group-label">`, `<span class="wui-app-shell__index-label">`, `<span class="wui-app-shell__index-note">`, `<span class="wui-app-shell__index-tail">`, `<button data-part="indexAction" class="wui-app-shell__index-action">`, `<button data-part="paneBack" class="wui-app-shell__pane-back">`, `<span class="wui-app-shell__pane-back-label">`.
+- Attributes: `solo`, `hysteresis`, `keyboard`, `skip-label`.
+- Events: `layout-change`, `select`, `expand`, `action`, `back`, `pull`.
+
+```html
+<wui-app-shell>
+  <nav data-part="nav">
+    <div data-part="navItems">
+      <div data-part="navItem" data-label="Home" data-href="#home" data-current>
+        <a data-part="navLink">
+          <span slot="icon" aria-hidden="true">⌂</span>
+        </a>
+      </div>
+      <div data-part="navItem" data-label="Music" data-href="#music" data-note="2 new albums" data-dot>
+        <a data-part="navLink">
+          <span slot="icon" aria-hidden="true">♪</span>
+        </a>
+      </div>
+      <div data-part="navItem" data-label="Inbox" data-href="#inbox" data-badge="3" data-separated></div>
+    </div>
+    <div data-part="navPinned">
+      <div data-part="navItem" data-label="Settings" data-href="#settings"></div>
+    </div>
+  </nav>
+  <header data-part="bar">
+    <strong>Home</strong>
+  </header>
+  <nav data-part="index">
+    <div data-part="indexList">
+      <div data-part="indexItem" data-value="all" data-label="All" data-tail="128" data-current></div>
+      <div data-part="indexGroup" data-label="Sources">
+        <div data-part="indexItem" data-value="harbour" data-label="Harbour news" data-tail="12"></div>
+        <div data-part="indexItem" data-value="letters" data-label="Letters" data-action="Sign in"></div>
+      </div>
+    </div>
+  </nav>
+  <main data-part="main">
+    <p>The harbour master finds a map.</p>
+  </main>
+  <section data-part="pane" data-open data-kind="read" data-label="Pilot" data-back-label="Home">
+    <div data-part="paneBody">
+      <p>Low water is at ten.</p>
+    </div>
+  </section>
+  <section data-part="dock" data-player aria-label="Player">
+    <button type="button">Play</button>
+  </section>
+  <wui-app-shell-notice></wui-app-shell-notice>
+</wui-app-shell>
+```
+
+### `<wui-app-shell-notice>` — AppShellNotice
+
+`import { defineAppShellNotice } from "@weiui/elements/app-shell-notice";` Class `WuiAppShellNoticeElement`.
+
+- The element is AppShellNotice's root (`div` in other runtimes). Where the browser has a top layer it shows at the end of the page instead, or in the modal on top, in an element that takes the class, the style and the attributes written on it: what its toasts dispatch reaches `document`, not this element.
+- Written by the element as needed: `<div data-part="body" class="wui-app-shell-notice__body">`, `<button data-part="action" class="wui-app-shell-notice__action">`.
+- Attributes: `open`, `label`, `action`, `urgent`.
+- Events: `action`, `hold`.
+
+```html
+<wui-app-shell-notice open label="Saved to Later." action="Undo"></wui-app-shell-notice>
+```
+
 ### `<wui-auto-complete>` — AutoComplete
 
 `import { defineAutoComplete } from "@weiui/elements/autocomplete";` Class `WuiAutoCompleteElement`. A form control (`ElementInternals`): its value is submitted under `name`.
@@ -666,7 +747,7 @@ walks.
 `import { defineBreadcrumb } from "@weiui/elements/breadcrumb";` Class `WuiBreadcrumbElement`.
 
 - The element is Breadcrumb's root (`nav` in other runtimes).
-- BreadcrumbItem: `data-part="item"` on a `<li>`; active `data-active`.
+- BreadcrumbItem: `data-part="item"` on a `<li>`; active `data-active`, lines `data-lines`.
 - BreadcrumbSeparator: `data-part="separator"` on a `<span>`.
 - BreadcrumbEllipsis: `data-part="ellipsis"` on a `<li>`.
 - Written by the element as needed: `<span>`.
@@ -698,7 +779,7 @@ walks.
 
 - The element holds Button's own `<button>`, which the consumer writes inside it.
 - Written by the element as needed: `<span class="wui-button-icon">`.
-- Attributes: `size`, `disabled`, `loading`, `icon-only`, `variant`, `color`, `full-width`.
+- Attributes: `lines`, `size`, `disabled`, `dim`, `loading`, `icon-only`, `dot`, `variant`, `color`, `shape`, `full-width`.
 
 ```html
 <wui-button>
@@ -724,7 +805,7 @@ walks.
 
 - The element is Calendar's root (`div` in other runtimes).
 - Written by the element as needed: `<div data-part="header" class="wui-calendar__header">`, `<button data-part="previousTrigger" class="wui-calendar__nav">`, `<div class="wui-calendar__dropdowns">`, `<select data-part="monthSelect" class="wui-calendar__select">`, `<select data-part="yearSelect" class="wui-calendar__select">`, `<span data-part="title" class="wui-calendar__title">`, `<button data-part="nextTrigger" class="wui-calendar__nav">`, `<thead>`, `<tr>`.
-- Attributes: `mode`, `min`, `max`, `disabled`, `first-day-of-week`, `label`, `month-choice`, `auto-focus`, `locale`, `value`.
+- Attributes: `mode`, `granularity`, `open-ended`, `min`, `max`, `disabled`, `first-day-of-week`, `label`, `month-choice`, `auto-focus`, `locale`, `value`.
 - Events: `value-change`.
 
 ```html
@@ -740,7 +821,7 @@ walks.
 
 - The element is Checkbox's root (`div` in other runtimes).
 - Written by the element as needed: `<p data-part="error" class="wui-checkbox__error">`.
-- Attributes: `indeterminate`, `disabled`, `label`, `invalid`, `description`, `error`, `size`, `color`, `checked`.
+- Attributes: `indeterminate`, `disabled`, `label`, `wrap`, `invalid`, `description`, `error`, `size`, `color`, `checked`.
 - Events: `checked-change`.
 
 ```html
@@ -793,6 +874,17 @@ walks.
 </wui-code>
 ```
 
+### `<wui-collapse>` — Collapse
+
+`import { defineCollapse } from "@weiui/elements/collapse";` Class `WuiCollapseElement`.
+
+- The element is Collapse's root (`div` in other runtimes).
+- Attributes: `open`, `discard`, `max-animated`.
+
+```html
+<wui-collapse open>What it shows while it is open.</wui-collapse>
+```
+
 ### `<wui-color-picker>` — ColorPicker
 
 `import { defineColorPicker } from "@weiui/elements/color-picker";` Class `WuiColorPickerElement`.
@@ -837,9 +929,9 @@ walks.
 `import { defineCommandPalette } from "@weiui/elements/command-palette";` Class `WuiCommandPaletteElement`.
 
 - The element holds CommandPalette's own `<dialog>`, which the consumer writes inside it.
-- Written by the element as needed: `<div class="wui-command__input-wrapper">`, `<span class="wui-command__icon">`, `<input data-part="input" class="wui-command__input">`, `<div data-part="list" class="wui-command__list">`, `<div class="wui-command-palette__loading">`, `<span>`, `<span class="wui-command-palette__loading-label">`.
-- Attributes: `loading`, `label`, `modal`, `placeholder`, `empty-text`, `loading-label`, `to`, `inline`, `open`.
-- Events: `open-change`, `interact-outside`.
+- Written by the element as needed: `<div class="wui-command__input-wrapper">`, `<span class="wui-command__icon">`, `<input data-part="input" class="wui-command__input">`, `<button data-part="close" class="wui-command__close">`, `<div data-part="list" class="wui-command__list">`, `<div data-part="status" class="wui-command__status">`, `<div class="wui-command-palette__loading">`, `<span>`, `<span class="wui-command-palette__loading-label">`.
+- Attributes: `embedded`, `hotkey`, `numbered`, `loop`, `loading`, `label`, `modal`, `placeholder`, `empty-text`, `auto-focus`, `closable`, `show-status`, `loading-label`, `to`, `inline`, `open`, `query`.
+- Events: `open-change`, `query-change`, `interact-outside`.
 
 ```html
 <wui-command-palette id="commands" label="Commands">
@@ -850,14 +942,38 @@ walks.
 </script>
 ```
 
+### `<wui-comment-thread>` — CommentThread
+
+`import { defineCommentThread } from "@weiui/elements/comment-thread";` Class `WuiCommentThreadElement`.
+
+- The element is CommentThread's root (`section` in other runtimes).
+- Written by the element as needed: `<div class="wui-comment-thread__header wui-comment-thread__header--branch">`, `<button data-part="all" class="wui-comment__button">`, `<div class="wui-comment-thread__header">`, `<span class="wui-comment-thread__count">`, `<div data-part="sorts" class="wui-comment-thread__sorts">`, `<button data-part="next" class="wui-comment-thread__next">`.
+- Attributes: `label`, `open-levels`, `first-reply`, `overscan`, `branches`, `hide-next`, `hide-header`, `folds`, `sort`, `branch`.
+- What an entry holds is its `content` property: a function of what the entry is.
+- Methods: `scrollToComment`, `jump`.
+- Events: `folds-change`, `sort-change`, `branch-change`, `author-press`, `load-more`, `reachEnd`.
+
+```html
+<wui-scroll-area label="Comments">
+  <div data-part="viewport">
+    <div data-part="content">
+      <wui-comment-thread id="comments"></wui-comment-thread>
+    </div>
+  </div>
+</wui-scroll-area>
+<script type="module">
+  document.getElementById("comments").comments = [{ id: "1", author: "Mara", text: "It froze in one night.", replies: [{ id: "2", author: "Jon", text: "As it did in 1963.", writer: true }] }, { id: "3", author: "Ines", text: "Is the ferry running?" }];
+</script>
+```
+
 ### `<wui-date-picker>` — DatePicker
 
 `import { defineDatePicker } from "@weiui/elements/date-picker";` Class `WuiDatePickerElement`. A form control (`ElementInternals`): its value is submitted under `name`.
 
 - The element is DatePicker's root (`div` in other runtimes).
 - DatePickerContent: `data-part="content"` on a `<div>`.
-- Written by the element as needed: `<input data-part="input" class="wui-date-picker__input">`, `<button data-part="clear" class="wui-date-picker__clear">`, `<div class="wui-date-picker__trigger-row">`, `<span class="wui-date-picker__placeholder">`, `<input data-part="hiddenInput">`, `<div data-part="presets" class="wui-date-picker__presets">`.
-- Attributes: `mode`, `disabled`, `placeholder`, `clearable`, `min`, `max`, `variant`, `label`, `first-day-of-week`, `month-choice`, `name`, `form`, `locale`, `value`.
+- Written by the element as needed: `<input data-part="input" class="wui-date-picker__input">`, `<button data-part="clear" class="wui-date-picker__clear">`, `<div class="wui-date-picker__trigger-row">`, `<span class="wui-date-picker__placeholder">`, `<input data-part="hiddenInput">`, `<div data-part="presets" class="wui-date-picker__presets">`, `<div class="wui-date-picker__presets">`, `<button data-part="openEnd" class="wui-date-picker__preset">`.
+- Attributes: `mode`, `granularity`, `open-ended`, `disabled`, `read-only`, `placeholder`, `clearable`, `min`, `max`, `variant`, `label`, `first-day-of-week`, `month-choice`, `name`, `form`, `locale`, `value`.
 - Events: `value-change`, `interact-outside`.
 
 ```html
@@ -873,7 +989,7 @@ walks.
 
 - Dialog renders no element of its own: the element holds its parts.
 - DialogTrigger: `data-part="trigger"` on a `<button>`.
-- DialogContent: `data-part="content"` on a `<dialog>`; size `data-size`, to `data-to`, inline `data-inline`.
+- DialogContent: `data-part="content"` on a `<dialog>`; padding `data-padding`, tone `data-tone`, keepDock `data-keep-dock`, swipeable `data-swipeable`, size `data-size`, placement `data-placement`, to `data-to`, inline `data-inline`.
 - DialogOverlay: `data-part="overlay"` on a `<div>`.
 - DialogTitle: `data-part="title"` on a `<h2>`.
 - DialogDescription: `data-part="description"` on a `<p>`.
@@ -901,12 +1017,15 @@ walks.
 
 - Drawer renders no element of its own: the element holds its parts.
 - DrawerTrigger: `data-part="trigger"` on a `<button>`.
-- DrawerContent: `data-part="content"` on a `<dialog>`; to `data-to`, inline `data-inline`.
+- DrawerContent: `data-part="content"` on a `<dialog>`; title `data-title`, titleLines `data-title-lines`, discard `data-discard`, step `data-step`, size `data-size`, to `data-to`, inline `data-inline`.
+- DrawerHandle: `data-part="handle"` on a `<button>`.
+- DrawerBody: `data-part="body"` on a `<div>`.
 - DrawerHeader: `data-part="header"` on a `<div>`.
 - DrawerFooter: `data-part="footer"` on a `<div>`.
 - DrawerClose: `data-part="close"` on a `<button>`.
-- Attributes: `side`, `modal`, `open`.
-- Events: `open-change`, `interact-outside`, `escape-key-down`.
+- Written by the element as needed: `<div data-part="bar" class="wui-drawer__bar">`, `<button data-part="back" class="wui-drawer__back">`, `<h2 data-part="title" class="wui-drawer__title">`.
+- Attributes: `side`, `wide`, `anchor`, `anchor-side`, `anchor-align`, `back-on-dismiss`, `dirty`, `wide-from`, `drag-from`, `modal`, `snap`, `open`.
+- Events: `snap-change`, `open-change`, `dismissBlocked`, `interact-outside`, `escape-key-down`, `back`.
 
 ```html
 <wui-drawer>
@@ -940,6 +1059,19 @@ walks.
     <button type="button">Clear filters</button>
   </span>
 </wui-empty-state>
+```
+
+### `<wui-feed-card>` — FeedCard
+
+`import { defineFeedCard } from "@weiui/elements/feed-card";` Class `WuiFeedCardElement`.
+
+- The element is FeedCard's root (`article` in other runtimes).
+- Written by the element as needed: `<div data-part="action" class="wui-list-item__action">`, `<span class="wui-list-item__action-label">`, `<span class="wui-sr-only">`, `<button data-part="more" class="wui-feed-card__more">`, `<span class="wui-feed-card__label">`, `<div class="wui-feed-card__progress">`.
+- Attributes: `disabled`, `href`, `external`, `selected`, `current`, `expanded`, `feed-card-title`, `title-lines`, `title-room`, `heading-level`, `plain`, `author`, `source`, `time`, `text`, `text-lines`, `media-ratio`, `media-width`, `flush-media`, `media-label`, `progress`, `facts`, `padding`, `read`, `tint`, `density`, `text-open`.
+- Events: `text-open-change`, `select`.
+
+```html
+<wui-feed-card href="#harbour" feed-card-title="The harbour freezes over" author="Mara Holt" time="2 hours ago" text="The first boats are stuck, and the ferry waits outside the breakwater." facts="128 points, 42 comments"></wui-feed-card>
 ```
 
 ### `<wui-field>` — Field
@@ -1004,14 +1136,50 @@ walks.
 </wui-form>
 ```
 
+### `<wui-hero-card>` — HeroCard
+
+`import { defineHeroCard } from "@weiui/elements/hero-card";` Class `WuiHeroCardElement`.
+
+- The element is HeroCard's root (`section` in other runtimes).
+- Written by the element as needed: `<div class="wui-hero-card__progress">`.
+- Attributes: `hero-card-title`, `heading-level`, `eyebrow`, `description`, `progress`, `progress-label`, `size`, `leading-width`, `soft`, `tint`.
+
+```html
+<wui-hero-card hero-card-title="Harbour lights" description="The harbour master finds a map." progress="0.4" progress-label="12 minutes left" tint="teal">
+  <span slot="actions">
+    <wui-button>
+      <button type="button">Continue</button>
+    </wui-button>
+  </span>
+</wui-hero-card>
+```
+
+### `<wui-image>` — Image
+
+`import { defineImage } from "@weiui/elements/image";` Class `WuiImageElement`.
+
+- The element is Image's root (`span` in other runtimes).
+- Written by the element as needed: `<span class="wui-image__placeholder">`, `<span class="wui-image__message">`, `<span class="wui-image__words">`, `<button data-part="retry" class="wui-image__retry">`, `<span class="wui-sr-only">`, `<span class="wui-image__scrim">`, `<span class="wui-image__progress">`.
+- Attributes: `src`, `src-set`, `placeholder`, `sizes`, `alt`, `ratio`, `fit`, `position`, `loading`, `priority`, `width`, `fallback-text`, `fallback-direction`, `fallback-tone`, `badge`, `badge-tone`, `progress`, `soft`, `scrim`, `radius`, `fade`, `ground`.
+- Events: `retry`, `badge`.
+
+```html
+<wui-image src="/lake.jpg" alt="A lake at dusk" ratio="16 / 9" progress="0.4">
+  <span data-part="layer">
+    <button type="button">Play</button>
+  </span>
+</wui-image>
+<wui-image ratio="3 / 4" width="120" fallback-text="Sea charts" fallback-tone="name" badge="New"></wui-image>
+```
+
 ### `<wui-input>` — Input
 
 `import { defineInput } from "@weiui/elements/input";` Class `WuiInputElement`.
 
 - The element is Input's root (`div` in other runtimes).
 - Written by the element as needed: `<span data-part="count" class="wui-input-group__count">`, `<button data-part="clear" class="wui-input-group__clear">`, `<button data-part="reveal" class="wui-input-group__reveal">`.
-- Attributes: `type`, `purpose`, `max-length`, `clearable`, `show-count`, `revealable`, `invalid`, `disabled`, `read-only`, `size`, `value`.
-- Events: `value-change`.
+- Attributes: `type`, `purpose`, `max-length`, `clearable`, `show-count`, `revealable`, `invalid`, `disabled`, `read-only`, `size`, `variant`, `value`.
+- Events: `value-change`, `enter`, `escape`.
 
 ```html
 <label for="search">Search</label>
@@ -1097,22 +1265,149 @@ walks.
 </wui-link>
 ```
 
+### `<wui-list>` — List
+
+`import { defineList } from "@weiui/elements/list";` Class `WuiListElement`.
+
+- The element is List's root (`div` in other runtimes).
+- Attributes: `density`, `label`.
+- Events: `reorder`.
+
+```html
+<wui-list label="Recent">
+  <wui-list-item href="#lights" list-item-title="Harbour lights" description="Opened today"></wui-list-item>
+  <wui-list-item href="#tides" list-item-title="Tide tables" current></wui-list-item>
+  <wui-list-item href="#charts" list-item-title="Sea charts" read></wui-list-item>
+</wui-list>
+```
+
+### `<wui-list-group>` — ListGroup
+
+`import { defineListGroup } from "@weiui/elements/list-group";` Class `WuiListGroupElement`.
+
+- The element is ListGroup's root (`div` in other runtimes).
+- Attributes: `label`, `arrived`, `description`.
+
+```html
+<wui-list-group label="Playback">
+  <div data-part="items">
+    <wui-list-item list-item-title="Quality">
+      <span slot="trailing">1080p</span>
+    </wui-list-item>
+    <wui-list-item list-item-title="Subtitles" description="Shown when a language is not yours.">
+      <span slot="trailing">
+        <wui-switch>
+          <input type="checkbox" aria-label="Subtitles" name="subtitles"></wui-switch>
+      </span>
+    </wui-list-item>
+  </div>
+</wui-list-group>
+```
+
+### `<wui-list-item>` — ListItem
+
+`import { defineListItem } from "@weiui/elements/list-item";` Class `WuiListItemElement`.
+
+- The element is ListItem's root (`div` in other runtimes).
+- Written by the element as needed: `<div data-part="action" class="wui-list-item__action">`, `<span class="wui-list-item__action-label">`, `<span class="wui-sr-only">`, `<div class="wui-list-item__trailing wui-list-item__setting">`, `<span class="wui-list-item__value">`, `<span class="wui-list-item__switch">`, `<span class="wui-list-item__chevron">`, `<div class="wui-list-item__trailing wui-list-item__choice">`, `<fieldset data-part="choices" class="wui-list-item__choices">`, `<legend class="wui-sr-only">`, `<label class="wui-list-item__select">`, `<select data-part="select">`, `<button data-part="handle" class="wui-list-item__handle">`.
+- Attributes: `choice`, `href`, `external`, `checked`, `disabled`, `selected`, `current`, `expanded`, `list-item-title`, `description`, `value`, `handle`, `arrived`, `chevron`, `title-lines`, `description-lines`, `padding`, `read`, `unlined`, `density`, `status`, `meta-width`, `trailing-width`, `variant`, `color`.
+- Events: `select`, `checkedChange`, `choiceChange`.
+
+```html
+<wui-list label="Episodes">
+  <wui-menu align="end">
+    <div data-part="contextTrigger">
+      <wui-list-item href="#pilot" list-item-title="Pilot" description="The harbour master finds a map." selected>
+        <span slot="leading">
+          <wui-image ratio="16 / 9" width="88" fallback-text="Pilot"></wui-image>
+        </span>
+        <span slot="meta">42 min</span>
+        <span slot="trailing">
+          <button data-part="trigger" type="button" aria-label="More for Pilot">…</button>
+        </span>
+      </wui-list-item>
+    </div>
+    <div data-part="content" data-narrow="sheet" data-title="Pilot">
+      <div data-part="sheet">
+        <div data-part="item">
+          <span data-part="itemIcon">☆</span>Save</div>
+        <div data-part="item" data-color="destructive">Remove</div>
+      </div>
+    </div>
+  </wui-menu>
+  <wui-list-item list-item-title="Low water" description="Not out yet." disabled>
+    <div data-part="content">
+      <p>It is announced here first.</p>
+    </div>
+  </wui-list-item>
+</wui-list>
+```
+
+### `<wui-lyrics>` — Lyrics
+
+`import { defineLyrics } from "@weiui/elements/lyrics";` Class `WuiLyricsElement`.
+
+- The element is Lyrics's root (`div` in other runtimes).
+- Written by the element as needed: `<button data-part="resume" class="wui-lyrics__resume">`, `<span>`.
+- Attributes: `position`, `rate`, `track-key`, `offset`, `eye`, `label`, `found-line`, `large`.
+- Methods: `resume`.
+- Events: `seek`, `followChange`, `eyeLineChange`.
+
+```html
+<wui-lyrics id="lyrics" position="0"></wui-lyrics>
+<script type="module">
+  document.getElementById("lyrics").lines = [{ text: "Low water", at: 0 }, { text: "Only the lamps move", at: 4 }];
+</script>
+```
+
+### `<wui-media-bar>` — MediaBar
+
+`import { defineMediaBar } from "@weiui/elements/media-bar";` Class `WuiMediaBarElement`.
+
+- The element is MediaBar's root (`div` in other runtimes).
+- Written by the element as needed: `<span class="wui-sr-only">`, `<div class="wui-media-bar__time">`, `<span>`, `<div class="wui-media-bar__line">`.
+- Attributes: `position`, `duration`, `rate`, `track-key`, `media-bar-title`, `description`, `open-label`, `cover-size`, `show-time`.
+- Events: `open`, `previous`, `next`, `seek`.
+
+```html
+<wui-media-bar media-title="Low water" description="The Lamps" position="30" duration="180"></wui-media-bar>
+```
+
+### `<wui-media-viewer>` — MediaViewer
+
+`import { defineMediaViewer } from "@weiui/elements/media-viewer";` Class `WuiMediaViewerElement`.
+
+- The element is MediaViewer's root (`div` in other runtimes).
+- Written by the element as needed: `<div data-part="space" class="wui-media-viewer__space">`, `<button data-part="pages" class="wui-media-viewer__button">`, `<button data-part="play" class="wui-media-viewer__button">`, `<button data-part="close" class="wui-media-viewer__button">`, `<button data-part="previous" class="wui-media-viewer__button wui-media-viewer__turn">`, `<button data-part="next" class="wui-media-viewer__button wui-media-viewer__turn wui-media-viewer__turn--next">`, `<input data-part="scrub" class="wui-media-viewer__scrub">`.
+- Attributes: `layout`, `rtl`, `cover-alone`, `panes`, `strip-step`, `strip-speed`, `paused`, `preload`, `interval`, `chrome-delay`, `apart`, `tap-sides`, `quick-tap`, `label`, `ambient`, `framed`, `strip-gap`, `strip-start`, `strip-end`, `rail`, `scrubber`, `pages`, `slideshow`, `at`, `scale`, `overview`, `playing`, `chrome`.
+- What an entry holds is its `content` property: a function of what the entry is.
+- Methods: `goTo`, `turn`, `zoomTo`, `close`, `getPlace`, `getScroller`, `setChrome`.
+- Events: `at-change`, `scale-change`, `overview-change`, `playing-change`, `chrome-change`, `place-change`, `large-change`, `past-end`, `close`.
+
+```html
+<wui-media-viewer id="pictures"></wui-media-viewer>
+<script type="module">
+  document.getElementById("pictures").items = [{ id: "1", src: "/harbour.webp", alt: "The harbour at dawn", ratio: 1.5 }, { id: "2", src: "/ice.webp", alt: "Boats in the ice", ratio: 0.8 }];
+</script>
+```
+
 ### `<wui-menu>` — Menu
 
 `import { defineMenu } from "@weiui/elements/menu";` Class `WuiMenuElement`.
 
 - Menu renders no element of its own: the element holds its parts.
 - MenuTrigger: `data-part="trigger"` on a `<button>`.
-- MenuContent: `data-part="content"` on a `<div>`; to `data-to`, inline `data-inline`.
-- MenuItem: `data-part="item"` on a `<div>`; disabled `data-disabled`, shortcut `data-shortcut`.
-- MenuCheckboxItem: `data-part="checkbox-item"` on a `<div>`; disabled `data-disabled`, shortcut `data-shortcut`, defaultChecked `data-default-checked`; starts checked with `data-checked`.
-- MenuRadioItem: `data-part="radio-item"` on a `<div>`; disabled `data-disabled`, shortcut `data-shortcut`, value `data-value`, checked `data-checked`.
+- MenuContextTrigger: `data-part="contextTrigger"` on a `<div>`.
+- MenuContent: `data-part="content"` on a `<div>`; narrow `data-narrow`, title `data-title`, wholeTitle `data-whole-title`, to `data-to`, inline `data-inline`.
+- MenuItem: `data-part="item"` on a `<div>`; disabled `data-disabled`, dim `data-dim`, description `data-description`, closeOnSelect `data-close-on-select`, shortcut `data-shortcut`, color `data-color`.
+- MenuCheckboxItem: `data-part="checkbox-item"` on a `<div>`; disabled `data-disabled`, closeOnSelect `data-close-on-select`, shortcut `data-shortcut`, defaultChecked `data-default-checked`; starts checked with `data-checked`.
+- MenuRadioItem: `data-part="radio-item"` on a `<div>`; disabled `data-disabled`, shortcut `data-shortcut`, value `data-value`, checked `data-checked`, closeOnSelect `data-close-on-select`.
 - MenuGroup: `data-part="group"` on a `<div>`.
 - MenuLabel: `data-part="label"` on a `<div>`, inside its MenuGroup.
 - MenuSeparator: `data-part="separator"` on a `<div>`.
-- Written by the element as needed: `<span class="wui-menu__shortcut">`, `<span>`, `<span class="wui-sr-only">`, `<span data-part="itemIndicator" class="wui-menu__indicator">`.
-- Attributes: `side`, `align`, `offset`, `open`.
-- Events: `open-change`, `interact-outside`, `select`, `checked-change`.
+- Written by the element as needed: `<span class="wui-menu__grip">`, `<div data-part="title" class="wui-menu__title">`, `<span class="wui-menu__description">`, `<span class="wui-menu__shortcut">`, `<span>`, `<span class="wui-sr-only">`, `<span data-part="itemIndicator" class="wui-menu__indicator">`.
+- Attributes: `more-after`, `step`, `side`, `align`, `offset`, `open`.
+- Events: `open-change`, `action`, `stepChange`, `interact-outside`, `select`, `checked-change`.
 
 ```html
 <wui-menu>
@@ -1146,6 +1441,24 @@ walks.
 </script>
 ```
 
+### `<wui-paged-text>` — PagedText
+
+`import { definePagedText } from "@weiui/elements/paged-text";` Class `WuiPagedTextElement`.
+
+- The element is PagedText's root (`div` in other runtimes).
+- Written by the element as needed: `<span class="wui-paged-text__probe">`.
+- Attributes: `layout`, `font-size`, `line-height`, `font-family`, `measure`, `margin`, `indent`, `tap-zones`, `line`, `hit`, `pace`, `speed`, `paused`, `label`.
+- What an entry holds is its `content` property: a function of what the entry is.
+- Methods: `turn`, `goTo`, `goToShare`, `getPlace`, `getProgress`, `clearSelection`.
+- Events: `place-change`, `reading-progress`, `need-chapter`, `past-end`, `middle-press`, `mark-press`.
+
+```html
+<wui-paged-text id="book" label="Harbour lights"></wui-paged-text>
+<script type="module">
+  document.getElementById("book").chapters = [{ id: "1", title: "Fog", blocks: [{ id: "1-1", text: "It froze in one night, and in the morning the harbour was still." }, { id: "1-2", text: "Nobody had seen that since 1963." }] }];
+</script>
+```
+
 ### `<wui-pagination>` — Pagination
 
 `import { definePagination } from "@weiui/elements/pagination";` Class `WuiPaginationElement`.
@@ -1157,6 +1470,18 @@ walks.
 
 ```html
 <wui-pagination page="1" total-pages="10" show-first-last jump-input show-total total="95" page-size="10" page-size-options="10 25 50"></wui-pagination>
+```
+
+### `<wui-playing-mark>` — PlayingMark
+
+`import { definePlayingMark } from "@weiui/elements/playing-mark";` Class `WuiPlayingMarkElement`.
+
+- The element is PlayingMark's root (`span` in other runtimes).
+- Written by the element as needed: `<span>`.
+- Attributes: `paused`.
+
+```html
+<wui-playing-mark></wui-playing-mark>
 ```
 
 ### `<wui-popover>` — Popover
@@ -1182,6 +1507,19 @@ walks.
 </wui-popover>
 ```
 
+### `<wui-poster-card>` — PosterCard
+
+`import { definePosterCard } from "@weiui/elements/poster-card";` Class `WuiPosterCardElement`.
+
+- The element is PosterCard's root (`div` in other runtimes).
+- Written by the element as needed: `<span class="wui-sr-only">`, `<div class="wui-poster-card__drawn">`, `<div class="wui-poster-card__progress">`, `<div class="wui-poster-card__description">`.
+- Attributes: `disabled`, `href`, `external`, `selected`, `current`, `poster-card-title`, `title-lines`, `title-room`, `show-action`, `read`, `lift`, `title-at`, `description`, `ratio`, `badge`, `progress`.
+- Events: `select`.
+
+```html
+<wui-poster-card href="#harbour" poster-card-title="Harbour lights" description="Played yesterday" progress="0.4"></wui-poster-card>
+```
+
 ### `<wui-progress-bar>` — ProgressBar
 
 `import { defineProgressBar } from "@weiui/elements/progress-bar";` Class `WuiProgressBarElement`.
@@ -1194,12 +1532,27 @@ walks.
 <wui-progress-bar value="40" label="Upload"></wui-progress-bar>
 ```
 
+### `<wui-prose>` — Prose
+
+`import { defineProse } from "@weiui/elements/prose";` Class `WuiProseElement`.
+
+- The element is Prose's root (`div` in other runtimes).
+- Attributes: `wrap`, `font-family`, `leading`, `size`, `measure`, `indent`.
+- Events: `phrase-press`.
+
+```html
+<wui-prose size="lg" measure="36em">
+  <h2>Low water</h2>
+  <p>By ten the last boat is in. After that, only the lamps move.</p>
+</wui-prose>
+```
+
 ### `<wui-radio-group>` — RadioGroup
 
 `import { defineRadioGroup } from "@weiui/elements/radio-group";` Class `WuiRadioGroupElement`.
 
 - The element is RadioGroup's root (`div` in other runtimes).
-- RadioGroupItem: `data-part="item"` on a `<div>`; value `data-value`, label `data-label`, description `data-description`, disabled `data-disabled`.
+- RadioGroupItem: `data-part="item"` on a `<div>`; value `data-value`, label `data-label`, wrap `data-wrap`, description `data-description`, disabled `data-disabled`.
 - Attributes: `name`, `orientation`, `disabled`, `required`, `invalid`, `size`, `value`.
 - Events: `value-change`.
 
@@ -1246,14 +1599,49 @@ walks.
 <wui-rating label="Quality" name="quality" value="3"></wui-rating>
 ```
 
+### `<wui-reader-progress>` — ReaderProgress
+
+`import { defineReaderProgress } from "@weiui/elements/reader-progress";` Class `WuiReaderProgressElement`.
+
+- The element is ReaderProgress's root (`div` in other runtimes).
+- Written by the element as needed: `<div class="wui-reader-progress__words">`, `<span class="wui-reader-progress__chapter">`, `<span class="wui-reader-progress__remaining">`, `<span class="wui-reader-progress__share">`, `<input data-part="line" class="wui-reader-progress__line">`, `<div data-part="line" class="wui-reader-progress__line">`.
+- Attributes: `value`, `step`, `chapter`, `remaining`, `quiet`.
+- Events: `seek-share`, `pull-share`.
+
+```html
+<wui-reader-progress value="0.42" chapter="Chapter 12" remaining="8 minutes left"></wui-reader-progress>
+```
+
+### `<wui-scroll-area>` — ScrollArea
+
+`import { defineScrollArea } from "@weiui/elements/scroll-area";` Class `WuiScrollAreaElement`.
+
+- The element is ScrollArea's root (`div` in other runtimes).
+- Written by the element as needed: `<button data-part="previous" class="wui-scroll-area__control wui-scroll-area__control--previous">`, `<button data-part="next" class="wui-scroll-area__control wui-scroll-area__control--next">`, `<div data-part="refresh" class="wui-scroll-area__refresh">`.
+- Attributes: `axis`, `restore-key`, `pull`, `reach-margin`, `label`, `inset`, `gap`, `inset-block`, `align`, `item-height`, `item-width`, `max-height`, `fade`, `fade-size`, `gutter`, `snap`, `controls`.
+- Events: `pull-down`, `anchor`, `reachEnd`, `followChange`.
+
+```html
+<wui-scroll-area axis="x" label="Seasons" controls fade inset="3">
+  <div data-part="viewport">
+    <div data-part="content">
+      <a href="#spring" data-keep="spring">Spring</a>
+      <a href="#summer" data-keep="summer">Summer</a>
+      <a href="#autumn" data-keep="autumn">Autumn</a>
+      <a href="#winter" data-keep="winter">Winter</a>
+    </div>
+  </div>
+</wui-scroll-area>
+```
+
 ### `<wui-search-input>` — SearchInput
 
 `import { defineSearchInput } from "@weiui/elements/search-input";` Class `WuiSearchInputElement`.
 
 - The element is SearchInput's root (`div` in other runtimes).
 - Written by the element as needed: `<span data-part="count" class="wui-input-group__count">`, `<button data-part="clear" class="wui-input-group__clear">`, `<button data-part="reveal" class="wui-input-group__reveal">`.
-- Attributes: `type`, `purpose`, `max-length`, `clearable`, `show-count`, `revealable`, `invalid`, `disabled`, `read-only`, `size`, `value`.
-- Events: `value-change`.
+- Attributes: `type`, `purpose`, `max-length`, `clearable`, `show-count`, `revealable`, `invalid`, `disabled`, `read-only`, `size`, `variant`, `value`.
+- Events: `value-change`, `enter`, `escape`.
 
 ```html
 <wui-search-input>
@@ -1286,6 +1674,30 @@ walks.
     <div data-part="item" data-value="durian">Durian</div>
   </div>
 </wui-select>
+```
+
+### `<wui-shelf>` — Shelf
+
+`import { defineShelf } from "@weiui/elements/shelf";` Class `WuiShelfElement`.
+
+- The element is Shelf's root (`div` in other runtimes).
+- Attributes: `min-item-width`, `max-lanes`, `lanes`, `gap`, `overscan`, `current`, `label`, `heading-level`, `folds`.
+- What an entry holds is its `content` property: a function of what the entry is.
+- Methods: `scrollToKey`.
+- Events: `folds-change`, `reachEnd`.
+
+```html
+<wui-scroll-area label="Games" max-height="24rem">
+  <div data-part="viewport">
+    <div data-part="content">
+      <wui-shelf id="games" label="Games" lanes="3"></wui-shelf>
+    </div>
+  </div>
+</wui-scroll-area>
+<script type="module">
+  document.getElementById("games").sections = [{ id: "web", items: ["Harbour lights", "Low water"] }, { id: "desk", title: "On the desk", collapsible: true, items: ["Ice"] }];
+  document.getElementById("games").content = ({id})=>{const cover=document.createElement("a");cover.href=`#${id}`;cover.textContent=id;return cover};
+</script>
 ```
 
 ### `<wui-sidebar>` — Sidebar
@@ -1350,12 +1762,25 @@ walks.
 
 - The element is Slider's root (`div` in other runtimes).
 - SliderMark: `data-part="mark"` on a `<div>`; value `data-value`.
-- Written by the element as needed: `<div data-part="range" class="wui-slider__fill">`, `<div data-part="thumb" class="wui-slider__thumb">`, `<span data-part="tooltip" class="wui-slider__tooltip">`, `<input data-part="hiddenInput">`.
-- Attributes: `min`, `max`, `step`, `disabled`, `orientation`, `label`, `show-tooltip`, `name`, `form`, `value`.
-- Events: `value-change`.
+- Written by the element as needed: `<div data-part="line" class="wui-slider__line">`, `<div data-part="buffered" class="wui-slider__buffered">`, `<div data-part="range" class="wui-slider__played">`, `<div data-part="range" class="wui-slider__fill">`, `<div data-part="thumb" class="wui-slider__grip">`, `<div data-part="handle" class="wui-slider__handle">`, `<div data-part="thumb" class="wui-slider__thumb">`, `<span data-part="tooltip" class="wui-slider__tooltip">`, `<span class="wui-slider__clock">`, `<span class="wui-slider__duration">`, `<input data-part="hiddenInput">`.
+- Attributes: `min`, `max`, `step`, `origin`, `disabled`, `read-only`, `orientation`, `variant`, `buffered`, `rate`, `track-key`, `line-width`, `handle-size`, `label`, `show-tooltip`, `name`, `form`, `handle`, `value`.
+- Events: `value-change`, `valueCommit`.
 
 ```html
 <wui-slider label="Volume" value="40" name="volume"></wui-slider>
+```
+
+### `<wui-sparkline>` — Sparkline
+
+`import { defineSparkline } from "@weiui/elements/sparkline";` Class `WuiSparklineElement`.
+
+- The element is Sparkline's root (`div` in other runtimes).
+- Written by the element as needed: `<div data-part="plot" class="wui-sparkline__plot">`, `<div data-part="lowest" class="wui-sparkline__lowest">`, `<div data-part="mark" class="wui-sparkline__mark">`, `<div data-part="readout" class="wui-sparkline__readout">`, `<span>`, `<div data-part="target" class="wui-sparkline__target">`, `<span class="wui-sparkline__target-label">`.
+- Attributes: `values`, `labels`, `shape`, `interactive`, `target`, `target-step`, `target-snap`, `target-label`, `floor`, `bare`, `label`, `height`, `color`, `mark-lowest`, `filled`.
+- Events: `targetChange`.
+
+```html
+<wui-sparkline id="price" values="12 11 13 9 10" label="Price"></wui-sparkline>
 ```
 
 ### `<wui-speed-dial>` — SpeedDial
@@ -1413,6 +1838,20 @@ walks.
 </wui-splitter>
 ```
 
+### `<wui-stack-item>` — StackItem
+
+`import { defineStackItem } from "@weiui/elements/stack-item";` Class `WuiStackItemElement`.
+
+- The element is StackItem's root (`div` in other runtimes).
+- Attributes: `grow`, `shrink`, `basis`, `align-self`.
+
+```html
+<wui-stack direction="row" gap="4" align-items="center">
+  <wui-stack-item grow="1">Takes the free space</wui-stack-item>
+  <wui-stack-item basis="24" shrink="0">Stays 96px wide</wui-stack-item>
+</wui-stack>
+```
+
 ### `<wui-step>` — Step
 
 `import { defineStep } from "@weiui/elements/stepper";` Class `WuiStepElement`.
@@ -1436,7 +1875,7 @@ walks.
 `import { defineSwitch } from "@weiui/elements/switch";` Class `WuiSwitchElement`.
 
 - The element is Switch's root (`div` in other runtimes).
-- Attributes: `disabled`, `invalid`, `label`, `size`, `checked`.
+- Attributes: `disabled`, `invalid`, `label`, `wrap`, `size`, `checked`.
 - Events: `checked-change`.
 
 ```html
@@ -1455,10 +1894,10 @@ walks.
 `import { defineTabs } from "@weiui/elements/tabs";` Class `WuiTabsElement`.
 
 - The element is Tabs's root (`div` in other runtimes).
-- TabsList: `data-part="list"` on a `<div>`.
-- TabsTrigger: `data-part="trigger"` on a `<button>`; value `data-value`, disabled `data-disabled`.
-- TabsContent: `data-part="content"` on a `<div>`; value `data-value`.
-- Attributes: `orientation`, `loop`, `activation-mode`, `value`.
+- TabsList: `data-part="list"` on a `<div>`; overflow `data-overflow`.
+- TabsTrigger: `data-part="trigger"` on a `<button>`; padding `data-padding`, value `data-value`, disabled `data-disabled`.
+- TabsContent: `data-part="content"` on a `<div>`; padding `data-padding`, value `data-value`.
+- Attributes: `orientation`, `loop`, `activation-mode`, `detached`, `variant`, `value`.
 - Events: `value-change`.
 
 ```html
@@ -1482,14 +1921,28 @@ walks.
 
 - The element is Textarea's root (`div` in other runtimes).
 - Written by the element as needed: `<span data-part="count" class="wui-textarea__count">`.
-- Attributes: `max-length`, `autosize`, `min-rows`, `max-rows`, `invalid`, `disabled`, `show-count`, `size`, `value`.
-- Events: `value-change`.
+- Attributes: `max-length`, `autosize`, `min-rows`, `max-rows`, `invalid`, `disabled`, `show-count`, `size`, `variant`, `value`.
+- Events: `value-change`, `enter`, `escape`.
 
 ```html
 <label for="comment">Comment</label>
 <wui-textarea show-count>
   <textarea id="comment" name="comment" maxlength="140"></textarea>
 </wui-textarea>
+```
+
+### `<wui-time-picker>` — TimePicker
+
+`import { defineTimePicker } from "@weiui/elements/time-picker";` Class `WuiTimePickerElement`. A form control (`ElementInternals`): its value is submitted under `name`.
+
+- The element is TimePicker's root (`div` in other runtimes).
+- TimePickerContent: `data-part="content"` on a `<div>`.
+- Written by the element as needed: `<input data-part="input" class="wui-time-picker__input">`, `<button data-part="clear" class="wui-time-picker__button">`, `<button data-part="trigger" class="wui-time-picker__button">`, `<input data-part="hiddenInput">`, `<div data-part="list" class="wui-time-picker__list">`.
+- Attributes: `min`, `max`, `step`, `clearable`, `disabled`, `read-only`, `placeholder`, `label`, `required`, `name`, `form`, `locale`, `value`.
+- Events: `value-change`.
+
+```html
+<wui-time-picker id="start" label="Starts at" name="start" clearable value="14:30"></wui-time-picker>
 ```
 
 ### `<wui-timeline>` — Timeline
@@ -1526,7 +1979,7 @@ walks.
 
 `import { defineToaster } from "@weiui/elements/toaster";` Class `WuiToasterElement`.
 
-- The element is Toaster's root (`div` in other runtimes).
+- The element is Toaster's root (`div` in other runtimes). Where the browser has a top layer it shows at the end of the page instead, or in the modal on top, in an element that takes the class, the style and the attributes written on it: what its toasts dispatch reaches `document`, not this element.
 - Written by the element as needed: `<div data-part="announcer" class="wui-sr-only">`.
 - Attributes: `position`.
 
@@ -1540,7 +1993,7 @@ walks.
 
 - The element is ToggleGroup's root (`div` in other runtimes).
 - ToggleGroupItem: `data-part="item"` on a `<button>`; value `data-value`, disabled `data-disabled`.
-- Attributes: `type`, `disabled`, `orientation`, `label`, `name`, `form`, `required`, `size`, `value`.
+- Attributes: `type`, `deselectable`, `disabled`, `orientation`, `label`, `name`, `form`, `required`, `variant`, `size`, `full-width`, `value`.
 - Events: `value-change`.
 
 ```html
@@ -1621,6 +2074,29 @@ walks.
 </script>
 ```
 
+### `<wui-virtual-list>` — VirtualList
+
+`import { defineVirtualList } from "@weiui/elements/virtual-list";` Class `WuiVirtualListElement`.
+
+- The element is VirtualList's root (`div` in other runtimes).
+- Attributes: `count`, `estimate-size`, `lanes`, `min-lane-width`, `max-lanes`, `gap`, `row-gap`, `overscan`, `label`.
+- What an entry holds is its `content` property: a function of what the entry is.
+- Methods: `scrollToKey`.
+- Events: `reachEnd`, `reorder`.
+
+```html
+<wui-scroll-area label="Episodes" max-height="20rem">
+  <div data-part="viewport">
+    <div data-part="content">
+      <wui-virtual-list id="episodes" count="1000" estimate-size="44"></wui-virtual-list>
+    </div>
+  </div>
+</wui-scroll-area>
+<script type="module">
+  document.getElementById("episodes").content = ({index})=>{const episode=document.createElement("a");episode.href=`#${index+1}`;episode.textContent=`Episode ${index+1}`;return episode};
+</script>
+```
+
 ### Visual elements
 
 These components have no behavior: each element writes its component's classes and attributes on itself and on its parts, from its attributes, and makes no node. They share none of the interactive elements' runtime. The classes written by hand on your own elements (`<div class="wui-card">`) style the same.
@@ -1634,7 +2110,7 @@ These components have no behavior: each element writes its component's classes a
 - AppBarNav: `data-part="nav"` on a `<nav>`.
 - AppBarLink: `data-part="link"` on a `<button>`; active `data-active`.
 - AppBarActions: `data-part="actions"` on a `<div>`.
-- Attributes: `position`, `color`.
+- Attributes: `padding`, `position`, `color`.
 
 ```html
 <wui-app-bar>
@@ -1698,7 +2174,8 @@ These components have no behavior: each element writes its component's classes a
 - CardHeader: `data-part="header"` on a `<div>`.
 - CardContent: `data-part="content"` on a `<div>`.
 - CardFooter: `data-part="footer"` on a `<div>`.
-- Attributes: `variant`.
+- Its picture: `slot="picture"` on a child.
+- Attributes: `tint`, `scheme`, `padding`, `flush`, `variant`.
 
 ```html
 <wui-card variant="outlined">
@@ -1719,7 +2196,7 @@ These components have no behavior: each element writes its component's classes a
 `import { defineContainer } from "@weiui/elements/container";` Class `WuiContainerElement`.
 
 - The element is Container's root.
-- Attributes: `max-width`.
+- Attributes: `padding`, `max-width`.
 
 ```html
 <wui-container max-width="40rem">Content</wui-container>
@@ -1741,7 +2218,7 @@ These components have no behavior: each element writes its component's classes a
 `import { defineGrid } from "@weiui/elements/grid";` Class `WuiGridElement`.
 
 - The element is Grid's root.
-- Attributes: `columns`, `rows`, `template-columns`, `template-rows`, `template-areas`, `auto-flow`, `auto-columns`, `auto-rows`, `gap`, `row-gap`, `column-gap`, `justify-items`, `align-items`, `justify-content`, `align-content`, `inline`.
+- Attributes: `columns`, `rows`, `template-columns`, `template-rows`, `template-areas`, `auto-flow`, `auto-columns`, `auto-rows`, `gap`, `row-gap`, `column-gap`, `padding-inline`, `padding-block`, `justify-items`, `align-items`, `justify-content`, `align-content`, `at`, `inline`.
 
 ```html
 <wui-grid columns="2" gap="2">
@@ -1759,7 +2236,7 @@ These components have no behavior: each element writes its component's classes a
 `import { defineGridItem } from "@weiui/elements/grid-item";` Class `WuiGridItemElement`.
 
 - The element is GridItem's root.
-- Attributes: `column`, `row`, `column-span`, `row-span`, `area`, `justify-self`, `align-self`.
+- Attributes: `column`, `row`, `column-span`, `row-span`, `area`, `justify-self`, `align-self`, `at`.
 
 ```html
 <wui-grid columns="3" gap="4">
@@ -1774,12 +2251,23 @@ These components have no behavior: each element writes its component's classes a
 `import { defineHeading } from "@weiui/elements/heading";` Class `WuiHeadingElement`.
 
 - The element holds Heading's own `<h1>`, `<h2>`, `<h3>`, `<h4>`, `<h5>`, `<h6>`, which the consumer writes inside it.
-- Attributes: `level`.
+- Attributes: `level`, `size`, `at`, `lines`, `wrap`, `align`.
 
 ```html
 <wui-heading>
   <h2>Dashboard</h2>
 </wui-heading>
+```
+
+#### `<wui-icon-tile>` — IconTile
+
+`import { defineIconTile } from "@weiui/elements/icon-tile";` Class `WuiIconTileElement`.
+
+- The element is IconTile's root.
+- Attributes: `color`, `size`, `shape`, `variant`.
+
+```html
+<wui-icon-tile color="#0a7d5a">Aa</wui-icon-tile>
 ```
 
 #### `<wui-spacer>` — Spacer
@@ -1797,7 +2285,7 @@ These components have no behavior: each element writes its component's classes a
 `import { defineStack } from "@weiui/elements/stack";` Class `WuiStackElement`.
 
 - The element is Stack's root.
-- Attributes: `direction`, `wrap`, `gap`, `row-gap`, `column-gap`, `justify-content`, `align-items`, `align-content`, `inline`.
+- Attributes: `direction`, `wrap`, `gap`, `row-gap`, `column-gap`, `padding-inline`, `padding-block`, `justify-content`, `align-items`, `align-content`, `at`, `inline`, `tone`.
 
 ```html
 <wui-stack direction="row">
@@ -1809,26 +2297,12 @@ These components have no behavior: each element writes its component's classes a
 </wui-stack>
 ```
 
-#### `<wui-stack-item>` — StackItem
-
-`import { defineStackItem } from "@weiui/elements/stack-item";` Class `WuiStackItemElement`.
-
-- The element is StackItem's root.
-- Attributes: `grow`, `shrink`, `basis`, `align-self`.
-
-```html
-<wui-stack direction="row" gap="4" align-items="center">
-  <wui-stack-item grow="1">Takes the free space</wui-stack-item>
-  <wui-stack-item basis="24" shrink="0">Stays 96px wide</wui-stack-item>
-</wui-stack>
-```
-
 #### `<wui-text>` — Text
 
 `import { defineText } from "@weiui/elements/text";` Class `WuiTextElement`.
 
 - The element holds Text's own `<p>`, `<span>`, `<div>`, which the consumer writes inside it.
-- Attributes: `size`, `color`, `weight`, `as`.
+- Attributes: `size`, `color`, `weight`, `leading`, `numeric`, `strike`, `padding`, `lines`, `wrap`, `align`, `text-focus`, `as`.
 
 ```html
 <wui-text size="sm" color="muted">

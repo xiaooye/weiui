@@ -1,0 +1,3 @@
+WuiMediaViewerElement	value
+WuiMediaViewerEventMap	type
+defineMediaViewer	value

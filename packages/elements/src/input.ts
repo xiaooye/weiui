@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/input.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated c21d0004ff4012b4
+// @generated efb3a9d96dd9fcab
 import { type InputPurpose, inputStrings } from "@weiui/core";
 import { createInputController } from "@weiui/core/controllers";
 import { clearInput } from "./runtime/actions.js";
@@ -8,6 +8,7 @@ import { ctx } from "./runtime/context.js";
 import { attr, define, type Family, type Place, WuiElement, w, type X } from "./runtime/element.js";
 import { closeIcon, eyeIcon, eyeOffIcon } from "./runtime/glyphs.js";
 import { dom, formReset } from "./runtime/hooks.js";
+import { hear, ls } from "./runtime/listens.js";
 import { binding, ch, ov } from "./runtime/models.js";
 import { locale } from "./runtime/provided.js";
 import { advance, el, hide, make, slot, slotted, text } from "./runtime/render.js";
@@ -16,6 +17,16 @@ import { advance, el, hide, make, slot, slotted, text } from "./runtime/render.j
 export interface WuiInputEventMap extends HTMLElementEventMap {
   /** The value a user asked for. Cancelable: preventing it keeps the value as it was. */
   "value-change": CustomEvent<string>;
+  /**
+   * Input's `enter`, dispatched on its element; it bubbles. The detail is what Core reports with
+   * it.
+   */
+  enter: CustomEvent<unknown>;
+  /**
+   * Input's `escape`, dispatched on its element; it bubbles. The detail is what Core reports with
+   * it.
+   */
+  escape: CustomEvent<unknown>;
 }
 
 /** Input's plan, compiled: its parts, its models and its controller. */
@@ -48,6 +59,7 @@ const family: Family = {
                 ({ sm: "wui-input--sm", lg: "wui-input--lg" } as Record<string, string>)[
                   String(x.p("size"))
                 ],
+                ({ bare: "wui-input--bare" } as Record<string, string>)[String(x.p("variant"))],
               ],
               { hn: 1 },
             );
@@ -103,6 +115,7 @@ const family: Family = {
                   ({ sm: "wui-input--sm", lg: "wui-input--lg" } as Record<string, string>)[
                     String(x.p("size"))
                   ],
+                  ({ bare: "wui-input--bare" } as Record<string, string>)[String(x.p("variant"))],
                 ],
                 {
                   a: {
@@ -240,6 +253,7 @@ const family: Family = {
               ({ sm: "wui-input--sm", lg: "wui-input--lg" } as Record<string, string>)[
                 String(x.p("size"))
               ],
+              ({ bare: "wui-input--bare" } as Record<string, string>)[String(x.p("variant"))],
             ],
             {
               a: {
@@ -279,6 +293,7 @@ const family: Family = {
       disabled: [1],
       readOnly: [1, false],
       size: [2, "md"],
+      variant: [2, "field"],
     },
     o: ["input", "input", 1],
     fw: ["input", "input"],
@@ -319,10 +334,17 @@ const family: Family = {
       readOnly: () => x.p("readOnly"),
       field: () => ctx(x, "wui-field"),
       onClear: () => clearInput(x.ref("input")),
+      get onEnter() {
+        return ls(x, "enter") ? (d?: unknown) => x.emit("enter", d) : undefined;
+      },
+      get onEscape() {
+        return ls(x, "escape") ? (d?: unknown) => x.emit("escape", d) : undefined;
+      },
       locale: () => locale(x.s.h),
       strings: () => inputStrings,
     } as never),
   cb: binding,
+  h: hear,
   names: ["aria-describedby"],
 };
 
@@ -364,6 +386,13 @@ export class WuiInputElement extends WuiElement<WuiInputEventMap> {
 
   /** @remarks Height, padding and typography scale of the input. */
   declare size: "sm" | "md" | "lg";
+
+  /**
+   * @remarks `bare` has no frame and no ground: the one field of a panel that is all about it. It
+   * has no focus ring either: the panel around it is what shows that one is in it, as a dialog
+   * that opens with it does.
+   */
+  declare variant: "field" | "bare";
 
   /**
    * The value now: setting it changes it without an event. Its attribute `value` is where it

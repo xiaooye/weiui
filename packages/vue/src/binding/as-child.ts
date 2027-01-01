@@ -8,7 +8,7 @@ import { Comment, cloneVNode, Fragment, isRef, isVNode, mergeProps, type VNode }
 type Rendered = unknown;
 
 /** A slot's output as one flat list, fragments opened. */
-export function flatten(rendered: Rendered): Rendered[] {
+function flatten(rendered: Rendered): Rendered[] {
   if (Array.isArray(rendered)) return rendered.flatMap(flatten);
   if (isVNode(rendered) && rendered.type === Fragment && Array.isArray(rendered.children))
     return flatten(rendered.children);

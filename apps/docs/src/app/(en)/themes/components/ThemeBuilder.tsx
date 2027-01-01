@@ -10,6 +10,7 @@ import {
   RadioGroup,
   RadioGroupItem,
   Slider,
+  Switch,
   Tabs,
   TabsContent,
   TabsList,
@@ -21,12 +22,13 @@ import { announce } from "@weiui/react/headless";
 import type { Scheme, Theme } from "@weiui/tokens";
 import { type KeyboardEvent, useEffect, useId, useRef, useState } from "react";
 import { type Locale, localizePath } from "../../../../i18n/config";
-import { messagesOf } from "../../../../i18n/index";
+import { themesMessages } from "../../../../i18n/themes";
 import { useScrollFocus } from "../../../../lib/use-scroll-focus";
 import {
   createThemeCode,
   DEFAULT_VALUES,
   DENSITIES,
+  DEPTHS,
   evaluate,
   exportCss,
   exportDtcg,
@@ -112,7 +114,7 @@ const FONT_FIELDS = [
  * theme; once it runs, it reads the address and keeps it in step with the inputs.
  */
 export function ThemeBuilder({ locale }: { locale: Locale }) {
-  const t = messagesOf(locale).themes;
+  const t = themesMessages(locale);
   const id = useId();
   const [state, setState] = useState(initialState);
   const [scheme, setScheme] = useState<Scheme>("light");
@@ -216,6 +218,27 @@ export function ThemeBuilder({ locale }: { locale: Locale }) {
             </RadioGroup>
             <FieldDescription>{t.densityHelp}</FieldDescription>
           </Field>
+          <Field error={errorOf("depth")}>
+            <FieldLabel>{t.depth}</FieldLabel>
+            <RadioGroup
+              name="depth"
+              value={state.values.depth}
+              onValueChange={(value) => commit({ ...state.values, depth: value }, "depth")}
+            >
+              {DEPTHS.map((depth) => (
+                <RadioGroupItem key={depth} value={depth} label={t[depth]} />
+              ))}
+            </RadioGroup>
+            <FieldDescription>{t.depthHelp}</FieldDescription>
+          </Field>
+          <Switch
+            name="oled"
+            label={t.oled}
+            checked={state.values.oled === "true"}
+            onChange={(event) =>
+              commit({ ...state.values, oled: String(event.target.checked) }, "oled")
+            }
+          />
           {FONT_FIELDS.map(([field, label, help]) => textField(field, t[label], t[help]))}
           <div className="wui-themes__actions">
             <Button

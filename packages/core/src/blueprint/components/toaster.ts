@@ -34,6 +34,7 @@ export const toaster = blueprint({
     Toaster: {
       tag: "div",
       part: "viewport",
+      host: "toasts",
       class: ["wui-toaster", "wui-toaster--{position}"],
       children: [
         el("div", {

@@ -310,12 +310,16 @@ describe("date picker: typing a date", () => {
   it("leaves text that is no date as typed, and sets nothing", () => {
     const onValueChange = vi.fn();
     const controller = picker({ onValueChange, defaultValue: day(2025, 0, 1) });
-    for (const text of ["02/31/2025", "2025-13-01", "tomorrow", ""]) {
+    for (const text of ["02/31/2025", "2025-13-01", "tomorrow"]) {
       type(controller, text);
       expect(controller.getText()).toBe(text);
     }
     expect(onValueChange).not.toHaveBeenCalled();
     expect(controller.getValue()).toEqual(day(2025, 0, 1));
+    // Nothing at all is no wrong date: it takes the date away.
+    type(controller, "");
+    expect(onValueChange).toHaveBeenCalledTimes(1);
+    expect(controller.getValue()).toBeNull();
   });
 
   it("reads the date as the picker shows it, in the picker's locale", () => {

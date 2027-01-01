@@ -15,6 +15,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeAll, describe, expect, it } from "vitest";
 import { ApiReference } from "../../src/components/docs/ApiReference";
+import type { RuntimeBindings } from "../../src/lib/api-reference-types";
 import { MEMBER_EXPORTS, referencedNames, writeApiReference } from "../build-api-reference";
 import { ReactProps, readDocumentedProps } from "../docs-props";
 
@@ -23,7 +24,7 @@ import { ReactProps, readDocumentedProps } from "../docs-props";
  * props: `<ApiReference component="X" />` renders them from Core's specification and the React
  * types. So the check is on what that renders:
  *
- * - every option the specification has is shown (none exists and goes unmentioned);
+ * - every option of the specification that a runtime takes is shown (none goes unmentioned);
  * - every name shown is an option of the specification or a prop of the React types, which the
  *   TypeScript compiler reports independently of the build script (none is shown that does not exist);
  * - no page still carries a props table written by hand.
@@ -51,16 +52,18 @@ export function missingOptions(shown: ReadonlySet<string>, options: Iterable<str
 
 describe("API reference against the code", () => {
   let react: ReactProps;
+  let bindings: RuntimeBindings;
   let fallbackDescriptions = 0;
 
   beforeAll(async () => {
     react = new ReactProps();
     // The pages read the build's data: make it from the code as it is now.
     const data = await writeApiReference();
+    bindings = data.bindings;
     fallbackDescriptions = data.fallbackDescriptions;
   }, 120_000);
 
-  it("shows every option the specification has", () => {
+  it("shows every option of the specification that a runtime takes", () => {
     const missing: string[] = [];
     let checked = 0;
     for (const entry of componentRegistry) {
@@ -71,10 +74,21 @@ describe("API reference against the code", () => {
         spec.options.map((option) => option.name),
       );
       checked += options.length;
-      for (const name of missingOptions(shown, options)) missing.push(`${entry.name}.${name}`);
+      const usable = new Set([
+        ...react.declared(entry.name).map((prop) => prop.name),
+        ...Object.values(bindings[entry.name] ?? {})
+          .flat()
+          .flatMap((part) => [
+            ...part.fields.flatMap((field) => [field.name, field.source]),
+            ...part.events,
+            ...part.slots.map((slot) => slot.name),
+          ]),
+      ]);
+      for (const name of missingOptions(shown, options))
+        if (usable.has(name)) missing.push(`${entry.name}.${name}`);
     }
     expect(checked).toBeGreaterThan(500);
-    expect(missing, "specification options the reference does not show").toEqual([]);
+    expect(missing, "usable specification options the reference does not show").toEqual([]);
   });
 
   it("shows no name that is neither a specification option nor a React prop", () => {

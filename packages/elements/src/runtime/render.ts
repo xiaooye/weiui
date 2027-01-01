@@ -41,6 +41,8 @@ export interface El {
    * its input and label): the consumer's child of its tag where it renders (`written`).
    */
   readonly w?: 1;
+  /** The element's in any case, not looked for: what holds an entry's content (`filled.ts`). */
+  readonly g?: 1;
 }
 
 /**
@@ -66,15 +68,18 @@ function written(x: X, pl: Place, e: El): Element | null {
 
 /**
  * For a plan element that only holds a named slot (a switch's track label around its `onLabel`):
- * the consumer's one element marked for that slot in the part's own element, of its tag. It is
- * that element, so it takes what the plan writes on it (`wui-switch__track-label`), as the
- * element the other runtimes render around the same content does.
+ * the consumer's one element marked for that slot, of its tag, in the part's own element or in the
+ * plan element they wrote around it (a navigation item's link around its icon). It is that element,
+ * so it takes what the plan writes on it (`wui-switch__track-label`), as the element the other
+ * runtimes render around the same content does.
  */
-function holder(x: X, e: El): Element | null {
+function holder(x: X, pl: Place, e: El): Element | null {
   if (e.t !== undefined || e.q?.length || e.sl?.length !== 1) return null;
   const name = e.sl[0] as string;
   if (name === "default") return null;
-  const content = slotContent(x, name, true);
+  let content = slotContent(x, name, true);
+  if (content.length === 0)
+    content = Array.from(pl.c.childNodes).filter((child) => !isGen(child) && inSlot(child, name));
   const only = content.length === 1 ? content[0] : undefined;
   return only?.nodeType === 1 &&
     (only as Element).localName === e.m[0] &&
@@ -103,7 +108,7 @@ export function el(
 ): void {
   const { s, n } = x;
   let node: Element | null = null;
-  let made = pl.m;
+  let made = pl.m || e.g === 1;
   if (e.t === 0) {
     // The consumer's own child: never made; its first element of the consumer's, if any.
     if (made) return;
@@ -117,7 +122,8 @@ export function el(
     if (node && e.m[2]) n.o = node;
   } else if (!made) {
     if (e.m[2]) node = own(x, e.m);
-    else if (!e.ho) node = s.m(n, e.m, n.c) ?? beside(x, e.m) ?? holder(x, e) ?? written(x, pl, e);
+    else if (!e.ho)
+      node = s.m(n, e.m, n.c) ?? beside(x, e.m) ?? holder(x, pl, e) ?? written(x, pl, e);
     if (node) {
       if (e.m[2]) n.o = node;
     } else if (!e.m[2] && !e.ho)
@@ -370,8 +376,14 @@ function slotContent(x: X, name: string, own = false): Node[] {
       if (planned.has(child as Element)) {
         if (!own) look(child);
       }
-      // A part of the element the consumer wrote is the plan's to place, not slot content.
-      else if (s.I.has(child as Element) && s.I.get(child as Element)?.d !== d) continue;
+      // A part of the element the consumer wrote is the plan's to place, not slot content: but for
+      // one in a named slot's own element, or marked for that slot (a navigation's pinned items).
+      else if (
+        name === "default" &&
+        s.I.has(child as Element) &&
+        s.I.get(child as Element)?.d !== d
+      )
+        continue;
       else if (!outer || inSlot(child, name)) out.push(child);
     }
   };

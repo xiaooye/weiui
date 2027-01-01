@@ -27,7 +27,7 @@ export function PreviewFrame({ children, theme, dir, width, title }: PreviewFram
       doc.head.append(sheet.cloneNode(true));
     }
     doc.body.style.margin = "0";
-    doc.body.className = "wui-prose";
+    doc.body.className = "wui-docs-prose";
     const root = doc.createElement("div");
     root.className = "wui-preview__stage";
     doc.body.replaceChildren(root);

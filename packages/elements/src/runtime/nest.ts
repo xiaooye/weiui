@@ -140,8 +140,22 @@ export function nest(
     listeners = {};
     heard.set(node, listeners);
     const current = listeners;
-    for (const type of Object.keys(on))
-      node.addEventListener(type, (event) => current[type]?.((event as CustomEvent).detail));
+    const wires = Object.keys(on).map((type) => {
+      const hear = (event: Event) => current[type]?.((event as CustomEvent).detail);
+      node.addEventListener(type, hear);
+      return () => node.removeEventListener(type, hear);
+    });
+    // Taken off as the part goes, or the element disconnects; connected again, it is made anew.
+    if (wires.length > 0)
+      x.n.h.set(
+        `nest:${key}`,
+        Object.assign(
+          () => {
+            for (const off of wires) off();
+          },
+          { n: node },
+        ),
+      );
   }
   Object.assign(listeners, on);
   advance(pl, node);

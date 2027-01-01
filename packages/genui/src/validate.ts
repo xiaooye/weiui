@@ -29,9 +29,9 @@ import {
   type RefUse,
   STRING,
 } from "./expr";
+import { checkFields, propOf } from "./fields";
 import {
   DOCUMENT_FIELDS,
-  GEN_EVENTS,
   GENUI_MINOR_VERSION,
   GENUI_VERSION,
   type GenBinding,
@@ -49,6 +49,7 @@ import {
   NODE_FIELDS,
   parseVersion,
   UNSAFE_KEYS,
+  VIEW_EVENTS,
 } from "./format";
 import { defineOwn, hasOwn, isPlainObject, parsePointer, sanitizeJson } from "./json";
 import {
@@ -74,6 +75,9 @@ export interface Incomplete {
   readonly id?: boolean;
   readonly component?: boolean;
 }
+
+/** The component of a view that stands for one the application wrote by hand. */
+export const BLOCK = "Block";
 
 export interface NodeOptions {
   /** The node is still arriving: missing required props are not yet errors. */
@@ -126,6 +130,10 @@ function describeType(type: PropType): string {
       return type.fields === undefined
         ? "an object whose values are text, numbers, true or false, or null"
         : `an object of ${Object.keys(type.fields).join(", ")}`;
+    case "union":
+      return type.of.map(describeType).join(", or ");
+    case "json":
+      return "any JSON value";
   }
 }
 
@@ -162,6 +170,12 @@ export function checkValue(
       }
       if (type.pattern !== undefined && !new RegExp(type.pattern, "u").test(value)) {
         return fail("invalid-prop", `"${value.slice(0, 40)}" does not match ${type.pattern}.`);
+      }
+      if (catalog.trusted && (type.format === "url" || type.format === "image")) {
+        // The application's own address: relative or not, only never code.
+        return /^\s*(?:javascript|vbscript):/i.test(value)
+          ? fail("unsafe-url", "The URL is code.", "Give an address.")
+          : { value };
       }
       if (type.format === "url") {
         const link = checkLink(value, catalog.links);
@@ -215,7 +229,7 @@ export function checkValue(
     case "array": {
       if (!Array.isArray(value))
         return fail("invalid-prop", `Expected a list, got ${kind(value)}.`);
-      const max = type.maxItems ?? 100;
+      const max = catalog.trusted ? Number.POSITIVE_INFINITY : (type.maxItems ?? 100);
       if (value.length > max) return fail("invalid-prop", `More than ${max} items.`);
       const out: JsonValue[] = [];
       for (const [index, item] of value.entries()) {
@@ -280,6 +294,16 @@ export function checkValue(
           : "Not a date or a range of dates, start not after end.",
       );
     }
+    case "union": {
+      if (partial && typeof value === "string") return { hold: true };
+      for (const one of type.of) {
+        const checked = checkValue(value, one, catalog, path, nodeId);
+        if ("value" in checked) return checked;
+      }
+      return fail("invalid-prop", `${kind(value)} is not a value it takes.`);
+    }
+    case "json":
+      return { value: value as JsonValue };
   }
 }
 
@@ -449,8 +473,10 @@ function checkHandler(
     );
     return undefined;
   }
-  const action = catalog.actions.get(raw.action);
-  if (action === undefined || !catalog.actions.has(raw.action)) {
+  // An application that declares no actions names its own functions: any name, any parameters.
+  const open = catalog.trusted && catalog.actions.size === 0;
+  const action = open ? {} : catalog.actions.get(raw.action);
+  if (action === undefined) {
     const declared = [...catalog.actions.keys()];
     errors.push(
       genError(
@@ -501,7 +527,10 @@ function checkHandler(
     }
     params = copied as JsonObject;
   }
-  if (params !== undefined && Object.values(params).some(holdsComputed)) {
+  if (catalog.trusted && action.params === undefined) {
+    if (params !== undefined)
+      checkComputed(params, `${path}.params`, nodeId, catalog, lenient, errors);
+  } else if (params !== undefined && Object.values(params).some(holdsComputed)) {
     if (action.params === undefined) {
       errors.push(
         genError(
@@ -545,6 +574,24 @@ function checkHandler(
     return undefined;
   }
   return params === undefined ? { action: raw.action } : { action: raw.action, params };
+}
+
+/** Every expression in `value` (a view's parameters, which have no schema here) checked. */
+function checkComputed(
+  value: JsonValue,
+  path: string,
+  nodeId: string,
+  catalog: Catalog,
+  lenient: boolean,
+  errors: GenError[],
+): void {
+  if (isComputed(value)) {
+    checkExpression(value, exprOptions(catalog, path, nodeId, lenient), errors);
+    return;
+  }
+  if (typeof value !== "object" || value === null) return;
+  for (const [key, item] of Object.entries(value))
+    checkComputed(item, `${path}.${key}`, nodeId, catalog, lenient, errors);
 }
 
 function componentHint(catalog: Catalog): string {
@@ -778,7 +825,8 @@ export function validateNode(
     return { node: undefined, errors };
   }
   for (const key of Object.keys(raw)) {
-    if (key === "layout" && catalog.layout) continue;
+    if (catalog.layout && (key === "layout" || key === "at" || key === "show")) continue;
+    if (catalog.motion && key === "motion") continue;
     if (!(NODE_FIELDS as readonly string[]).includes(key)) {
       errors.push(
         genError(
@@ -787,7 +835,7 @@ export function validateNode(
           `"${key.slice(0, 40)}" is not a field of a node.`,
           lenient
             ? "A newer version's field: ignored here."
-            : `A node has ${NODE_FIELDS.join(", ")}${catalog.layout ? ", layout" : ""}.`,
+            : `A node has ${NODE_FIELDS.join(", ")}${catalog.layout ? ", layout, at, show" : ""}${catalog.motion ? ", motion" : ""}.`,
           id,
           lenient ? "warning" : "error",
         ),
@@ -815,7 +863,7 @@ export function validateNode(
         );
         continue;
       }
-      const def: PropDef | undefined = hasOwn(entry.props, key) ? entry.props[key] : undefined;
+      const def: PropDef | undefined = propOf(entry, key, catalog);
       if (def === undefined) {
         errors.push(
           genError(
@@ -870,7 +918,8 @@ export function validateNode(
       for (const [prop, value] of Object.entries(raw.bind)) {
         const bindPath = `${at}.bind.${prop.slice(0, 40)}`;
         const isText = prop === "children" && takesText;
-        if (UNSAFE_KEYS.has(prop) || (!isText && !hasOwn(entry.props, prop))) {
+        const def = propOf(entry, prop, catalog);
+        if (UNSAFE_KEYS.has(prop) || (!isText && def === undefined)) {
           errors.push(
             genError(
               "invalid-binding",
@@ -887,8 +936,13 @@ export function validateNode(
           continue;
         }
         if (streaming && typeof value === "string" && parseRef(value) === undefined) continue;
-        const feeds: Feeds = isText ? { text: true } : { prop: entry.props[prop] as PropDef };
-        if (prop === entry.state && typeof value !== "string" && formOf(value) !== "ref") {
+        const feeds: Feeds = isText ? { text: true } : { prop: def as PropDef };
+        if (
+          !catalog.trusted &&
+          prop === entry.state &&
+          typeof value !== "string" &&
+          formOf(value) !== "ref"
+        ) {
           errors.push(
             genError(
               "invalid-binding",
@@ -915,6 +969,26 @@ export function validateNode(
           `${at}.props.${key}`,
           `${entry.name} needs "${key}".`,
           `Give ${key}: ${describeType(def.type)}.`,
+          id,
+        ),
+      );
+    }
+  }
+
+  if (entry.name === BLOCK) {
+    if (props.params !== undefined)
+      checkComputed(props.params, `${at}.props.params`, id, catalog, lenient, errors);
+    if (
+      typeof props.name === "string" &&
+      catalog.blocks !== undefined &&
+      !catalog.blocks.has(props.name)
+    ) {
+      errors.push(
+        genError(
+          "unknown-block",
+          `${at}.props.name`,
+          `"${props.name.slice(0, 64)}" is not a block of this application.`,
+          `Use one of: ${list(catalog.blocks)}.`,
           id,
         ),
       );
@@ -953,7 +1027,7 @@ export function validateNode(
       );
     } else {
       for (const [event, handler] of Object.entries(raw.on)) {
-        if (!GEN_EVENTS.includes(event as GenEvent) || !entry.events.includes(event as GenEvent)) {
+        if (!VIEW_EVENTS.includes(event as GenEvent) || !entry.events.includes(event as GenEvent)) {
           errors.push(
             genError(
               "invalid-event",
@@ -1031,6 +1105,22 @@ export function validateNode(
     if (!streaming) errors.push(...checked.problems.map((found) => layoutError(found, at, id)));
   }
 
+  const fields = checkFields(
+    raw,
+    entry,
+    catalog,
+    at,
+    id,
+    (value, type, path) => checkValue(value, type, catalog, path, id),
+    (value, path) => {
+      if (!catalog.trusted || !isComputed(value)) return false;
+      checkExpression(value, exprOptions(catalog, path, id, lenient), errors);
+      return true;
+    },
+  );
+  // As a layout's: what is whole shows while the node arrives.
+  if (!streaming) errors.push(...fields.errors);
+
   const node: GenNode = {
     id,
     component: entry.name,
@@ -1046,6 +1136,7 @@ export function validateNode(
     ...(error === undefined ? {} : { error }),
     ...(live === undefined ? {} : { live }),
     ...(layout === undefined ? {} : { layout }),
+    ...fields.found,
     streaming,
   };
   return { node, errors };
@@ -1109,6 +1200,8 @@ export function refsOfNode(node: GenNode): { readonly repeat?: DataRef; readonly
   binding(node.when, `${at}.when`);
   binding(node.loading, `${at}.loading`);
   binding(node.error, `${at}.error`);
+  if (node.component === BLOCK) walk(node.props.params, `${at}.props.params`);
+  walk(node.at, `${at}.at`);
   for (const [event, handler] of Object.entries(node.on)) {
     if (handler?.params !== undefined) walk(handler.params, `${at}.on.${event}.params`);
   }
@@ -1364,6 +1457,8 @@ function refusal(
 ): GenError | undefined {
   const at = `nodes.${parent.id}.children`;
   const childEntry = catalog.components.get(child.component);
+  // The application's own component: its slots are the element props it takes, by any name.
+  if (catalog.trusted && parent.component === BLOCK && child.slot !== undefined) return undefined;
   const slot =
     child.slot === undefined
       ? undefined
@@ -1613,7 +1708,8 @@ export function buildTree(
     const own = repeat.reach;
     errors.push(...scopeErrors(uses.own, own, node.id));
     let inForm = reach.inForm;
-    if (node.on.submit !== undefined) {
+    // A view's field answers Enter: that is no form.
+    if (node.on.submit !== undefined && !(catalog.trusted && entry?.kind === "control")) {
       if (reach.inForm) {
         errors.push(
           genError(

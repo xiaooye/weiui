@@ -9,10 +9,10 @@
  */
 
 import type { Catalog } from "./catalog/catalog";
-import { evaluate, isComputed } from "./expr";
-import type { GenError, GenEvent, GenNode, JsonObject, JsonValue } from "./format";
+import { computeJson, isComputed } from "./expr";
+import type { GenError, GenEvent, GenNode, JsonObject } from "./format";
 import { genError } from "./format";
-import { defineOwn, isPlainObject } from "./json";
+import { defineOwn } from "./json";
 import { checkParams } from "./params";
 import type { Scope } from "./refs";
 
@@ -198,7 +198,7 @@ export function createActionDispatcher(options: ActionDispatcherOptions): Action
  * Parameters as the handler gets them: every expression in them computed where the user acted.
  * The top-level object is the parameters themselves, never an expression.
  */
-function computeParams(
+export function computeParams(
   params: JsonObject,
   data: JsonObject,
   where: DispatchWhere,
@@ -210,21 +210,11 @@ function computeParams(
     locale: where.locale ?? "en",
     ...(where.timeZone === undefined ? {} : { timeZone: where.timeZone }),
     maxString: catalog.limits.maxStringLength,
-  };
-  const compute = (value: JsonValue): JsonValue => {
-    if (isComputed(value)) return evaluate(value, context);
-    if (Array.isArray(value)) return value.map(compute);
-    if (isPlainObject(value)) {
-      const out: JsonObject = {};
-      for (const [key, item] of Object.entries(value))
-        defineOwn(out, key, compute(item as JsonValue));
-      return out;
-    }
-    return value;
+    ...(catalog.trusted ? { budget: Number.POSITIVE_INFINITY } : {}),
   };
   const out: JsonObject = {};
   for (const [key, value] of Object.entries(params)) {
-    const computed = compute(value);
+    const computed = computeJson(value, context);
     // A computed parameter that came to nothing is left out, as if not given.
     if (!(computed === null && isComputed(value))) defineOwn(out, key, computed);
   }

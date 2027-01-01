@@ -24,6 +24,7 @@ import {
   type ComponentPlan,
   classTemplate,
   type Expr,
+  eventDetail,
   exprType,
   isConfigurableVariant,
   isRef,
@@ -370,7 +371,8 @@ class PartPrinter {
       case "state":
         return `${this.state}.${value.name}`;
       case "call":
-        return `${this.controller}.${value.method}(${args(value.args)})`;
+        // An action given to it is a callback it calls (`placeDock`), as one given to `core` is.
+        return `${this.controller}.${value.method}(${value.args.map((arg) => this.expr(arg, { ...scope, event: false })).join(", ")})`;
       case "method":
         return `${this.controller}.${value.name}`;
       case "get":
@@ -420,9 +422,11 @@ class PartPrinter {
         // A snippet cannot be given as nothing on purpose: never cleared.
         if (value.cleared) return "false";
         const name = snippetName(value.name);
-        return this.sharedSlots.has(value.name)
+        const given = this.sharedSlots.has(value.name)
           ? `typeof ${name} === "function"`
           : `${name} !== undefined`;
+        // The consumer's own element in the part's place holds content of its own.
+        return this.takesChild && name === "children" ? `(child !== undefined || ${given})` : given;
       }
       case "attr":
         return `(${attributeVar(value.name)} ?? undefined)`;
@@ -436,12 +440,16 @@ class PartPrinter {
       case "index":
         return "item.index";
       case "emit": {
+        // In a listener it is told at once; elsewhere it is a function handed on.
+        const told = (detail = "") => {
+          const called = `${eventProp(value.event)}?.(${detail})`;
+          return scope.event ? called : `() => ${called}`;
+        };
         // With a detail, the event carries it.
-        if (value.detail !== undefined)
-          return `() => ${eventProp(value.event)}?.(${this.expr(value.detail, scope)})`;
+        if (value.detail !== undefined) return told(this.expr(value.detail, scope));
         // An event a callback option emits carries the callback's arguments.
         const payload = part.root ? this.payload(value.event) : undefined;
-        if (payload === undefined) return `() => ${eventProp(value.event)}?.()`;
+        if (payload === undefined) return told();
         return `(${payload.params.join(", ")}) => ${eventProp(value.event)}?.(${payload.names.join(", ")})`;
       }
       case "update": {
@@ -481,7 +489,8 @@ class PartPrinter {
       case "core":
         if (!this.types.exports(value.name)) this.fail(`@weiui/core exports no ${value.name}`);
         this.core(value.name);
-        return `${value.name}(${args(value.args)})`;
+        // An action given to a Core function is a callback it calls (`removeKeepingFocus`).
+        return `${value.name}(${value.args.map((arg) => this.expr(arg, { ...scope, event: false })).join(", ")})`;
       case "math": {
         const [a, b] = value.args.map(sub);
         if (value.op === "round") return `Math.round(${a})`;
@@ -550,28 +559,13 @@ class PartPrinter {
 
   /**
    * The parameter of an event the part emits with a detail (`emit("select", prop("value"))`), as
-   * written (`value: string`): named after the prop it is, else `detail`. `undefined` for none.
+   * written (`value: string`). `undefined` for none.
    */
   detail(event: string, imports: Imports = this.imports): string | undefined {
-    let found: Expr | undefined;
-    const visit = (value: unknown): void => {
-      if (found !== undefined || typeof value !== "object" || value === null) return;
-      if (Array.isArray(value)) {
-        for (const each of value) visit(each);
-        return;
-      }
-      const ref = value as { $?: string; event?: string; detail?: Expr };
-      if (ref.$ === "emit" && ref.event === event && ref.detail !== undefined) {
-        found = ref.detail;
-        return;
-      }
-      for (const each of Object.values(value)) visit(each);
-    };
-    visit(this.part.render);
-    if (found === undefined) return undefined;
-    const name = isRef(found) && found.$ === "prop" ? found.name : "detail";
-    const { text } = this.types.resolve(exprType(found, this.part, this.plan));
-    return `${name}: ${this.typeText(text, imports)}`;
+    const detail = eventDetail(this.part, event);
+    if (detail === undefined) return undefined;
+    const { text } = this.types.resolve(exprType(detail.of, this.part, this.plan));
+    return `${detail.name}: ${this.typeText(text, imports)}`;
   }
 
   /**
@@ -716,6 +710,21 @@ class PartPrinter {
     }
     const tag = this.forwardTag();
     const head = `${doc(part.description)}export interface ${part.name}Props`;
+    // A preset takes every prop of the part it gives some props of.
+    const preset = part.render.find(
+      (node): node is UseNode =>
+        typeof node === "object" && node.$ === "use" && node.preset === true,
+    );
+    if (preset !== undefined) {
+      types.add(`../${preset.part}/types.ts`, `${preset.part}Props`, true);
+      const given = [
+        ...part.props.map((prop) => prop.name),
+        ...Object.keys(preset.props ?? {}),
+        ...Object.keys(preset.slots ?? {}).map(snippetName),
+      ];
+      const names = [...new Set(given)].map((name) => JSON.stringify(name)).join(" | ");
+      return `${head} extends Omit<${preset.part}Props, ${names}> {\n${members.join("\n")}\n}`;
+    }
     // A part that renders no element of its own (only its content) takes no attributes.
     if (tag === undefined) return `${head} {\n${members.join("\n")}\n}`;
     types.add("svelte/elements", "SvelteHTMLElements", true);
@@ -898,17 +907,18 @@ class PartPrinter {
       // Escape asks the consumer first, through Core's content props (`PartPlan.asks`).
       const escapeAsk = node.own ? this.ask("escapeKey") : undefined;
       if (escapeAsk !== undefined) this.binding("page.svelte.ts", "askOnEscape");
+      const given = (node.args ?? []).map((arg) => this.expr(arg, scope)).join(", ");
       const args =
         escapeAsk === undefined
-          ? (node.args ?? []).map((arg) => this.expr(arg, scope)).join(", ")
-          : `{ onEscapeKeyDown: askOnEscape(${escapeAsk}) }`;
-      let given = `${this.controller}.${method}(${args})`;
+          ? given
+          : `{ ${given.slice(1, -1).trim()}${given === "" ? "" : ", "}onEscapeKeyDown: askOnEscape(${escapeAsk}) }`;
+      let dom = `${this.controller}.${method}(${args})`;
       if (node.validity !== undefined) {
         this.core("fieldValidityProps");
         const naming = node.validity.naming ? `, ${this.expr(node.validity.naming, scope)}` : "";
-        given = `fieldValidityProps(${given}, ${this.expr(node.validity.field, scope)}, ${this.expr(node.validity.invalid, scope)}${naming})`;
+        dom = `fieldValidityProps(${dom}, ${this.expr(node.validity.field, scope)}, ${this.expr(node.validity.invalid, scope)}${naming})`;
       }
-      const props = this.refused(node, scope, `partProps(${given}${own ? `, ${own}` : ""})`);
+      const props = this.refused(node, scope, `partProps(${dom}${own ? `, ${own}` : ""})`);
       if (node.own && part.when !== undefined && this.keepsItems)
         lines.push(`{...(${this.wrapped(part.when)} ? ${props} : { hidden: true })}`);
       else lines.push(`{...${props}}`);
@@ -1484,12 +1494,6 @@ class PartPrinter {
       this.binding("page.svelte.ts", "useScrollOutside");
       script.push(`useScrollOutside(${main}, () => ${ctrl}.${part.scrollOutside}(), ${openFn});`);
     }
-    if (part.focus?.followsHighlight && main && openFn) {
-      this.binding("page.svelte.ts", "useFocusFollowsHighlight");
-      script.push(
-        `useFocusFollowsHighlight(${shownFn}, ${main}, ${JSON.stringify(plan.component)}, () => ${this.state});`,
-      );
-    }
     if (part.layer !== undefined && main && openFn) {
       const layer = part.layer;
       const options: string[] = [];
@@ -1506,8 +1510,17 @@ class PartPrinter {
       if (layer.modal !== undefined) options.push(`modal: ${this.expr(layer.modal)}`);
       if (layer.lockScroll !== undefined)
         options.push(`lockScroll: ${this.expr(layer.lockScroll)}`);
-      if (layer.dismiss !== undefined)
-        options.push(`onDismiss: () => ${this.expr(layer.dismiss)}()`);
+      if (layer.dismiss !== undefined) {
+        // A close request of the browser's asks the consumer first, as an Escape does.
+        const ask = this.ask("escapeKey");
+        const close = `${this.expr(layer.dismiss)}()`;
+        if (ask !== undefined) this.binding("page.svelte.ts", "allowsEscape");
+        options.push(
+          ask === undefined
+            ? `onDismiss: () => ${close}`
+            : `onDismiss: () => { if (allowsEscape(${ask})) ${close}; }`,
+        );
+      }
       const layerFn = `() => ({ ${options.join(", ")} })`;
       // Core shows it; placed against nothing (a dialog, a drawer), through the function that
       // brings no placement with it.
@@ -1530,6 +1543,13 @@ class PartPrinter {
         this.binding("page.svelte.ts", "useOverlayLayer");
         script.push(`useOverlayLayer(${shownFn}, ${main}, ${layerFn}, ${show});`);
       }
+    }
+    // Once what had focus is noted, for it to go back there, and the content shows.
+    if (part.focus?.followsHighlight && main && openFn) {
+      this.binding("page.svelte.ts", "useFocusFollowsHighlight");
+      script.push(
+        `useFocusFollowsHighlight(${shownFn}, ${main}, ${JSON.stringify(plan.component)}, () => ${this.state});`,
+      );
     }
     if (part.documentKeys !== undefined) {
       this.binding("page.svelte.ts", "useDocumentKeys");
@@ -1581,8 +1601,9 @@ class PartPrinter {
     for (const effect of part.effects ?? []) {
       // What is done is done as a listener's work is: actions at once, a list in order.
       const done = this.expr(effect.run, { loop: new Set(), event: true });
-      // What gives back its undo is one expression; a list of steps is a block.
-      const run = done.includes(";\n") ? `{\n${done};\n}` : done;
+      // What gives back its undo is one call, whatever it is handed; a list of steps is a block.
+      const isCall = isRef(effect.run) && (effect.run.$ === "call" || effect.run.$ === "core");
+      const run = !isCall && done.includes(";\n") ? `{\n${done};\n}` : done;
       if (effect.while !== undefined) {
         this.binding("page.svelte.ts", "whileOn");
         script.push(`whileOn(() => ${this.expr(effect.while)}, () => ${run});`);
@@ -1612,6 +1633,9 @@ class PartPrinter {
         `$effect(() => ${camel(name)}Fragment());`,
       );
     }
+    // What its owner may call on what it binds (`bind:this`).
+    if (part.root)
+      for (const name of plan.exposes ?? []) script.push(`export const ${name} = ${ctrl}.${name};`);
 
     // Variant classes.
     const tables = Object.entries(part.variants).filter(
@@ -1664,7 +1688,13 @@ class PartPrinter {
         ]);
     } else {
       const wrap = part.when !== undefined && !this.keepsItems;
-      const body = this.nodes(part.render, wrap ? "  " : "", NO_SCOPE);
+      const [only] = part.render;
+      let body: string[];
+      if (part.host !== undefined && typeof only === "object" && only.$ === "el") {
+        this.binding("page.svelte.ts", "portal");
+        this.core("toastPlace");
+        body = [this.element(only, wrap ? "  " : "", NO_SCOPE, { attach: "portal(toastPlace)" })];
+      } else body = this.nodes(part.render, wrap ? "  " : "", NO_SCOPE);
       markup = wrap ? `{#if ${this.expr(part.when as Expr)}}\n${glue(body)}\n{/if}` : glue(body);
       if (this.keepsItems && part.when !== undefined)
         markup = glue([

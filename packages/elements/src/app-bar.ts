@@ -1,16 +1,16 @@
 // Generated from packages/core/src/blueprint/components/app-bar.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated d566fc17c1e1e181
+// @generated 4d0c745875743e3b
 import { defineVisual, put, type VisualFamily, WuiVisualElement } from "./runtime/visual.js";
 
 /** AppBar's plan, compiled: what the element writes on its root and its parts. */
 const family: VisualFamily = {
   t: "app-bar",
   k: ["brand", "nav", "link", "actions"],
-  p: { position: [2, "sticky"], color: [2, "surface"] },
+  p: { padding: [2], position: [2, "sticky"], color: [2, "surface"] },
   r: (node: HTMLElement, host: WuiAppBarElement) => {
     put(
       node,
-      ["wui-app-bar"],
+      ["wui-app-bar", (host.padding as unknown) === "none" ? "wui-p-0" : undefined],
       {
         "data-wui-component": "app-bar",
         "data-part": "root",
@@ -61,6 +61,12 @@ const family: VisualFamily = {
  */
 export class WuiAppBarElement extends WuiVisualElement {
   static override readonly family: VisualFamily = family;
+
+  /**
+   * `none`: it has no padding of its own, for content that brings its own. The `padding`
+   * attribute.
+   */
+  declare padding: "none" | undefined;
 
   /** How it stays on the page as it scrolls. The `position` attribute. Default: "sticky". */
   declare position: "static" | "sticky" | "fixed";

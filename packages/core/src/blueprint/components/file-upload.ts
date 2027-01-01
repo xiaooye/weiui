@@ -47,6 +47,7 @@ export const fileUpload = blueprint({
     disabled: asProp(),
     // Its `label`, else the `aria-label` written on it: the drop zone's name.
     label: from(dropzoneLabel),
+    hint: from(prop("hint")),
     labelledBy: from(attr("aria-labelledby")),
     describedBy: from(attr("aria-describedby")),
     files: asModel({ current: call("getFiles") }),
@@ -82,7 +83,10 @@ export const fileUpload = blueprint({
       },
       effects: [
         // The native input holds every file held, not only the last ones picked.
-        { follows: call("getFiles"), run: action("setFiles", element("input"), call("getFiles")) },
+        {
+          follows: call("getFiles"),
+          run: core("fillFileInput", element("input"), call("getFiles")),
+        },
         // The thumbnails of files that went are let go.
         { follows: call("getFiles"), run: call("releasePreviews") },
         // The form hears of each change, as of a native control's.
@@ -121,6 +125,8 @@ export const fileUpload = blueprint({
               children: [text(fallback(dropzoneLabel, string("fileUpload", "dropzone")))],
             }),
             when(defined(prop("hint")), [
+              // Between the two in the text as well, as in the name they make together.
+              " ",
               el("span", { class: ["wui-file-upload__hint"], children: [text(prop("hint"))] }),
             ]),
           ],

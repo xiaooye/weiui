@@ -58,12 +58,12 @@
     box-shadow: 0 0 0 2px var(--wui-color-warning);
   }
   .wui-timeline-item[data-color="danger"] .wui-timeline-item__dot {
-    background-color: var(--wui-color-danger);
-    box-shadow: 0 0 0 2px var(--wui-color-danger);
+    background-color: var(--wui-color-destructive);
+    box-shadow: 0 0 0 2px var(--wui-color-destructive);
   }
   .wui-timeline-item[data-color="info"] .wui-timeline-item__dot {
-    background-color: var(--wui-color-info);
-    box-shadow: 0 0 0 2px var(--wui-color-info);
+    background-color: var(--wui-color-primary);
+    box-shadow: 0 0 0 2px var(--wui-color-primary);
   }
   .wui-timeline-item[data-color="default"] .wui-timeline-item__dot {
     background-color: var(--wui-color-muted-foreground);

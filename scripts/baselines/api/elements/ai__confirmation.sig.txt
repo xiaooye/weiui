@@ -12,6 +12,7 @@ WuiConfirmationElement.initialFocus	initialFocus: "deny" | "approve"
 WuiConfirmationElement.presentation	presentation: "inline" | "dialog"
 WuiConfirmationElement.status	status: ConfirmationStatus
 WuiConfirmationElement.streaming	streaming: boolean
+WuiConfirmationElement.variant	variant: "framed" | "bare"
 WuiConfirmationEventMap	interface WuiConfirmationEventMap extends HTMLElementEventMap
 WuiConfirmationEventMap.approve	approve: CustomEvent<unknown>
 WuiConfirmationEventMap.deny	deny: CustomEvent<unknown>

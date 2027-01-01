@@ -26,7 +26,7 @@ pnpm add @weiui/css @weiui/tokens
 
 The default full bundle stays available, but applications that care about CSS parse/transfer cost can declare only the WeiUI surface they use.
 
-Create `weiui.config.json`:
+Create `weiui-css.config.json` (`weiui.config.json` is the CLI's own file, written by `weiui init`):
 
 ```json
 {
@@ -51,9 +51,11 @@ The config tooling is Node/build-time only and uses no browser runtime JavaScrip
 - preserve the canonical cascade-layer/source order;
 - fail closed on unknown keys or component names;
 - normalize duplicate/order-only config differences deterministically;
-- close element dependencies inferred from the real CSS selectors;
+- add what the chosen elements need beside them: a button's `spinner`, a date picker's `calendar`, the `popover` rules every overlay shares, the `sr-only` helper (listed in the command's output as `dependency_added_elements` and `dependency_added_a11y`);
 - include a config fingerprint and bundle-manifest provenance header;
 - never inline `@weiui/tokens`, so token/theme ownership stays explicit.
+
+The layout components (`Stack`, `Grid`, `Container`, `Divider`, `Spacer`, `AspectRatio`) are in the `layout` utility. Choose it with `@weiui/elements` too: it gives the custom elements their `display`.
 
 Programmatic build tooling is available from `@weiui/css/config`. `@weiui/css/bundle-manifest.json` exposes the generated public fragment catalog; consumers should select public IDs, not internal source paths.
 
@@ -126,8 +128,8 @@ WeiUI adapts by capability, with nothing to configure:
 - **Forced colors.** Every control keeps a border or outline, and states shown by a fill
   (checked, selected, pressed, current) use the system's `Highlight` / `HighlightText`.
 - **More contrast / less transparency.** `prefers-contrast: more` strengthens every border and
-  makes the focus ring solid; it and `prefers-reduced-transparency: reduce` make translucent
-  surfaces (toast, color picker) opaque.
+  makes the focus ring solid; it and `prefers-reduced-transparency: reduce` put the toast and the
+  color picker on the plain card color.
 - **Edges.** The app bar, bottom nav and toast region clear the safe-area insets; the sidebar is
   `100dvh` tall; scrollers keep their overscroll to themselves and their scrollbar gutter.
 

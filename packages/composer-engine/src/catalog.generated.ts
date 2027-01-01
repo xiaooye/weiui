@@ -176,6 +176,7 @@ export const render = {
     defaults: {
       variant: "solid",
       color: "primary",
+      shape: "box",
       fullWidth: false,
     },
   },
@@ -226,6 +227,7 @@ export const render = {
     },
     defaults: {
       size: "md",
+      variant: "field",
     },
   },
   Textarea: {
@@ -241,6 +243,7 @@ export const render = {
     },
     defaults: {
       size: "md",
+      variant: "field",
     },
   },
   Checkbox: {
@@ -351,7 +354,9 @@ export const render = {
       },
     },
     defaults: {
+      variant: "segmented",
       size: "md",
+      fullWidth: false,
     },
   },
   "ToggleGroup.item": {
@@ -367,11 +372,17 @@ export const render = {
         as: "defaultValue",
       },
     },
+    defaults: {
+      variant: "segmented",
+    },
   },
   "Tabs.list": {
     family: "Tabs",
     marker: "list",
     export: "TabsList",
+    defaults: {
+      overflow: "wrap",
+    },
   },
   "Tabs.trigger": {
     family: "Tabs",
@@ -553,6 +564,16 @@ export const render = {
     },
     wrapper: true,
   },
+  TimePicker: {
+    family: "TimePicker",
+    export: "TimePicker",
+    to: {
+      value: {
+        as: "defaultValue",
+      },
+    },
+    wrapper: true,
+  },
   Pagination: {
     family: "Pagination",
     export: "Pagination",
@@ -676,6 +697,9 @@ export const render = {
         as: "aria-label",
       },
     },
+    defaults: {
+      size: "md",
+    },
   },
   "Drawer.close": {
     family: "Drawer",
@@ -781,11 +805,18 @@ export const render = {
     family: "Menu",
     marker: "content",
     export: "MenuContent",
+    defaults: {
+      narrow: "popover",
+    },
   },
   "Menu.item": {
     family: "Menu",
     marker: "item",
     export: "MenuItem",
+    defaults: {
+      closeOnSelect: true,
+      color: "default",
+    },
   },
   "Menu.separator": {
     family: "Menu",
@@ -1109,6 +1140,9 @@ export const render = {
         slot: "details",
       },
     },
+    defaults: {
+      variant: "framed",
+    },
   },
   "Confirmation.approve": {
     family: "Confirmation",
@@ -1235,12 +1269,57 @@ export const render = {
   },
 } as const;
 export const excluded = {
+  AppShell:
+    "registry status stable: GenUI does not map it: it is the host's own page: its navigation, its bars and its player",
+  AppShellNotice:
+    "registry status stable: GenUI does not map it: it is what the host itself says, at the edge of its own page: use an Alert",
+  Collapse:
+    "registry status stable: GenUI does not map it: it opens by the application's own button: use an Accordion, whose headers open it",
+  CommentThread:
+    "registry status stable: GenUI does not map it: it draws the host's own comments, thousands of them, and asks it for more: a document is as long as what it says",
+  FeedCard:
+    "registry status stable: GenUI does not map it: a press anywhere on it, and its swipes, run the host's own handlers: use a Card that holds a Heading, a Text and Buttons, each of which says what its press does",
   GridItem:
     "registry status stable: GenUI does not map it: use the Grid child's own `layout.span` (columns and rows, 1–12), width, height and align for span, size and block-axis alignment. Native GridItem's explicit grid lines, named areas and independent justifySelf have no design mapping",
+  HeroCard:
+    "registry status stable: GenUI does not map it: it is what a host's own page opens with, over a picture the host brings: use a Card with a Heading, a Text and Buttons",
+  IconTile:
+    "registry status stable: GenUI does not map it: a mark the component draws: a document carries no icons",
+  Image:
+    "registry status stable: GenUI does not map it: the one picture a document gives is an Avatar's: this one's retry, badge and layer are the host's to answer",
+  List: "registry status stable: GenUI does not map it: its items are ListItems, which a document does not give: use a Stack of Cards",
+  ListGroup:
+    "registry status stable: GenUI does not map it: its items are ListItems, which a document does not give: use a Card with a Heading in its header",
+  ListItem:
+    "registry status stable: GenUI does not map it: a press anywhere on it, and its swipes, run the host's own handlers: use a Card that holds a Link or a Button, which says what its press does",
+  Lyrics:
+    "registry status stable: GenUI does not map it: it follows a player the application runs, which a document cannot name",
+  MediaBar:
+    "registry status stable: GenUI does not map it: it follows a player the application runs, which a document cannot name",
+  MediaViewer:
+    "registry status stable: GenUI does not map it: it covers the window with the host's own pictures: a document shows its one picture in an Avatar",
+  PagedText:
+    "registry status stable: GenUI does not map it: it reads the host's own book, chapter by chapter: a document is as long as what it says",
+  PlayingMark:
+    "registry status stable: GenUI does not map it: it says what the application's player plays",
+  PosterCard:
+    "registry status stable: GenUI does not map it: a press anywhere on it runs the host's own handler: use a Card that holds a Heading and a Button, which says what its press does",
   PromptTrigger:
     "registry status preview: GenUI does not map it: it wraps a PromptInput and takes a list of trigger definitions (`triggers`: `char`, `kind`, `label`, `startOfInput`, `allowSpaces`, its `items`, a `filter` function), and the registry gives no part for one definition: PromptTrigger's parts are popup, listbox, item, itemLabel, itemDescription and status, PromptInput's root, textarea, hint, toolbar and submit. It needs a registry part `trigger` of PromptTrigger (fields char, kind, label, startOfInput, allowSpaces; holding its `item` parts)",
+  Prose:
+    "registry status stable: GenUI does not map it: it sets plain HTML (paragraphs, headings, lists), which a document does not give: use Heading and Text in a Stack",
+  ReaderProgress:
+    "registry status stable: GenUI does not map it: it is the foot of the host's own reader: use a ProgressBar",
+  ScrollArea:
+    "registry status stable: GenUI does not map it: what scrolls is the host's own page, or a part of it: a document is as long as what it says",
+  Shelf:
+    "registry status stable: GenUI does not map it: it draws each of its entries with a function of the host's, which a document does not give: use a Grid of Cards",
+  Sparkline:
+    "registry status stable: GenUI does not map it: use a Chart, whose data a document gives in rows",
   StackItem:
     "registry status stable: GenUI does not map it: use the Stack child's own `layout.width`, `layout.height` and `layout.align` for fill, hug, bounded size and cross-axis alignment. Native StackItem's independent grow, shrink, basis and other alignSelf values have no design mapping",
+  VirtualList:
+    "registry status stable: GenUI does not map it: it draws each of its rows with a function of the host's, which a document does not give: use a Stack of Cards",
 } as const;
 /** Where React, Vue and Svelte export a family, when not from their root entry. */
 export const modules = {

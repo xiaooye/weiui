@@ -4,7 +4,8 @@ import { ArrowRight, Check, ChevronRight, Copy } from "@weiui/icons/react";
 import { Button, Heading } from "@weiui/react";
 import NextLink from "next/link";
 import { useState } from "react";
-import { useLocalizedHref, useMessages } from "../../i18n/client";
+import { useLocale, useLocalizedHref } from "../../i18n/client";
+import { homeMessages } from "../../i18n/home";
 import { siteConfig } from "../../lib/site-config";
 import { LayerStack } from "./LayerStack";
 
@@ -12,7 +13,7 @@ const command = `pnpm add ${packageName}`;
 
 export function Hero() {
   const localized = useLocalizedHref();
-  const t = useMessages().home.hero;
+  const t = homeMessages(useLocale()).hero;
   const [copied, setCopied] = useState(false);
   const copy = async () => {
     try {

@@ -19,13 +19,15 @@ interface Kept {
    * as parts come or go (a splitter's sizes, its panels arriving after it).
    */
   readonly first: Set<string>;
+  /** The models Core starts again as something becomes true, where it is true. */
+  readonly renewed: Set<string>;
 }
 
 const kept = new WeakMap<State, Kept>();
 const of = (s: State): Kept => {
   let k = kept.get(s);
   if (!k) {
-    k = { fresh: false, shown: new Map(), first: new Set() };
+    k = { fresh: false, shown: new Map(), first: new Set(), renewed: new Set() };
     kept.set(s, k);
   }
   return k;
@@ -135,6 +137,14 @@ export const binding: Binding = {
     first.clear();
   },
   b(s) {
+    const { renewed } = of(s);
+    for (const [name, model] of Object.entries(s.f.models ?? {})) {
+      if (!model[4] || s.c === undefined) continue;
+      const now = Boolean(model[4](new X(s, s.r)));
+      if (now && !renewed.has(name)) s.H.delete(name);
+      if (now) renewed.add(name);
+      else renewed.delete(name);
+    }
     for (const name of Object.keys(s.f.models ?? {}))
       if (!s.L.has(name) && !s.H.has(name)) {
         const value = mv(s, name);

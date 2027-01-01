@@ -22,6 +22,7 @@ import {
   get,
   item,
   list,
+  method,
   not,
   omit,
   preventDefault,
@@ -170,7 +171,12 @@ export const multiSelect = blueprint({
             "Called when a press lands outside the list and the multi-select control. Call `event.preventDefault()` to keep it open.",
         },
       },
-      layer: { anchor: element("trigger"), offset: 4, matchWidth: true },
+      layer: {
+        anchor: element("trigger"),
+        offset: 4,
+        matchWidth: true,
+        dismiss: method("close"),
+      },
       // The loading status is rendered empty, and says its words a frame later.
       effects: [
         {

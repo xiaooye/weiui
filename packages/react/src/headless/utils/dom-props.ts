@@ -9,6 +9,8 @@ const EVENT_PROPS: Readonly<Record<string, string>> = {
   animationend: "onAnimationEnd",
   beforeinput: "onBeforeInput",
   blur: "onBlur",
+  // React gives a file input no `cancel` as it bubbles, only as it is captured.
+  cancel: "onCancelCapture",
   change: "onChange",
   click: "onClick",
   compositionend: "onCompositionEnd",
@@ -23,6 +25,7 @@ const EVENT_PROPS: Readonly<Record<string, string>> = {
   dragover: "onDragOver",
   dragstart: "onDragStart",
   drop: "onDrop",
+  error: "onError",
   focus: "onFocus",
   // React has no focusin/focusout props: its onFocus and onBlur bubble, as focusin and focusout do.
   focusin: "onFocus",
@@ -31,6 +34,7 @@ const EVENT_PROPS: Readonly<Record<string, string>> = {
   invalid: "onInvalid",
   keydown: "onKeyDown",
   keyup: "onKeyUp",
+  load: "onLoad",
   mousedown: "onMouseDown",
   mouseenter: "onMouseEnter",
   mouseleave: "onMouseLeave",
@@ -66,6 +70,7 @@ const ATTRIBUTE_PROPS: Readonly<Record<string, string>> = {
   colspan: "colSpan",
   contenteditable: "contentEditable",
   enterkeyhint: "enterKeyHint",
+  fetchpriority: "fetchPriority",
   for: "htmlFor",
   inputmode: "inputMode",
   maxlength: "maxLength",
@@ -74,6 +79,7 @@ const ATTRIBUTE_PROPS: Readonly<Record<string, string>> = {
   readonly: "readOnly",
   rowspan: "rowSpan",
   spellcheck: "spellCheck",
+  srcset: "srcSet",
   tabindex: "tabIndex",
 };
 
@@ -91,6 +97,10 @@ export function composeHandlers(own: Handler | undefined, core: WeiEventHandler)
     if (!event.defaultPrevented) core(event);
   };
 }
+
+// A context trigger can share a tab's button. Only its defaults yield to the tab, never
+// attributes supplied by the owner of either part. Keep provenance off the DOM.
+export const contextDefaults = /* @__PURE__ */ new WeakMap<Handler, [string, unknown][]>();
 
 /** Core writes a style's properties as CSS does (`inset-inline-start`); React wants them camel-cased. */
 function reactStyle(style: NonNullable<WeiDOMProps["style"]>): Record<string, unknown> {
@@ -115,8 +125,8 @@ function reactStyle(style: NonNullable<WeiDOMProps["style"]>): Record<string, un
  */
 export function domProps<Own extends object = object>(dom: WeiDOMProps, own?: Own): Own {
   const props: Record<string, unknown> = {};
-  for (const [name, value] of Object.entries(dom.attributes ?? {}))
-    props[ATTRIBUTE_PROPS[name] ?? name] = value ?? undefined;
+  const attributes = Object.entries(dom.attributes ?? {});
+  for (const [name, value] of attributes) props[ATTRIBUTE_PROPS[name] ?? name] = value ?? undefined;
   for (const [name, value] of Object.entries(own ?? {}))
     if (value !== undefined || !(name in props)) props[name] = value;
   for (const [name, handler] of Object.entries(dom.listeners ?? {})) {
@@ -124,6 +134,21 @@ export function domProps<Own extends object = object>(dom: WeiDOMProps, own?: Ow
     // A listener this table does not know would be a behavior silently lost.
     if (prop === undefined) throw new Error(`No React prop is known for Core's "${name}" listener`);
     props[prop] = composeHandlers(props[prop] as Handler | undefined, handler);
+  }
+  const handler = props.onContextMenu as Handler | undefined;
+  if (handler && dom.attributes) {
+    const { "data-wui-component": component, "data-part": part } = dom.attributes;
+    if (component === "menu" && part === "contextTrigger") {
+      // Core supplies just the component, part, state and ID here.
+      const passed = own as Record<string, unknown> | undefined;
+      contextDefaults.set(
+        handler,
+        attributes.filter(([name]) => passed?.[name] === undefined),
+      );
+    } else if (component === "tabs" && part === "trigger") {
+      for (const [name, value] of contextDefaults.get(handler) ?? [])
+        if (props[name] === value) props[name] = dom.attributes[name];
+    }
   }
   if (dom.style) props.style = { ...(props.style as object | undefined), ...reactStyle(dom.style) };
   return props as Own;

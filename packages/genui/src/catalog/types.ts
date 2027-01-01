@@ -37,7 +37,11 @@ export type PropType =
    * A date picker's value: one calendar date (`"2026-03-01"`), or a range of two
    * (`{ "start": "2026-03-01", "end": "2026-03-07" }`, start not after end), as its `mode` says.
    */
-  | { readonly type: "dateOrRange" };
+  | { readonly type: "dateOrRange" }
+  /** One of several types, in a view's catalog only (a width in pixels or as a CSS length). */
+  | { readonly type: "union"; readonly of: readonly PropType[] }
+  /** Any JSON, in a view's catalog only (a Block's parameters). */
+  | { readonly type: "json" };
 
 export interface PropDef {
   readonly type: PropType;

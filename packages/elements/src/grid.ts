@@ -1,6 +1,15 @@
 // Generated from packages/core/src/blueprint/components/grid.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 2ab6659b28962720
-import { cssValue, gridTracks } from "@weiui/core/dom";
+// @generated b062c18f51d89090
+import {
+  atGap,
+  atInset,
+  atSizes,
+  atTracks,
+  atValue,
+  cssValue,
+  type GridAt,
+  type SpacingInset,
+} from "@weiui/core";
 import { defineVisual, put, type VisualFamily, WuiVisualElement } from "./runtime/visual.js";
 
 /** Grid's plan, compiled: what the element writes on its root and its parts. */
@@ -19,19 +28,29 @@ const family: VisualFamily = {
     gap: [4],
     rowGap: [4],
     columnGap: [4],
+    paddingInline: [12],
+    paddingBlock: [12],
     justifyItems: [2],
     alignItems: [2],
     justifyContent: [2],
     alignContent: [2],
+    at: [16],
     inline: [1],
   },
   r: (node: HTMLElement, host: WuiGridElement) => {
     put(
       node,
-      ["wui-grid"],
+      [
+        "wui-grid",
+        host.columns !== undefined || host.templateColumns !== undefined
+          ? "wui-grid--columns"
+          : undefined,
+        host.rows !== undefined || host.templateRows !== undefined ? "wui-grid--rows" : undefined,
+      ],
       {
         "data-wui-component": "grid",
         "data-part": "root",
+        "data-at": atSizes(host.at),
         "data-auto-flow": host.autoFlow,
         "data-gap": host.gap,
         "data-row-gap": host.rowGap,
@@ -44,11 +63,18 @@ const family: VisualFamily = {
       },
       {},
       {
-        "grid-template-columns": gridTracks(host.templateColumns, host.columns),
-        "grid-template-rows": gridTracks(host.templateRows, host.rows),
+        "grid-template-columns": atTracks(host.at, "columns", host.templateColumns, host.columns),
+        "grid-template-rows": atTracks(host.at, "rows", host.templateRows, host.rows),
         "grid-template-areas": cssValue(host.templateAreas),
         "grid-auto-columns": cssValue(host.autoColumns),
         "grid-auto-rows": cssValue(host.autoRows),
+        "padding-inline": atInset(host.at, "paddingInline", host.paddingInline),
+        "padding-block": atInset(host.at, "paddingBlock", host.paddingBlock),
+        "row-gap": atGap(host.at, "rowGap", host.rowGap, host.gap),
+        "column-gap": atGap(host.at, "columnGap", host.columnGap, host.gap),
+        "justify-items": atValue(host.at, "justifyItems", host.justifyItems, "normal"),
+        "align-items": atValue(host.at, "alignItems", host.alignItems, "normal"),
+        "justify-content": atValue(host.at, "justifyContent", host.justifyContent, "normal"),
       },
     );
   },
@@ -194,6 +220,20 @@ export class WuiGridElement extends WuiVisualElement {
     | undefined;
 
   /**
+   * The room between its edges and its items, CSS `padding-inline`: a step of the spacing scale
+   * for both sides, or two for its start and its end (`[5, 2.5]`; as an attribute, `"5 2.5"`).
+   * The `padding-inline` attribute.
+   */
+  declare paddingInline: SpacingInset | undefined;
+
+  /**
+   * The room between its edges and its items, CSS `padding-block`: a step of the spacing scale
+   * for both sides, or two for its top and its bottom (`[5, 2.5]`; as an attribute, `"5 2.5"`).
+   * The `padding-block` attribute.
+   */
+  declare paddingBlock: SpacingInset | undefined;
+
+  /**
    * Where each item sits in its area along the inline axis (a row), CSS `justify-items`; a
    * `GridItem`'s `justifySelf` overrides it. `start` / `end` follow the writing direction. Unset:
    * `normal` (stretched). The `justify-items` attribute.
@@ -260,6 +300,16 @@ export class WuiGridElement extends WuiVisualElement {
     | "space-around"
     | "space-evenly"
     | undefined;
+
+  /**
+   * Its props by the size of the room it stands in (the shell's content or pane, a dialog, a
+   * drawer, or `data-wui-room`; the window outside them): `xs` from 400px, `sm` 640, `md` 768,
+   * `lg` 1024, `xl` 1280, `2xl` 1536, `3xl` 2048. A size applies from its width up; what it
+   * leaves unset comes from the next smaller one, then from the component's own props. It may set
+   * the columns and their template, `templateRows`, the gaps, the paddings, `justifyItems`,
+   * `alignItems` and `justifyContent`. The `at` attribute, as JSON.
+   */
+  declare at: GridAt | undefined;
 
   /**
    * Whether it lays out inline with the text around it, CSS `display: inline-grid`, rather than

@@ -60,8 +60,8 @@
     block-size: 1rem;
     padding-inline: 4px;
     border-radius: 8px;
-    background-color: var(--wui-color-danger);
-    color: var(--wui-color-on-danger, #fff);
+    background-color: var(--wui-color-destructive);
+    color: var(--wui-color-destructive-foreground);
     font-size: 10px;
     font-weight: var(--wui-font-weight-semibold);
     display: inline-flex;

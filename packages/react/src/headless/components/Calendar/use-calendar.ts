@@ -24,7 +24,7 @@ export interface UseCalendarOptions {
   /** The chosen span, when the owner holds it, in range mode. */
   range?: CalendarRange;
   /** Called with a span once both of its ends are chosen. */
-  onRangeChange?: (range: [Date, Date]) => void;
+  onRangeChange?: (range: CalendarRange) => void;
   min?: Date;
   max?: Date;
   isDateDisabled?: (date: Date) => boolean;
@@ -37,6 +37,10 @@ export interface UseCalendarOptions {
   label?: string;
   /** The first and the last year the year choice offers. */
   yearRange?: readonly [number, number];
+  /** "month": the grid has the twelve months of a year. @default "day" */
+  granularity?: "day" | "month";
+  /** A span may have one end only, the other `null`: the first choice is reported at once. */
+  openEnded?: boolean;
   /** The header offers the month and the year as two choices instead of a title. */
   monthChoice?: boolean;
   /** Focus goes to the chosen day (or today) once the calendar is first rendered. */
@@ -57,12 +61,14 @@ export function useCalendar(options: UseCalendarOptions): CalendarController {
       id: options.id ?? generatedId,
       defaultValue: options.defaultValue,
       autoFocus: options.autoFocus,
+      granularity: () => latest.current.granularity ?? "day",
       mode: () => latest.current.mode ?? "single",
       // A `null` from an owner who meant no value has always left the calendar to itself.
       value: () => latest.current.value ?? undefined,
       onValueChange: (date) => latest.current.onValueChange?.(date),
       range: () => latest.current.range,
-      onRangeChange: ([start, end]) => latest.current.onRangeChange?.([start, end]),
+      onRangeChange: (range) => latest.current.onRangeChange?.(range),
+      openEnded: () => latest.current.openEnded ?? false,
       min: () => latest.current.min,
       max: () => latest.current.max,
       isDateDisabled: (date) => latest.current.isDateDisabled?.(date) ?? false,

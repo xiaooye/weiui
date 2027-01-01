@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { type Block, createStreamingTextController, type StreamingTextOptions } from "../../ai";
-import { sentencesOf } from "../../ai/conversation/plain-text";
 import { resetDiagnostics } from "../../diagnostics";
+import { sentencesOf } from "../../sentences";
 import { fakeClock, manualFrames, recordingAnnouncer } from "./helpers";
 
 function setup(options: Partial<StreamingTextOptions> = {}) {

@@ -1,14 +1,6 @@
 import { publicModule } from "@weiui/core/distribution";
 import { anatomies } from "./anatomy.generated.js";
-import {
-  cssText,
-  dayOf,
-  hasFamily,
-  markupOf,
-  moduleOf,
-  reactStyle,
-  slotNames,
-} from "./bindings.js";
+import { cssText, dayOf, hasFamily, markupOf, moduleOf, slotNames } from "./bindings.js";
 import { DocumentError, type Issue } from "./document.js";
 import { pageOf } from "./markup.generated.js";
 import type { Json, PlanChild, PlanNode, Runtime } from "./plan.js";
@@ -88,15 +80,33 @@ function jsx(plan: PlanNode, target: Exclude<Runtime, "elements">): string {
       ? list.map((each) => child(each, indent, true)).join("")
       : `\n${list.map((each) => child(each, `${indent}  `, false)).join("\n")}\n${indent}`;
 
-  /** A plan's style as the runtime writes it on an element: React's object, else CSS text. */
-  const styled = (style: Readonly<Record<string, string>>) =>
-    target === "react" ? ` style={${expression(reactStyle(style))}}` : ` style="${cssText(style)}"`;
+  /** A plan's style as Vue and Svelte write it on an element. React's code has none: see `boxed`. */
+  const styled = (style: Readonly<Record<string, string>>) => ` style="${cssText(style)}"`;
+
+  /**
+   * React: the node with its box as props, its own and those of the item around it, on the node's
+   * element (`asChild`) where its component passes it on, else on one of the item's own.
+   */
+  function boxed(node: PlanNode, indent: string, flat: boolean): string {
+    const { item, own: given = {} } = node.box ?? {};
+    const inner = { ...node, props: { ...given, ...node.props } };
+    if (item === undefined) return own(inner, indent, flat, "", "");
+    used.get(target)?.add(item.component);
+    const attrs = `${node.wrapper ? "" : " asChild"}${Object.entries(item.props)
+      .map(([key, value]) => attribute(target, key, value))
+      .join("")}`;
+    const [open, close] = [`<${item.component}${attrs}>`, `</${item.component}>`];
+    return flat
+      ? `${open}${own(inner, "", true, "", "")}${close}`
+      : `${indent}${open}\n${own(inner, `${indent}  `, false, "", "")}\n${indent}${close}`;
+  }
 
   /**
    * A node, with its style on it; or, for a node whose component has no box that takes it
    * (`wrapper`), inside a `<div>` with the style, as GenUI's canvas draws it.
    */
   function element(node: PlanNode, indent: string, flat: boolean, spread = ""): string {
+    if (target === "react") return boxed(node, indent, flat);
     if (node.style === undefined) return own(node, indent, flat, spread, "");
     if (!node.wrapper) return own(node, indent, flat, spread, styled(node.style));
     const open = `<div${styled(node.style)}>`;
@@ -117,7 +127,7 @@ function jsx(plan: PlanNode, target: Exclude<Runtime, "elements">): string {
     if (!TAG.test(name)) throw new Error(`Invalid component: ${name}`);
     const unit = moduleOf(target, node.family);
     used.set(unit, (used.get(unit) ?? new Set()).add(name));
-    let attrs = `${spread}${Object.entries(node.props)
+    let attrs = `${spread}${Object.entries({ ...node.props, ...node.host })
       .map(([key, value]) => attribute(target, key, value))
       .join("")}${style}`;
     const inner: string[] = [];
@@ -238,6 +248,17 @@ export function exportIssues(plan: PlanNode, target: Runtime): Issue[] {
         allowed,
       });
     }
+    // React's code has no style: a box no prop says is said here, not written as one.
+    if (target === "react")
+      for (const { path, message, hint } of each.box?.problems ?? [])
+        issues.push({
+          code: "invalid-layout",
+          path: `nodes.${each.id}.layout.${path}`,
+          ...(each.id === undefined ? {} : { nodeId: each.id }),
+          message,
+          hint,
+          severity: "error",
+        });
     for (const list of Object.values(each.slots ?? {})) list.forEach(visit);
     each.children.forEach(visit);
   };

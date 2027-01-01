@@ -1,0 +1,3 @@
+WuiPagedTextElement	value
+WuiPagedTextEventMap	type
+definePagedText	value

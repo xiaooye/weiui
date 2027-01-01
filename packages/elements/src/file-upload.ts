@@ -1,16 +1,17 @@
 // Generated from packages/core/src/blueprint/components/file-upload.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 73c4fbcaadec461c
+// @generated 4fff912acdaf436f
 import {
   announceFormValue,
   type FileRejection,
   fieldValidityProps,
   fileNames,
   fileUploadStrings,
+  fillFileInput,
   formFieldInvalid,
   keyedEntries,
 } from "@weiui/core";
 import { createFileUploadController } from "@weiui/core/controllers";
-import { openFilePicker, setFiles } from "./runtime/actions.js";
+import { openFilePicker } from "./runtime/actions.js";
 import { checks } from "./runtime/checks.js";
 import { ctx } from "./runtime/context.js";
 import { dispose } from "./runtime/dispose.js";
@@ -113,16 +114,17 @@ const family: Family = {
                 },
               );
               if (x.p("hint") !== undefined) {
+                lit(x, pl, "8", " ");
                 el(
                   x,
                   pl,
-                  "8",
+                  "9",
                   { m: ["span"] },
                   (node: Element) => {
                     w(x, node, undefined, ["wui-file-upload__hint"]);
                   },
                   (pl: Place) => {
-                    text(x, pl, "9", x.p("hint"));
+                    text(x, pl, "10", x.p("hint"));
                   },
                 );
               } else {
@@ -133,7 +135,7 @@ const family: Family = {
             el(
               x,
               pl,
-              "11",
+              "12",
               {
                 m: ["div", "list"],
                 q: [
@@ -154,7 +156,7 @@ const family: Family = {
                     el(
                       x1,
                       pl,
-                      `${k}.${k1}.13`,
+                      `${k}.${k1}.14`,
                       {
                         m: ["div", "item"],
                         q: [
@@ -176,7 +178,7 @@ const family: Family = {
                           x1.c.getPreviewUrl?.((it(x1, "entry") as unknown as Dyn)?.index) !==
                           undefined
                         ) {
-                          el(x1, pl, `${k}.${k1}.15`, { m: ["img"] }, (node: Element) => {
+                          el(x1, pl, `${k}.${k1}.16`, { m: ["img"] }, (node: Element) => {
                             w(x1, node, undefined, ["wui-file-upload__thumb"], {
                               a: {
                                 src: x1.c.getPreviewUrl?.(
@@ -192,7 +194,7 @@ const family: Family = {
                         el(
                           x1,
                           pl,
-                          `${k}.${k1}.16`,
+                          `${k}.${k1}.17`,
                           {
                             m: ["div"],
                             q: [
@@ -207,7 +209,7 @@ const family: Family = {
                             el(
                               x1,
                               pl,
-                              `${k}.${k1}.17`,
+                              `${k}.${k1}.18`,
                               { m: ["span"] },
                               (node: Element) => {
                                 w(x1, node, undefined, ["wui-file-upload__file-name"]);
@@ -216,7 +218,7 @@ const family: Family = {
                                 text(
                                   x1,
                                   pl,
-                                  `${k}.${k1}.18`,
+                                  `${k}.${k1}.19`,
                                   ((it(x1, "entry") as unknown as Dyn)?.item as unknown as Dyn)
                                     ?.name,
                                 );
@@ -229,7 +231,7 @@ const family: Family = {
                               el(
                                 x1,
                                 pl,
-                                `${k}.${k1}.20`,
+                                `${k}.${k1}.21`,
                                 { m: ["div", "progress"], q: [["div", "progress-bar"]] },
                                 (node: Element) => {
                                   w(
@@ -248,7 +250,7 @@ const family: Family = {
                                   el(
                                     x1,
                                     pl,
-                                    `${k}.${k1}.21`,
+                                    `${k}.${k1}.22`,
                                     { m: ["div", "progress-bar"] },
                                     (node: Element) => {
                                       w(
@@ -276,7 +278,7 @@ const family: Family = {
                         el(
                           x1,
                           pl,
-                          `${k}.${k1}.22`,
+                          `${k}.${k1}.23`,
                           { m: ["button", "remove"] },
                           (node: Element) => {
                             w(
@@ -287,14 +289,14 @@ const family: Family = {
                             );
                           },
                           (pl: Place) => {
-                            lit(x1, pl, `${k}.${k1}.23`, "×");
+                            lit(x1, pl, `${k}.${k1}.24`, "×");
                           },
                         );
                       },
                     );
                   }
                 };
-                each1(x, pl, "12", keyedEntries(x.c.getFiles?.() as never));
+                each1(x, pl, "13", keyedEntries(x.c.getFiles?.() as never));
               },
             );
           } else {
@@ -310,7 +312,7 @@ const family: Family = {
             el(
               x,
               pl,
-              "25",
+              "26",
               { m: ["div", "errors"] },
               (node: Element) => {
                 w(x, node, x.c.getErrorsProps?.(), ["wui-file-upload__errors"]);
@@ -323,7 +325,7 @@ const family: Family = {
                     el(
                       x2,
                       pl,
-                      `${k}.${k2}.27`,
+                      `${k}.${k2}.28`,
                       { m: ["div"] },
                       (node: Element) => {
                         w(x2, node, undefined, ["wui-file-upload__error"]);
@@ -332,14 +334,14 @@ const family: Family = {
                         text(
                           x2,
                           pl,
-                          `${k}.${k2}.28`,
+                          `${k}.${k2}.29`,
                           ((it(x2, "entry") as unknown as Dyn)?.item as unknown as Dyn)?.message,
                         );
                       },
                     );
                   }
                 };
-                each2(x, pl, "26", keyedEntries(x.c.getState?.().rejections as never));
+                each2(x, pl, "27", keyedEntries(x.c.getState?.().rejections as never));
               },
             );
           } else {
@@ -375,7 +377,7 @@ const family: Family = {
         [
           {
             f: (x: X) => x.c.getFiles?.(),
-            run: (x: X) => setFiles(x.ref("input"), x.c.getFiles?.()),
+            run: (x: X) => fillFileInput(x.ref("input") as never, x.c.getFiles?.() as never),
           },
           { f: (x: X) => x.c.getFiles?.(), run: (x: X) => x.c.releasePreviews?.() },
           {
@@ -408,6 +410,7 @@ const family: Family = {
       maxFiles: () => x.p("maxFiles"),
       disabled: () => x.p("disabled"),
       label: () => x.p("label") ?? attr(x, "aria-label"),
+      hint: () => x.p("hint"),
       labelledBy: () => attr(x, "aria-labelledby"),
       describedBy: () => attr(x, "aria-describedby"),
       files: () => ov(x.s, "files"),

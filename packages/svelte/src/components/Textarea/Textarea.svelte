@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/textarea.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated e3b8ee60e06cb3e3 -->
+<!-- @generated 4505d9e65259586e -->
 <script lang="ts">
 import { createTextareaController } from "@weiui/core";
 import { useConfig } from "../../binding/config.svelte.ts";
@@ -22,7 +22,10 @@ let {
   disabled,
   showCount = false,
   size: explicitSize,
+  variant: explicitVariant,
   onValueChange,
+  onEnter,
+  onEscape,
   "aria-describedby": ariaDescribedbyAttribute,
   class: className,
   style,
@@ -31,6 +34,9 @@ let {
 const env = useConfig();
 const size = $derived(
   explicitSize === undefined ? (env().defaults?.Textarea?.size ?? "md") : explicitSize,
+);
+const variant = $derived(
+  explicitVariant === undefined ? (env().defaults?.Textarea?.variant ?? "field") : explicitVariant,
 );
 const fieldContext = FieldContext.optional();
 let textareaElement: HTMLElement | null = $state(null);
@@ -51,6 +57,8 @@ const binding = bindController(() =>
     invalid: () => invalid,
     disabled: () => disabled,
     field: () => fieldContext?.controller,
+    onEnter: onEnter !== undefined ? (value: string) => onEnter?.(value) : undefined,
+    onEscape: onEscape !== undefined ? (value: string) => onEscape?.(value) : undefined,
     locale: () => env().locale,
     strings: () => env().strings?.textarea,
   }),
@@ -73,7 +81,10 @@ useMeasure(() => textareaElement, "contentHeight", {
   }),
 });
 /** The classes of its variants, by prop and value. */
-const variants = { size: { sm: "wui-input--sm", md: "", lg: "wui-input--lg" } } as const;
+const variants = {
+  size: { sm: "wui-input--sm", md: "", lg: "wui-input--lg" },
+  variant: { field: "", bare: "wui-input--bare" },
+} as const;
 </script>
 
 {#if showCount}
@@ -95,6 +106,7 @@ const variants = { size: { sm: "wui-input--sm", md: "", lg: "wui-input--lg" } } 
         "wui-input",
         showCount && "wui-textarea--with-count",
         variants.size[size],
+        variants.variant[variant],
       ]}
       {@attach diagnosed({"label":"Textarea","visible":"Textarea"})}
     ></textarea><span {...partProps(binding.controller.getCountProps())} class="wui-textarea__count">
@@ -116,6 +128,7 @@ const variants = { size: { sm: "wui-input--sm", md: "", lg: "wui-input--lg" } } 
       "wui-input",
       showCount && "wui-textarea--with-count",
       variants.size[size],
+      variants.variant[variant],
       className,
     ]}
     {@attach diagnosed({"label":"Textarea","visible":"Textarea"})}

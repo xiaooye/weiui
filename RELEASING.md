@@ -29,8 +29,14 @@ Use the [compatibility boundaries](VERSIONING.md#01x-compatibility-and-release-d
 
 1. A pull request with a user-visible change adds a changeset: `pnpm changeset`, choose `@wx-dev/ui`, `patch` / `minor` / `major`, and one or two sentences for the changelog. (The `@weiui/*` packages are ignored: name `@wx-dev/ui` even for a CLI or MCP change.)
 2. Merged to `main`, the Publish workflow updates the "chore: version packages" pull request. Check its version and changelog.
-3. Merge the reviewed version PR. CI builds and validates the packages on Linux and Windows and runs all browser shards. The successful main run supplies its Linux archives to `publish.yml`. Publishing requires a version change relative to the first parent and no pending changesets. The workflow uses npm trusted publishing with provenance. Stable versions use `latest` and prereleases use `next`.
+3. Merge the reviewed version PR. CI builds and validates the packages on Linux and Windows and runs all browser shards or accepts their report for identical inputs. The successful main run supplies its Linux archives to `publish.yml`. The workflow publishes when the revision has no pending changesets and npm lacks its version of any of the three packages. It uses npm trusted publishing with provenance. Stable versions use `latest` and prereleases use `next`.
 4. Check all three npm versions and the GitHub Release at `@wx-dev/ui@<version>`. After verifying the registry's SHA-512 integrity and distribution tags, the workflow attaches the archives and `SHA256SUMS` to the release. A conflicting tag, draft or asset needs review. A rerun uses the source run's archives while they remain available for 14 days.
+
+Later commits on `main` do not hold back a release. The workflow checks out, publishes and tags the revision that passed CI, even if `main` has moved on. npm's provenance names the newest `main` commit when the Publish run started, so the release tag is the record of the source.
+
+If the version commit fails CI, fix it in a pull request without a changeset: the next successful `main` run publishes that version. A fix with a changeset goes into the next version instead, and the failed one is never published.
+
+Several revisions can carry the same unpublished version. They publish one at a time and the first one wins. The workflow refuses to finish a partial release from a different build or to publish below the newest version on npm. If a release job stops halfway, use **Re-run failed jobs** on that same Publish run.
 
 Prereleases: `pnpm changeset pre enter next`, release as above (versions `x.y.z-next.n` on the `next` tag), `pnpm changeset pre exit` before the stable release.
 

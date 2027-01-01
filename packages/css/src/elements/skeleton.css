@@ -1,7 +1,7 @@
 @layer wui-elements {
   .wui-skeleton {
     display: block;
-    background-color: var(--wui-color-muted);
+    background-color: color-mix(in oklab, var(--wui-color-foreground) 6%, transparent);
     border-radius: var(--wui-shape-radius-base);
     position: relative;
     overflow: hidden;
@@ -14,7 +14,7 @@
       background-image: linear-gradient(
         90deg,
         transparent 0%,
-        color-mix(in oklch, var(--wui-color-background) 50%, transparent) 50%,
+        color-mix(in oklab, var(--wui-color-card) 55%, transparent) 50%,
         transparent 100%
       );
       animation: wui-skeleton-shimmer 1.6s var(--wui-motion-easing-standard) 3;

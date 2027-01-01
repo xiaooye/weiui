@@ -14,8 +14,6 @@ import "../../styles/fonts.css";
 import "../../styles/shiki.css";
 import "../../styles/chrome.css";
 import "../../styles/preview.css";
-import "../../styles/landing.css";
-import "../../styles/composer.css";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -28,6 +26,8 @@ const instrumentSerif = Instrument_Serif({
   subsets: ["latin"],
   display: "swap",
   variable: "--font-display",
+  // A few titles use it (the tools, the 404 page). A page without one does not fetch it.
+  preload: false,
 });
 const jetbrainsMono = JetBrains_Mono({
   subsets: ["latin"],

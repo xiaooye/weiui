@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/card.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated fe50b1f33e4e247f
+// @generated f3e0aca2b739cd1d
 "use client";
 import { semanticPart } from "@weiui/core";
 import { type ComponentPropsWithoutRef, forwardRef, type ReactNode } from "react";
@@ -9,14 +9,48 @@ import { cn } from "../../utils/cn";
 
 /** The classes of Card's variants, by prop and value. */
 const cardVariants = {
-  variant: { elevated: "", outlined: "wui-card--outlined", filled: "wui-card--filled" },
+  variant: {
+    elevated: "",
+    outlined: "wui-card--outlined",
+    filled: "wui-card--filled",
+    flat: "wui-card--flat",
+  },
 } as const;
 
+/**
+ * Content that belongs together, on a surface of its own. What is given as its `picture` fills
+ * it, behind all the rest: not with `asChild`.
+ */
 export interface CardProps
-  extends Omit<ComponentPropsWithoutRef<"div">, "asChild" | "children" | "variant"> {
-  /** @remarks Surface treatment of the card: elevated, outlined or filled. */
-  variant?: "elevated" | "outlined" | "filled";
-  /** CardHeader, CardContent, CardFooter or other content of the card. */
+  extends Omit<
+    ComponentPropsWithoutRef<"div">,
+    "asChild" | "children" | "flush" | "padding" | "picture" | "scheme" | "tint" | "variant"
+  > {
+  /** A color that shines over it from the corner that faces the light: a service's, a cover's. */
+  tint?: string;
+  /** `dark`: a card that is dark on a light page as well, for what is shown by its own light. */
+  scheme?: "dark";
+  /**
+   * The room between its edges and what it holds: a step of the spacing scale, or `none` for
+   * content that brings its own. Unlike `flush`, it does not cut what it holds.
+   */
+  padding?: "none" | 1 | 2 | 3 | 4 | 5 | 6 | 8;
+  /**
+   * What it holds reaches its edges and is cut by its corners, such as a map or a frame. The card
+   * has no padding then.
+   */
+  flush?: boolean;
+  /**
+   * @remarks Surface treatment of the card: elevated, outlined, filled, or `flat` (the raised
+   * surface with no line and no shadow, padded itself: its parts add none).
+   */
+  variant?: "elevated" | "outlined" | "filled" | "flat";
+  /** The content of its `picture` slot. */
+  picture?: ReactNode;
+  /**
+   * CardHeader, CardContent, CardFooter or other content of the card. A picture at its top or its
+   * end reaches its edges and has its corners.
+   */
   children?: ReactNode;
   /**
    * Render the single child element in place of this part's own element, with the part's props
@@ -25,9 +59,25 @@ export interface CardProps
   asChild?: boolean;
 }
 
+/**
+ * Content that belongs together, on a surface of its own. What is given as its `picture` fills
+ * it, behind all the rest: not with `asChild`.
+ */
 export const Card = /* @__PURE__ */ Object.assign(
   /* @__PURE__ */ forwardRef<HTMLDivElement, CardProps>(function Card(
-    { variant: suppliedVariant, asChild = false, children, className, ...rest },
+    {
+      tint,
+      scheme,
+      padding,
+      flush = false,
+      variant: suppliedVariant,
+      picture,
+      asChild = false,
+      children,
+      className,
+      style,
+      ...rest
+    },
     ref,
   ) {
     const configured = useProvided().defaults?.Card;
@@ -36,7 +86,18 @@ export const Card = /* @__PURE__ */ Object.assign(
     const elementProps = {
       ...semanticPart("card", "root", { variant }),
       ...rest,
-      className: cn("wui-card", cardVariants.variant[variant], className),
+      style: { ...style, ...(tint === undefined ? {} : { "--wui-card-tint": tint }) },
+      className: cn(
+        "wui-card",
+        tint != null && "wui-card--tinted",
+        scheme === "dark" && "wui-card--dark",
+        scheme === "dark" && "dark",
+        picture != null && "wui-card--pictured",
+        flush && "wui-card--flush",
+        padding !== undefined && `wui-p-${padding}`,
+        cardVariants.variant[variant],
+        className,
+      ),
     } as const;
     return asChild ? (
       <Slot ref={ref} {...elementProps}>
@@ -44,6 +105,7 @@ export const Card = /* @__PURE__ */ Object.assign(
       </Slot>
     ) : (
       <div ref={ref} {...elementProps}>
+        {picture != null ? <div className="wui-card__picture">{picture}</div> : null}
         {children}
       </div>
     );

@@ -33,7 +33,7 @@ function CalendarFixture() {
 }
 
 function CalendarRangeFixture() {
-  const [range, setRange] = useState<[Date | null, Date | null]>([march(10), march(12)]);
+  const [range, setRange] = useState<readonly [Date | null, Date | null]>([march(10), march(12)]);
   return <Calendar label="Stay" mode="range" range={range} onRangeChange={setRange} />;
 }
 

@@ -1,0 +1,3 @@
+WuiSparklineElement	value
+WuiSparklineEventMap	type
+defineSparkline	value

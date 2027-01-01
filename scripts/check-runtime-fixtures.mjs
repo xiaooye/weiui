@@ -89,18 +89,21 @@ const place = (id, layout) => [() => [{ type: "layout", id, layout }]];
 const start = (component, parent, index) => [
   (state) => starter(state.doc, component, { parent, index }),
 ];
-const layoutDocument = designed(
-  "layout",
+/**
+ * How nodes are laid out. `free`: also by sizes and places that are only a style, which React's
+ * code, written with components' props alone, refuses.
+ */
+const layoutSteps = (free) => [
   ...insert("Button", "root", 0, "fixed", { text: "Fixed" }),
-  ...place("fixed", { width: 120 }),
+  ...(free ? place("fixed", { width: 120 }) : []),
   ...insert("Button", "root", 1, "fill", { text: "Fill" }),
   ...place("fill", { width: "fill" }),
   ...insert("Text", "root", 2, "half", { text: "Half" }),
-  ...place("half", { width: "50%" }),
+  ...(free ? place("half", { width: "50%" }) : []),
   ...insert("Stack", "root", 3, "pinned"),
-  ...place("pinned", { height: 120 }),
+  ...(free ? place("pinned", { height: 120 }) : []),
   ...insert("Badge", "pinned", 0, "corner", { text: "New" }),
-  ...place("corner", { position: "absolute", inset: { top: 8, start: 8 }, layer: 1 }),
+  ...(free ? place("corner", { position: "absolute", inset: { top: 8, start: 8 }, layer: 1 }) : []),
   ...insert("Grid", "root", 4, "grid", { props: { columns: 3 } }),
   ...insert("Button", "grid", 0, "wide", { text: "Wide" }),
   ...place("wide", { span: { columns: 2 } }),
@@ -111,7 +114,7 @@ const layoutDocument = designed(
   ...start("Menu", "root", 6),
   ...insert("Menu.group", "n4", 3, "menu-group"),
   ...insert("Menu.item", "menu-group", 0, "menu-grouped", { text: "Grouped" }),
-  ...place("n1", { width: 200 }),
+  ...(free ? place("n1", { width: 200 }) : []),
   ...start("Sidebar", "root", 7),
   // How a Stack places its children is its props: a reversed row that wraps, its rows spaced
   // apart, its items spread along the line and centred across it; a filling child on that line.
@@ -128,7 +131,7 @@ const layoutDocument = designed(
   ...insert("Button", "flow", 0, "flow-fill", { text: "Fill" }),
   ...place("flow-fill", { width: "fill" }),
   ...insert("Badge", "flow", 1, "flow-tag", { text: "Tag" }),
-);
+];
 const reactOnly = checkDocument({
   ...createDocument("en", "blank"),
   nodes: [
@@ -164,12 +167,17 @@ const designs = [
       document: templateDocument(template, locale),
     })),
   ),
-  { name: "layout", document: layoutDocument },
+  { name: "layout", document: designed("layout", ...layoutSteps(false)) },
+  {
+    name: "layout-free",
+    document: designed("layout-free", ...layoutSteps(true)),
+    without: "react",
+  },
   { name: "react-only", document: reactOnly.doc ?? reactOnly.issues, only: "react" },
 ];
 let exported = 0;
 let refused = 0;
-for (const { name, document, only } of designs) {
+for (const { name, document, only, without } of designs) {
   const accepted = checkDocument(document);
   if (!accepted.doc) {
     problems.push(
@@ -180,6 +188,17 @@ for (const { name, document, only } of designs) {
   const plan = renderPlan(accepted.doc);
   for (const [target, extension] of Object.entries(targets)) {
     const label = `Composer ${name}/${target}`;
+    if (target === without) {
+      try {
+        exportCode(plan, target);
+        problems.push(`${label}: exported a layout no component's prop says`);
+      } catch (error) {
+        if (!/has no component prop that says it/.test(error.message))
+          problems.push(`${label}: not the engine's refusal: ${error.message}`);
+        else refused += 1;
+      }
+      continue;
+    }
     if (only && target !== only) {
       // The runtimes without the component get the engine's refusal, not code.
       try {
@@ -219,7 +238,7 @@ for (const { name, document, only } of designs) {
   }
 }
 report.push(
-  `Composer: ${designs.length} designs (blank, ${templateNames.length} templates in en and zh, layout and new parts, React-only Chart and DataTable) x 4 runtimes: ${exported} exported, type-checked and bundled, ${refused} refused as React only`,
+  `Composer: ${designs.length} designs (blank, ${templateNames.length} templates in en and zh, layout by props and freely, new parts, React-only Chart and DataTable) x 4 runtimes: ${exported} exported, type-checked and bundled, ${refused} refused as the runtime cannot say them`,
 );
 // Only this TypeScript program reads env.d.ts: it follows `@wx-dev/ui/svelte`'s re-exports of
 // `.svelte` files, which plain TypeScript cannot read, as `any`. vue-tsc and svelte-check below get

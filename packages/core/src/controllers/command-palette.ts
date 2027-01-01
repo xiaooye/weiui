@@ -16,6 +16,8 @@ import {
   live,
   ownerPrevented,
   prevent,
+  revealActive,
+  updateStore,
 } from "./shared";
 import { ariaKeyShortcuts, matchesShortcut, type ShortcutPlatform } from "./shortcut";
 
@@ -44,6 +46,11 @@ export interface CommandPaletteItem<Icon = unknown> {
   shortcut?: string;
   /** @remarks Excludes the command from activation and keyboard selection. */
   disabled?: boolean;
+  /**
+   * Why it is disabled: shown beside its label and said as its description. The arrow keys then
+   * stop at it, so that it can be read; it still does not run.
+   */
+  disabledReason?: string;
   /** What running it does: called as it is chosen, before the palette's own `onSelect`. */
   onSelect?: () => void;
 }
@@ -93,6 +100,33 @@ export interface CommandPaletteOptions<Item extends CommandPaletteItem = Command
   /** The owner's open state, for an owner that holds it: while it returns a value, that rules. */
   open?: () => boolean | undefined;
   onOpenChange?: (open: boolean) => void;
+  /**
+   * The owner's search, for an owner that holds it (a search box whose words go on here): while it
+   * returns a value, that rules.
+   */
+  query?: () => string | undefined;
+  /** What is searched for as it opens. @default nothing */
+  defaultQuery?: string;
+  onQueryChange?: (query: string) => void;
+  /**
+   * @remarks Stands where it is written, in a dialog that is open or in the page, instead of in a
+   * dialog of its own: shown from the start, with no key of its own. Escape is left to what is
+   * around it; a command chosen, and the close button, ask to close it (`onOpenChange`).
+   * @default false
+   */
+  embedded?: Live<boolean>;
+  /**
+   * The key that opens and closes it anywhere on the page, as a command's `shortcut` is written;
+   * `"none"` for none. @default "mod+k"
+   */
+  hotkey?: Live<string | undefined>;
+  /**
+   * Alt+1 to Alt+9 run the first nine commands as they are listed, and each shows its key.
+   * @default false
+   */
+  numbered?: Live<boolean>;
+  /** The arrow keys go from the last command on to the first, and back. @default false */
+  loop?: Live<boolean>;
   /** A command was chosen: by a press, Enter, or its shortcut. */
   onSelect?: (item: Item) => void;
   /**
@@ -143,7 +177,19 @@ export interface CommandPaletteController<Item extends CommandPaletteItem = Comm
    * also covers an owner that opened it without a word to the controller.
    */
   opened(): void;
+  /** What is searched for: the owner's while it holds it. */
+  getQuery(): string;
   setQuery(query: string): void;
+  /** The key a command shows: of its place (`numbered`), else its own; `""` for none. */
+  getShortcut(index: number): string;
+  /** Why a command cannot be run; `""` for one that can, or that does not say. */
+  getDisabledReason(index: number): string;
+  /** The element that says so: it describes the command. */
+  getReasonProps(index: number): WeiDOMProps;
+  /** The line under the list: what Enter runs, and the keys. Nothing while nothing is listed. */
+  getStatusText(): string;
+  /** Whether it stands where it is written (`embedded`). */
+  isEmbedded(): boolean;
   highlight(index: number): void;
   /** Runs `item`, remembers it among the recent commands, and closes. A disabled one does nothing. */
   select(item: Item): void;
@@ -167,6 +213,10 @@ export interface CommandPaletteController<Item extends CommandPaletteItem = Comm
   getContentProps(): WeiDOMProps;
   /** The search field: it holds focus and points at the highlighted command. */
   getInputProps(): WeiDOMProps;
+  /** The button that closes it, beside the search field. */
+  getCloseProps(): WeiDOMProps;
+  /** The line under the list. No live region: the field says the highlighted command itself. */
+  getStatusProps(): WeiDOMProps;
   getListProps(): WeiDOMProps;
   getGroupProps(group: CommandPaletteGroup<Item>): WeiDOMProps;
   getGroupLabelProps(group: CommandPaletteGroup<Item>): WeiDOMProps;
@@ -227,16 +277,38 @@ export function commandContains<Item extends CommandPaletteItem>(
   );
 }
 
-/** The next command from `from` that can be chosen, in `direction`; where it was when there is none. */
+/** The next command from `from` that can be chosen, or says why it cannot, in `direction`; where it was when there is none. */
 function stepEnabled(
   items: readonly CommandPaletteItem[],
   from: number,
   direction: 1 | -1,
+  loop: boolean,
 ): number {
-  for (let index = from + direction; index >= 0 && index < items.length; index += direction)
-    if (!items[index]?.disabled) return index;
+  const count = items.length;
+  for (let step = 1; step < count; step++) {
+    const index = from + direction * step;
+    if (!loop && (index < 0 || index >= count)) break;
+    const place = ((index % count) + count) % count;
+    if (!items[place]?.disabled || items[place]?.disabledReason) return place;
+  }
   return from;
 }
+
+/**
+ * The place Alt and a digit ask for, from 0; -1 for any other key. By the key's place on the
+ * keyboard: with Alt, an Apple keyboard writes another character.
+ */
+function placeOf(event: WeiUIEvent): number {
+  const { altKey, ctrlKey, metaKey, shiftKey, code } = event as WeiUIEvent &
+    Partial<Record<"altKey" | "ctrlKey" | "metaKey" | "shiftKey" | "code", unknown>>;
+  if (!altKey || ctrlKey || metaKey || shiftKey) return -1;
+  const digit = /^(?:Digit|Numpad)([1-9])$/.exec(String(code ?? ""))?.[1] ?? event.key;
+  return /^[1-9]$/.test(digit ?? "") ? Number(digit) - 1 : -1;
+}
+
+/** Why `item` cannot be run, where it says so. */
+const reasonOf = (item: CommandPaletteItem | undefined): string =>
+  (item?.disabled && item.disabledReason) || "";
 
 interface View<Item extends CommandPaletteItem> {
   items: readonly Item[];
@@ -250,14 +322,16 @@ export function createCommandPaletteController<Item extends CommandPaletteItem>(
   const text = localizedStrings(commandPaletteStrings, options);
   const store = createStore<CommandPaletteState>({
     open: false,
-    query: "",
+    query: options.defaultQuery ?? "",
     highlightedIndex: 0,
     recent: [],
   });
+  const isEmbedded = () => live(options.embedded ?? false);
+  const getQuery = () => options.query?.() ?? store.getState().query;
   const ownsOpen = () => options.open?.() !== undefined;
-  const isOpen = () => options.open?.() ?? store.getState().open;
+  const isOpen = () => options.open?.() ?? (isEmbedded() || store.getState().open);
   const loading = () => live(options.loading ?? false);
-  const isModal = () => live(options.modal) ?? true;
+  const isModal = () => !isEmbedded() && (live(options.modal) ?? true);
 
   // Each part asks for the list as it renders: it is worked out once per change, not per part.
   let last:
@@ -271,9 +345,12 @@ export function createCommandPaletteController<Item extends CommandPaletteItem>(
         view: View<Item>;
       }
     | undefined;
+  const none: readonly Item[] = [];
   const view = (): View<Item> => {
-    const items = live(options.items);
-    const { query, recent } = store.getState();
+    // A page may hand its commands over a moment after the element is there.
+    const items = live(options.items) ?? none;
+    const { recent } = store.getState();
+    const query = getQuery();
     const filter = options.filter?.();
     const isLoading = loading();
     const recentLabel = text.strings().recent;
@@ -298,8 +375,7 @@ export function createCommandPaletteController<Item extends CommandPaletteItem>(
     if (!ownsOpen()) store.setState({ ...store.getState(), open });
     options.onOpenChange?.(open);
   };
-  const highlight = (highlightedIndex: number) =>
-    store.setState({ ...store.getState(), highlightedIndex });
+  const highlight = (highlightedIndex: number) => updateStore(store, { highlightedIndex });
   const select = (item: Item) => {
     if (item.disabled) return;
     item.onSelect?.();
@@ -320,20 +396,26 @@ export function createCommandPaletteController<Item extends CommandPaletteItem>(
     const index = store.getState().highlightedIndex;
     if (keyIs(event, "ArrowDown", "ArrowUp")) {
       prevent(event);
-      highlight(stepEnabled(items, index, event.key === "ArrowDown" ? 1 : -1));
+      highlight(
+        stepEnabled(items, index, event.key === "ArrowDown" ? 1 : -1, live(options.loop ?? false)),
+      );
     } else if (keyIs(event, "Enter")) {
       prevent(event);
       const item = items[index];
-      if (item !== undefined) select(item);
-    } else if (keyIs(event, "Escape")) {
+      // A key that is held runs nothing more.
+      if (item !== undefined && (event as { repeat?: boolean }).repeat !== true) select(item);
+    } else if (keyIs(event, "Escape") && !isEmbedded()) {
       setOpen(false);
     }
+    revealActive(event, highlightedId);
   };
   const highlightedId = () => {
     const item = view().items[store.getState().highlightedIndex];
     return item === undefined ? undefined : ids.part("item", item.id);
   };
   const state = () => (isOpen() ? "open" : "closed");
+  const placeKey = (index: number) =>
+    live(options.numbered ?? false) && index >= 0 && index < 9 ? `alt+${index + 1}` : undefined;
 
   return {
     ...baseController(store),
@@ -344,22 +426,48 @@ export function createCommandPaletteController<Item extends CommandPaletteItem>(
     close: () => setOpen(false),
     toggle: () => setOpen(!isOpen()),
     opened: () => {
-      const keeper = live(options.recent);
-      store.setState({
-        ...store.getState(),
-        query: "",
+      const { recent } = store.getState();
+      const kept = live(options.recent)?.read() ?? recent;
+      // Read anew, the same commands are another array: only other commands are news.
+      const same = kept.length === recent.length && kept.every((id, at) => id === recent[at]);
+      updateStore(store, {
+        query: options.defaultQuery ?? "",
         highlightedIndex: 0,
-        recent: keeper === undefined ? store.getState().recent : keeper.read(),
+        recent: same ? recent : kept,
       });
     },
-    setQuery: (query) => store.setState({ ...store.getState(), query, highlightedIndex: 0 }),
+    getQuery,
+    setQuery: (query) => {
+      const changed = query !== getQuery();
+      updateStore(store, {
+        highlightedIndex: 0,
+        ...(options.query?.() === undefined ? { query } : {}),
+      });
+      if (changed) options.onQueryChange?.(query);
+    },
+    getShortcut: (index) => placeKey(index) ?? view().items[index]?.shortcut ?? "",
+    getStatusText: () => {
+      const item = view().items[store.getState().highlightedIndex];
+      if (item === undefined) return "";
+      const reason = reasonOf(item);
+      return reason === "" ? text.strings().status(item.label) : `${item.label} · ${reason}`;
+    },
+    getDisabledReason: (index) => reasonOf(view().items[index]),
+    getReasonProps: (index) => ({
+      attributes: {
+        ...semanticPart(component, "reason"),
+        id: ids.part("reason", view().items[index]?.id ?? ""),
+      },
+    }),
+    isEmbedded,
     highlight,
     select,
     getItems: () => view().items,
     getGroups: () => view().groups,
     shortcutKeydown: (event) => {
       const platform = live(options.platform) ?? "unknown";
-      if (matchesShortcut("mod+k", event, platform)) {
+      const hotkey = live(options.hotkey) || "mod+k";
+      if (hotkey !== "none" && !isEmbedded() && matchesShortcut(hotkey, event, platform)) {
         prevent(event);
         setOpen(!isOpen());
         return;
@@ -367,6 +475,14 @@ export function createCommandPaletteController<Item extends CommandPaletteItem>(
       // A command's own shortcut counts only while the palette is open, so that the page's
       // shortcuts are not taken over.
       if (!isOpen()) return;
+      const place = placeOf(event);
+      if (placeKey(place) !== undefined) {
+        const placed = view().items[place];
+        if (placed === undefined) return;
+        prevent(event);
+        select(placed);
+        return;
+      }
       const item = live(options.items).find(
         (entry) =>
           entry.shortcut !== undefined &&
@@ -378,7 +494,7 @@ export function createCommandPaletteController<Item extends CommandPaletteItem>(
       select(item);
     },
     interactOutside: (event = {}, onInteractOutside) => {
-      if (!isOpen() || ownerPrevented(event, onInteractOutside)) return;
+      if (!isOpen() || isEmbedded() || ownerPrevented(event, onInteractOutside)) return;
       setOpen(false);
     },
     getOverlayProps: () => ({
@@ -400,6 +516,8 @@ export function createCommandPaletteController<Item extends CommandPaletteItem>(
       attributes: {
         ...semanticPart(component, "root", { state: state() }),
         id: ids.root,
+        // Embedded, no layer opens the `<dialog>`: it is shown where it stands.
+        ...(isEmbedded() ? { open: true, "data-embedded": "" } : {}),
         role: "dialog",
         "aria-label": live(options.label) || text.strings().label,
         "aria-modal": isModal() ? "true" : undefined,
@@ -415,10 +533,19 @@ export function createCommandPaletteController<Item extends CommandPaletteItem>(
         "aria-controls": ids.part("list"),
         "aria-activedescendant": highlightedId(),
         "aria-autocomplete": "list",
-        value: store.getState().query,
+        value: getQuery(),
       },
       listeners: { keydown },
     }),
+    getCloseProps: () => ({
+      attributes: {
+        ...semanticPart(component, "close"),
+        type: "button",
+        "aria-label": text.strings().close,
+      },
+      listeners: { click: () => setOpen(false) },
+    }),
+    getStatusProps: () => ({ attributes: semanticPart(component, "status") }),
     getListProps: () => ({
       attributes: {
         ...semanticPart(component, "list"),
@@ -436,7 +563,8 @@ export function createCommandPaletteController<Item extends CommandPaletteItem>(
     }),
     getGroupLabelProps: () => ({ attributes: semanticPart(component, "groupLabel") }),
     getItemProps: (index) => {
-      const item = view().items[index];
+      const { items } = view();
+      const item = items[index];
       const disabled = item?.disabled ?? false;
       const highlighted = item !== undefined && index === store.getState().highlightedIndex;
       return {
@@ -449,10 +577,16 @@ export function createCommandPaletteController<Item extends CommandPaletteItem>(
           // Named by its label alone: a shortcut shown beside it is not part of its name, and is
           // said as its key shortcut instead.
           "aria-label": item?.label,
+          "aria-describedby":
+            item === undefined || reasonOf(item) === "" ? undefined : ids.part("reason", item.id),
           "aria-keyshortcuts":
-            item?.shortcut === undefined
-              ? undefined
-              : ariaKeyShortcuts(item.shortcut, live(options.platform) ?? "unknown"),
+            [placeKey(index), item?.shortcut]
+              .filter((shortcut) => shortcut !== undefined)
+              .map((shortcut) => ariaKeyShortcuts(shortcut, live(options.platform) ?? "unknown"))
+              .join(" ") || undefined,
+          // Its place in the whole list: a browser may count the commands of each heading apart.
+          "aria-posinset": index + 1,
+          "aria-setsize": items.length,
           // The highlighted command is the one Enter would run: that is what is announced as chosen.
           "aria-selected": highlighted,
           "aria-disabled": disabled || undefined,

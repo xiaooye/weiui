@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/input-number.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 9c6d83a64022d89c
+// @generated 55b6e94649dd18d2
 "use client";
 import {
   announceFormValue,
@@ -84,7 +84,7 @@ export interface InputNumberProps
   form?: string;
   /** The locale it writes numbers in (BCP 47). Default: its provider's. */
   locale?: string;
-  /** Called with the value an interaction asks for. */
+  /** Called with the number an interaction asks for, kept within bounds. */
   onValueChange?: (value: number) => void;
   /** The content of its `prefix` slot. */
   prefix?: ReactNode;

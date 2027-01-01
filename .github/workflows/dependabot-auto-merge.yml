@@ -78,6 +78,7 @@ jobs:
         run: |
           set -euo pipefail
           commit="repos/$GITHUB_REPOSITORY/commits/$HEAD_SHA"
+          # CodeQL ends as neutral where a change leaves it nothing to compare (a lockfile alone).
           for attempt in {1..30}; do
             checks=$(gh api "$commit/check-runs?per_page=100")
             statuses=$(gh api "$commit/status")
@@ -85,7 +86,7 @@ jobs:
               .total_count == (.check_runs|length) and
               any(.check_runs[]; .app.slug == "github-actions" and
                 .name == "npm Package Preflight" and .conclusion == "success") and
-              all(.check_runs[]; .conclusion == "success" or .conclusion == "skipped")
+              all(.check_runs[]; .conclusion | IN("success", "skipped", "neutral"))
             ' <<< "$checks" >/dev/null &&
               jq -e '.total_count == 0 or .state == "success"' <<< "$statuses" >/dev/null; then
               exit 0

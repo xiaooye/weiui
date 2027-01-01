@@ -36,7 +36,7 @@ import { elementExamples, styles, templateExample } from "./template-examples";
  * pages render (`<ApiReference>`, `<RuntimeTabs>`):
  *
  * - props, callbacks, parts, state attributes, roles and keys from Core's specification
- *   (`@weiui/core/spec`), with the JSDoc of each option;
+ *   (`@weiui/core/spec`), with the JSDoc of each option some runtime takes;
  * - the props of purely visual components, and those a component's React type adds, from the React
  *   types through the TypeScript compiler API (`ReactProps.declared`);
  * - the keyboard behavior and what every runtime guarantees from the behavior scenarios;
@@ -122,7 +122,7 @@ export function fallbackDescription(name: string, type: string): string {
 /** A prop before its description is settled. */
 type Draft = Omit<ApiProp, "fallback">;
 
-function finish(owner: string, into: Record<string, string[]>, prop: Draft): ApiProp {
+function finish(prop: Draft): ApiProp {
   if (prop.description.trim() !== "") {
     const description = prop.description.trim();
     return {
@@ -130,9 +130,6 @@ function finish(owner: string, into: Record<string, string[]>, prop: Draft): Api
       description: SENTENCE_END.test(description) ? description : `${description}`,
     };
   }
-  const listed = into[owner] ?? [];
-  into[owner] = listed;
-  listed.push(prop.name);
   return { ...prop, description: fallbackDescription(prop.name, prop.type), fallback: true };
 }
 
@@ -342,9 +339,10 @@ export async function buildApiReference(): Promise<ApiReferenceData> {
   const matrix = runtimeMatrix(undefined, exportsByPath);
   const react = new ReactProps();
   const remarks = controllerRemarks();
-  const fallbackNames: Record<string, string[]> = {};
   const wanted = new Set([...componentRegistry.map((entry) => entry.name), ...referencedNames()]);
   const components: Record<string, ApiComponent> = {};
+  /** The prop names a consumer can use, by component: React's here, the other runtimes' below. */
+  const usable = new Map<string, Set<string>>();
 
   for (const name of [...wanted].sort()) {
     const entry = componentRegistry.find((each) => each.name === name);
@@ -354,6 +352,7 @@ export async function buildApiReference(): Promise<ApiReferenceData> {
     const taken = new Set(spec.map((prop) => prop.name));
     const declared = react.declared(name).map((prop) => reactToProp(prop, name));
     const byName = new Map(declared.map((prop) => [prop.name, prop]));
+    usable.set(name, new Set(byName.keys()));
     // A runtime can supply a required controller option on the caller's behalf.
     const merged = spec.map((prop) => {
       const react = byName.get(prop.name);
@@ -369,7 +368,7 @@ export async function buildApiReference(): Promise<ApiReferenceData> {
       };
     });
     const own = declared.filter((prop) => !taken.has(prop.name));
-    const props = [...merged, ...own].map((prop) => finish(name, fallbackNames, prop));
+    const props = [...merged, ...own].map(finish);
 
     // Parts: the specification's details, in the order of the tree the registry shows.
     const detail = new Map<string, ComponentSpec["parts"][number]>();
@@ -390,10 +389,7 @@ export async function buildApiReference(): Promise<ApiReferenceData> {
       const partProps =
         part === "root" || !react.has(jsx)
           ? []
-          : react
-              .declared(jsx)
-              .map((prop) => reactToProp(prop, jsx))
-              .map((prop) => finish(jsx, fallbackNames, prop));
+          : react.declared(jsx).map((prop) => finish(reactToProp(prop, jsx)));
       return {
         name: part,
         jsx,
@@ -410,10 +406,7 @@ export async function buildApiReference(): Promise<ApiReferenceData> {
 
     const members: ApiMember[] = (MEMBER_EXPORTS[name] ?? []).map((member) => ({
       name: member,
-      props: react
-        .declared(member)
-        .map((prop) => reactToProp(prop, member))
-        .map((prop) => finish(member, fallbackNames, prop)),
+      props: react.declared(member).map((prop) => finish(reactToProp(prop, member))),
     }));
 
     const scenarios = scenariosOf(
@@ -457,6 +450,16 @@ export async function buildApiReference(): Promise<ApiReferenceData> {
     },
     (part) => react.of(part),
   );
+  // Core also has options every runtime fills in itself (the scheduler, the announcer).
+  for (const component of Object.values(components)) {
+    const names = usable.get(component.name) ?? new Set<string>();
+    for (const part of Object.values(bindings[component.name] ?? {}).flat()) {
+      for (const field of part.fields) names.add(field.name).add(field.source);
+      for (const event of part.events) names.add(event);
+      for (const slot of part.slots) names.add(slot.name);
+    }
+    component.props = component.props.filter((prop) => names.has(prop.name));
+  }
   const html = elementExamples(await elementsExamples(), matrix, bindings);
   const records = new Map(buildRegistryRecords().map((record) => [record.name, record]));
   const examples: ApiReferenceData["examples"] = {};
@@ -487,6 +490,16 @@ export async function buildApiReference(): Promise<ApiReferenceData> {
     examples[name] = found;
   }
 
+  const fallbackNames: Record<string, string[]> = {};
+  const note = (owner: string, props: readonly ApiProp[]): void => {
+    const names = props.filter((prop) => prop.fallback).map((prop) => prop.name);
+    if (names.length > 0) fallbackNames[owner] = [...(fallbackNames[owner] ?? []), ...names];
+  };
+  for (const component of Object.values(components)) {
+    note(component.name, component.props);
+    for (const part of component.parts) note(part.jsx, part.props);
+    for (const member of component.members) note(member.name, member.props);
+  }
   const fallbackDescriptions = Object.values(fallbackNames).reduce(
     (sum, list) => sum + list.length,
     0,

@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/grid.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 26c81803b0952cb6
+// @generated 8f47618ae45a8f9b
 import { defineGrid } from "../../grid";
 import { familyTests } from "../run";
 import { visualTests } from "../visual";
@@ -18,10 +18,13 @@ visualTests("Grid", defineGrid, {
     gap: ["gap", null],
     rowGap: ["row-gap", null],
     columnGap: ["column-gap", null],
+    paddingInline: ["padding-inline", null],
+    paddingBlock: ["padding-block", null],
     justifyItems: ["justify-items", null],
     alignItems: ["align-items", null],
     justifyContent: ["justify-content", null],
     alignContent: ["align-content", null],
+    at: ["at", null],
     inline: ["inline", null],
   },
   cases: [
@@ -36,7 +39,7 @@ visualTests("Grid", defineGrid, {
     {
       attributes: { columns: "3" },
       written: {
-        classes: ["wui-grid"],
+        classes: ["wui-grid", "wui-grid--columns"],
         attributes: { "data-wui-component": "grid", "data-part": "root" },
         style: { "grid-template-columns": "repeat(3, minmax(0, 1fr))" },
       },
@@ -44,7 +47,7 @@ visualTests("Grid", defineGrid, {
     {
       attributes: { rows: "3" },
       written: {
-        classes: ["wui-grid"],
+        classes: ["wui-grid", "wui-grid--rows"],
         attributes: { "data-wui-component": "grid", "data-part": "root" },
         style: { "grid-template-rows": "repeat(3, minmax(0, 1fr))" },
       },
@@ -52,7 +55,7 @@ visualTests("Grid", defineGrid, {
     {
       attributes: { "template-columns": "24rem" },
       written: {
-        classes: ["wui-grid"],
+        classes: ["wui-grid", "wui-grid--columns"],
         attributes: { "data-wui-component": "grid", "data-part": "root" },
         style: { "grid-template-columns": "24rem" },
       },
@@ -60,7 +63,7 @@ visualTests("Grid", defineGrid, {
     {
       attributes: { "template-rows": "24rem" },
       written: {
-        classes: ["wui-grid"],
+        classes: ["wui-grid", "wui-grid--rows"],
         attributes: { "data-wui-component": "grid", "data-part": "root" },
         style: { "grid-template-rows": "24rem" },
       },
@@ -554,6 +557,38 @@ visualTests("Grid", defineGrid, {
       },
     },
     {
+      attributes: { "padding-inline": "4" },
+      written: {
+        classes: ["wui-grid"],
+        attributes: { "data-wui-component": "grid", "data-part": "root" },
+        style: { "padding-inline": "var(--wui-spacing-4)" },
+      },
+    },
+    {
+      attributes: { "padding-inline": "4 2.5" },
+      written: {
+        classes: ["wui-grid"],
+        attributes: { "data-wui-component": "grid", "data-part": "root" },
+        style: { "padding-inline": "var(--wui-spacing-4) var(--wui-spacing-2\\.5)" },
+      },
+    },
+    {
+      attributes: { "padding-block": "4" },
+      written: {
+        classes: ["wui-grid"],
+        attributes: { "data-wui-component": "grid", "data-part": "root" },
+        style: { "padding-block": "var(--wui-spacing-4)" },
+      },
+    },
+    {
+      attributes: { "padding-block": "4 2.5" },
+      written: {
+        classes: ["wui-grid"],
+        attributes: { "data-wui-component": "grid", "data-part": "root" },
+        style: { "padding-block": "var(--wui-spacing-4) var(--wui-spacing-2\\.5)" },
+      },
+    },
+    {
       attributes: { "justify-items": "normal" },
       written: {
         classes: ["wui-grid"],
@@ -983,6 +1018,23 @@ visualTests("Grid", defineGrid, {
           "data-align-content": "space-evenly",
         },
         style: {},
+      },
+    },
+    {
+      attributes: {
+        at: '{"sm":{"gap":4,"columns":2,"columnSpan":2,"grow":1},"xl":{"rowGap":6,"alignItems":"center"}}',
+      },
+      written: {
+        classes: ["wui-grid"],
+        attributes: { "data-wui-component": "grid", "data-part": "root", "data-at": "sm xl" },
+        style: {
+          "grid-template-columns":
+            "var(--wui-below-sm, none) var(--wui-from-sm, repeat(2, minmax(0, 1fr)))",
+          "row-gap":
+            "var(--wui-below-sm, normal) var(--wui-from-sm, var(--wui-below-xl, var(--wui-spacing-4))) var(--wui-from-xl, var(--wui-spacing-6))",
+          "column-gap": "var(--wui-below-sm, normal) var(--wui-from-sm, var(--wui-spacing-4))",
+          "align-items": "var(--wui-below-xl, normal) var(--wui-from-xl, center)",
+        },
       },
     },
     {

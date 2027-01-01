@@ -1,61 +1,37 @@
-# 用 MCP 和 CLI 让编程助手正确使用 WeiUI
+# 让编程助手用好 WeiUI
 
-用 `@wx-dev/ui-mcp` 把 WeiUI 接入编程助手。在终端里，用 `@wx-dev/ui-cli` 查询组件 API、检查生成的代码。工具版本应与项目安装的组件版本一致。
+编程助手常常会猜组件名和属性。这一页教你让它先查文档再写，写完再检查。如果你要做的是聊天、流式输出或工具调用审批这类 AI 界面，请看 [AI 组件](/docs/ai-components)。
 
-## 编程助手如何检查组件用法？
+## 接入
 
-以[对话框](/docs/components/overlays#dialog)为例。先用 `get_component` 查部件，再用 `get_example` 取当前框架的示例。把生成的代码交给 `check_usage`。如果对话框缺少标题或可访问标签，可能收到 `WUI005`。在 `DialogContent` 内补上 `DialogTitle`，再检查一次。
+先装好 WeiUI（见[安装](/docs/installation)）。然后可以做下面两件事，做一件也行：给助手加规则文件，或者接上 MCP 服务器让它随时查询。
 
-在应用里打开对话框。如果浏览器报告 `WUI102`，用 `get_diagnostic` 查原因，检查标题是否实际渲染、是否与对话框关联。再按 Escape，确认焦点回到触发按钮。
+### 添加规则文件
 
-先用[发布信息与框架矩阵](/facts.json)核对安装版本，再看[验证范围](/docs/verification)，确认哪些操作需要人工复核。
-
-需要示例时，可以直接检索 WeiUI 的[中文文档](https://ui.wei-dev.com/api/docs/search?lang=zh&q=Dialog)或[英文文档](https://ui.wei-dev.com/api/docs/search?q=Dialog)。两个索引分别返回对应语言的原文链接。
-
-如果你要构建聊天界面、流式输出或工具调用审批，请阅读 [AI 组件](/docs/ai-components)。
-
-## 怎么让编程助手生成 Vue 示例？
-
-WeiUI 的 MCP 工具 `get_example` 默认返回 React 示例。要生成 Vue 对话框，请在调用 `get_example` 时指定框架。
-
-```json
-{ "name": "Dialog", "runtime": "vue" }
-```
-
-检查 Vue 片段时，把源码传给 `check_usage` 的 `code` 参数，把 `syntax` 设为 `vue`。如果组件已经保存到文件，可以在项目根目录运行同一项检查。
+在项目目录里运行：
 
 ```bash
-npx @wx-dev/ui-cli check-usage src/ConfirmDialog.vue
+npx @wx-dev/ui-cli init
 ```
 
-在 [Vue 指南](/docs/getting-started/vue) 里查看如何绑定应用状态。浏览器控制台出现诊断编号时，可以查阅[诊断指南](/docs/diagnostics)。
+用 `npx` 时请写完整包名。npm 上名叫 `weiui` 的包和本项目无关。如果想让工具和组件保持同一版本，可以用 `pnpm add -D @wx-dev/ui-cli` 装进项目。
 
-## 开始：`weiui init`
+命令会从 `package.json` 认出你用的框架，也可以用 `--framework vue` 指定。它会写入这些文件：
 
-在项目中安装 WeiUI 后，运行以下命令初始化代理配置。
-
-```bash
-npx weiui init
-```
-
-命令从 `package.json` 识别项目的运行时（React、Vue、Svelte 或用于纯 HTML 的 Elements），也可以通过 `--framework` 手动指定。生成的文件如下。
-
-| 文件 | 用途 |
+| 文件 | 给谁用 |
 |------|-----|
-| `weiui.config.json` | 运行时及生成的令牌文件位置，`$schema` 对应 [`/schema.json`](/schema.json) |
-| `AGENTS.md` | 通用代理规则，使用有标记的区块以保留已有说明 |
-| `CLAUDE.md` | Claude Code 使用的简明规则 |
-| `.cursor/rules/weiui.mdc` | 给 Cursor 的规则文件，作用范围限定为你的运行时对应的文件类型 |
-| `.github/copilot-instructions.md` | 给 GitHub Copilot 的指令 |
-| `.claude/skills/weiui/` | Claude skill，包含使用规则、组件参考、AI 组件说明及验证方法 |
+| `weiui.config.json` | 记录使用的框架和主题文件的输出位置 |
+| `AGENTS.md` | 各种编程助手 |
+| `CLAUDE.md` | Claude Code |
+| `.cursor/rules/weiui.mdc` | Cursor |
+| `.github/copilot-instructions.md` | GitHub Copilot |
+| `.claude/skills/weiui/` | Claude skill，附组件参考 |
 
-可以重复执行该命令，它仅更新自己生成的文件和带标记的区块，并输出修改记录。使用 `--dry-run` 预览操作而不写文件，使用 `--agents agents,claude` 限定生成哪些代理文件。`--no-agent-kit` 只生成项目配置，`weiui agent-kit` 只生成代理文件。
+升级后可以再运行一次。它只替换自己写过的内容，你添加的文字会保留。加 `--dry-run` 可以先看改动，加 `--agents agents,claude` 可以只写其中几个文件。
 
-生成的规则要求代理在写代码前查询组件真实的属性与导入路径，随后通过组件属性和 `--wui-*` 令牌设置样式，避免对组件使用工具类。规则也要求为图标按钮等控件提供名称、为对话框提供标题，并为受控属性提供相应的变更回调。
+### 连接 MCP 服务器
 
-## MCP 服务器
-
-如果代理支持 Model Context Protocol（MCP），可以配置 WeiUI 的服务器，在生成或修改代码时直接查询 API、示例和设计令牌。以下配置适用于支持 MCP 的 Claude Desktop、Claude Code、Cursor、Windsurf 和 Copilot 等工具。
+把下面这段加到工具的 MCP 配置里，Claude Code、Claude Desktop、Cursor、Windsurf、Copilot 等都支持：
 
 ```json
 {
@@ -68,176 +44,98 @@ npx weiui init
 }
 ```
 
-WeiUI MCP 提供 14 个工具，可以按开发步骤选择使用。
+如果你的工具只能填网址，用 `https://ui.wei-dev.com/mcp`，不需要登录。
 
-| 工具 | 代理在什么时候调用 |
-|------|-------------------------|
-| `list_components` | 浏览组件，可按 `category`、`runtime` 或 `stability` 筛选 |
-| `search_components` | 根据需求搜索合适的组件 |
-| `get_component` | 编写代码前查询导入路径、部件、选项、无障碍说明和示例 |
-| `get_example` | 获取标准代码示例 |
-| `check_usage` | 检查完成后的 `code` 字符串或多个 `files`，获取行号与修复建议 |
-| `get_diagnostic` | 查询 `WUI` 用法规则或开发期诊断的含义与修改方法 |
-| `get_migration` | 查询旧名称或属性对应的新 API |
-| `get_tokens` | 查询颜色、间距、圆角及阴影对应的 `--wui-*` 变量 |
-| `start_design` | 新建 Composer 设计，支持空白、模板（登录、设置）或已有 Composer 链接 |
-| `describe_design` | 编辑前查询 Composer 支持的组件、字段和命令 |
-| `read_design` | 读取设计或单个节点、获取编辑所需修订号，也支持通过 `link` 读取 Composer 链接 |
-| `edit_design` | 批量编辑设计，命令全部成功后才生效，并返回修改记录 |
-| `export_design` | 将完成的设计导出为 React、Vue、Svelte、自定义元素代码或 JSON |
-| `open_in_composer` | 生成可供用户在 Composer 中预览和编辑的链接 |
+## 选组件
 
-代理与 Composer 使用链接交换设计，设计数据保存在 `#` 后面的片段中，浏览器不会将该数据发送给服务器。代理通过 `open_in_composer` 生成预览链接后，你可以打开并修改设计，再从 Composer 的“设计”菜单选择**复制给代理**。复制内容包括链接、读取方法和设计修订号。代理通过 `read_design` 的 `link` 参数读取修改后的设计，或通过 `start_design` 保存到文件。链接按不可信输入处理，限制长度及解压后的大小，读取时无需发送网络请求。`weiui-mcp` 默认指向线上 Composer，可通过 `WEIUI_COMPOSER_URL` 或 `base` 指定本地 Composer。
+说清楚你要做什么，让助手去搜。选组件和写代码时会用到这些工具：
 
-### 只修改应用的一部分
+| 工具 | 用来做什么 |
+|------|-----------|
+| `search_components` | 按用途找组件 |
+| `list_components` | 列出全部组件，可按 `category`、`runtime` 或 `stability` 筛选 |
+| `get_component` | 查导入路径、组成部分、选项和无障碍说明 |
+| `get_example` | 取一份能用的示例 |
+| `get_tokens` | 查颜色、间距、圆角、阴影对应的 `--wui-*` 变量 |
+| `get_migration` | 查旧组件名或旧属性现在叫什么 |
 
-从应用导出公开的 `weiui-projection`。请把原始文件、个人数据和实际操作权限留在应用内。
+`get_example` 默认返回 React 示例。要 Vue 版的对话框，就这样传：
 
-1. 把投影对象作为 `projection` 传给 `read_design`，查看允许编辑的属性、可选值和可排序的子项。
-2. 向 `edit_design` 传入同一份原始投影和有序的 `changes`。可以通过 `selected` 指定从零开始的操作序号，例如只放大歌词，保留封面位置。
-3. 在 [Composer](/composer) 的“宿主文件交换”中打开返回的 `proposal`，核对差异并下载已接受的补丁。回到原应用导入，由应用复核当前权限与修订号后保存。
+```json
+{ "name": "Dialog", "runtime": "vue" }
+```
 
-从 0.5 起，宿主文件交换面板支持粘贴 `proposal`，或 `edit_design` 成功返回的 `structuredContent`。先加载原始投影，Composer 会从该基准重新计算所选操作及差异，错误定位使用原提案中从零开始的操作序号。空选择在 Composer 中预览原样，MCP 工具仍会拒绝空选择。编辑与审阅均在本地进行，WeiUI 不会自动调用模型。
+各组件支持哪些框架，见[组件总览](/docs/components)。
 
-每次审阅并批准一个目标。布局、应用排序和外观偏好可能使用不同权限和存储。每个目标分别批准、保存和恢复，权限不会继承到另一个目标，联合预览也不提供跨存储原子写入。外观只接受宿主开放的主题和偏好值，不支持导入任意 CSS 作为外观交换数据。
+## 写代码
 
-还可以直接读取 MCP 文档资源（`weiui://docs/index`、`weiui://docs/migration`、`weiui://docs/diagnostics`、`weiui://docs/tokens` 和 `weiui://docs/components/{name}`）。需要离线查询时，使用下文中的 CLI。
+下面几条能避开大多数错误，`init` 生成的文件里也有。
 
-支持 WebMCP 注册接口的浏览器可以直接使用页面提供的 `search_components`、`get_component`、`get_example` 和 `open_playground`。前三个工具调用本站 MCP 端点，最后一个在当前标签页打开演练场。通过 MCP 的 `tools/list` 可以获取完整工具列表。
+- 从 `@wx-dev/ui/react`、`/vue`、`/svelte` 或 `/elements` 导入。编辑器、图表、数据表格和 AI 组件有单独的子路径。
+- 用组件的属性和 `--wui-*` 变量改外观，不要给 WeiUI 组件加 Tailwind 类。
+- 只有图标的按钮要有名称，对话框要有标题。
+- 设置了 `value`、`open` 或 `checked`，就要同时处理对应的变更事件。
 
-## `llms.txt` 与 Markdown
+## 检查代码
 
-如果代理主要通过读取网页获取文档，可以为其提供以下入口。
-
-- [`/llms.txt`](/llms.txt) 提供文档索引、导入规则、机器可读端点和 CLI 内置逐组件 Markdown 的说明。
-- [`/llms-full.txt`](/llms-full.txt) 将所有文档页合并到同一个文件中。
-- [`/schema.json`](/schema.json)、[`/custom-elements.json`](/custom-elements.json)、[`/tokens.dtcg.json`](/tokens.dtcg.json)、`/registry/<Name>.json` 提供结构化的配置、Elements 清单、设计令牌及各组件注册表条目和规范。
-
-## 命令行
-
-CLI 在构建时打包组件数据，因此也能离线查询 API、示例及迁移说明，或检查生成代码的组件用法。
+让助手每次改完都调用 `check_usage`，你也可以自己运行同样的检查：
 
 ```bash
-npx weiui list                       # the components, with their runtimes
-npx weiui describe Dialog            # props, parts, accessibility, an example: what get_component returns
-npx weiui docs Dialog                # the component's Markdown page; `weiui docs` lists them
-npx weiui examples Dialog            # a canonical code sample
-npx weiui check-usage src/**/*.tsx   # the usage rules below, with line numbers
-npx weiui migrate src                # the rename codemod (see "Upgrading")
+npx @wx-dev/ui-cli check-usage src/ConfirmDialog.vue
 ```
 
-`check-usage` 发现违规时返回非零退出码，可接入 pre-commit 钩子或 CI。
+它能读 React、Vue、Svelte 和 HTML 文件，逐条给出编号、行号和改法。发现问题时命令会以错误码退出，可以放进 CI。运行时才算出来的值和其他文件里的样式，它看不到。
 
-## 用法规则
+| 编号 | 问题 |
+|------|---------|
+| `WUI001` | 没有这个组件或组成部分 |
+| `WUI002` | 组件没有这个属性 |
+| `WUI003` | 组成部分放错了位置，或者重复了 |
+| `WUI004` | 只有图标的按钮没有名称 |
+| `WUI005` | 对话框或抽屉没有标题，也没有标签 |
+| `WUI006` | 受控的值没有处理变更 |
+| `WUI007` | 内联样式里直接写了颜色，或用了左右方向的属性 |
+| `WUI008` | 组件上用了 Tailwind 类 |
+| `WUI009` | 大型组件从主入口导入 |
+| `WUI010` | 表单控件没有标签 |
+| `WUI011` | 无障碍名称漏掉了看得见的文字 |
+| `WUI012` | 图片或头像没有替代文字 |
+| `WUI013` | 带操作或文字很长的通知会自动关闭 |
+| `WUI014` | tabindex 是正数，或去掉了焦点轮廓 |
 
-`check_usage` 和 `weiui check-usage` 使用相同的规则代码报告问题、行号和修复建议。
+然后在开发环境打开页面。有些问题运行时才会出现，组件会在浏览器控制台给出提醒。`WUI1` 开头的编号属于普通组件，其中 `WUI109` 是图片缺少替代文字，`WUI110` 是通知关闭得太快，`WUI111` 是名称漏掉了看得见的标签，`WUI112` 是自定义元素里缺少必要的原生 HTML。`WUI2` 开头的属于 AI 组件。每个编号的说明可以用 `get_diagnostic` 查，也可以看[诊断信息](/docs/diagnostics)。
 
-| 代码 | 检查什么 |
-|------|--------|
-| `WUI001` | JSX 标签使用了未知或拼写错误的 WeiUI 组件或部件名称 |
-| `WUI002` | 使用了组件不支持的属性，并提示最接近的有效属性名称 |
-| `WUI003` | 部件放错了位置，或同一组件内的部件标识重复 |
-| `WUI004` | 纯图标按钮或触发器缺少 `aria-label`、`aria-labelledby` 或文字 |
-| `WUI005` | Dialog 或 Drawer 的内容没有标题部件，也没有 `aria-label` 或 `aria-labelledby` |
-| `WUI006` | 受控属性（`value`、`open`、`checked`）没有对应的 `on...Change` 处理函数 |
-| `WUI007` | 内联样式里的原始颜色值或物理方向属性 |
-| `WUI008` | `className` 里的 Tailwind 工具类 |
-| `WUI009` | 重型组件应从对应的子路径导入 |
-| `WUI010` | 表单控件没有关联的标签或明确的无障碍名称 |
-| `WUI011` | 无障碍名称遗漏了控件可见标签中的文字 |
-| `WUI012` | 图片或头像缺少替代文本、名称或装饰性标记 |
-| `WUI013` | 带操作或长消息的 Toast 会自动消失 |
-| `WUI014` | 正数 tabindex 或移除了焦点指示器 |
+检查没报问题，不等于页面一定好用。请用键盘走一遍，再试试真实操作。
 
-检查支持 React JSX/TSX、Vue、Svelte 和 HTML。动态值及外部样式受静态分析能力限制，需要结合实际页面核对。
+## 不接 MCP，用命令行
 
-## 修复组件结构
+工具装好后，下面的命令离线也能用：
 
-遇到 `WUI003`，先从出错部件向上查找最近的同类组件。例如，嵌套标签页时，内层的 `TabsTrigger` 需要自己的 `TabsList`。同一组中每个触发器的 `value` 应唯一，并与对应面板一致。
-
-编写工具时，可用 `@wx-dev/ui/core/spec` 的 `partPlacement` 检查父子关系，用 `@wx-dev/ui/core` 的 `partIdentity` 识别同一组内的重复部件。无法静态确定的分支请保留。GenUI 的 JSON 只描述界面，外部点击等回调由宿主绑定。
-
-## 运行时的诊断
-
-开发环境中，组件会报告无法自动修正的用法，例如可访问名称缺失、受控属性缺少变更回调、消息 ID 重复或确认组件缺少播报器。诊断信息包含代码、问题说明、修复建议和[对应条目](/docs/diagnostics)的链接。常规组件使用 `WUI101` 至 `WUI108`，AI 组件使用 `WUI201` 至 `WUI210`。生产构建会移除这些诊断，`WUI101`（部件位于根组件之外）例外，仍会抛出错误。开发环境中可通过 `configureDiagnostics` 禁用指定诊断。代理可以从开发服务器及检查流程读取这些信息，并使用 `get_diagnostic` 查询修复建议。
-
-## 评估集
-
-`evals/` 包含 48 个面向代理的开发任务，例如实现删除确认对话框及带校验的设置表单。配套评分器无需模型即可执行答案的类型检查（React 和 Vue）、React `check-usage`、原始颜色值检查、物理方向属性检查和非公开导入检查，并在 jsdom 中按语义角色走查任务交互步骤。任何开发期诊断都会使对应检查失败，评分依据检查通过的比例计算。任务可在四种条件下运行：`bare`、`kit`（代理文件）、`mcp`（服务器）及 `kit+mcp`。任务集和评分器已提供并完成验证，目前尚无实际模型运行结果，暂无法量化工具对代理表现的影响。
-
-## 延伸阅读
-
-- [组件](/docs/components)：目录，以及每个组件有哪些运行时。
-- [诊断信息](/docs/diagnostics)：每一个 `WUI` 代码。
-- [升级到一致的 API](/docs/migration/upgrading)：重命名和 codemod。
-- [CLI 参考](/docs/cli)。
-
-## 如何让编程助手只移动歌词？
-
-打开 [Composer](/composer) 的文件交换面板，试用音乐示例。只接受布局 B 中将歌词移到封面前的操作。其余两个布局和受保护视图由宿主保留。可以在本地撤销、重做，再下载选中的修改。
-
-预览入口 `@wx-dev/ui/genui/exchange` 无需渲染器。宿主用 GenUI 文档或具名的 Composer v1 文件、`createCatalog` 创建的目录和明确的授权范围调用 `projectDesign(original, policy)`。仅把成功返回的投影交给编辑器。真实数据、权限、处理器和原件都留在宿主。
-
-```ts
-import { proposeChanges, readProjection, reviewProposal } from "@wx-dev/ui/genui/exchange";
-
-const opened = readProjection(publicFile);
-if (opened.ok) {
-  const proposal = proposeChanges(opened.projection, [
-    { op: "move", node: "lyrics", parent: "stage", before: "cover" },
-  ]);
-  const review = reviewProposal(opened.projection, proposal);
-  if (review.ok) showForApproval(proposal);
-  else showIssues(review.issues);
-}
+```bash
+npx @wx-dev/ui-cli list                       # all components
+npx @wx-dev/ui-cli describe Dialog            # props, parts and an example
+npx @wx-dev/ui-cli docs Dialog                # the component's page
+npx @wx-dev/ui-cli examples Dialog            # code only
+npx @wx-dev/ui-cli check-usage src/**/*.tsx   # check your files
+npx @wx-dev/ui-cli migrate src                # preview renames after an upgrade
 ```
 
-导入提案时，用 `readProposal(opened.projection, input)` 核对格式和基准修订，再按原顺序把选中的操作交给 `reviewProposal`。如果缺少依赖或定位节点，可以取消对应操作，也可以把它依赖的修改一起选上。
+全部选项见 [CLI 参考](/docs/cli)，改过的名称见[升级指南](/docs/migration/upgrading)。
 
-宿主提供不含身份信息的范围标识、基准修订、目录 ID 和不可变的目录修订。权限变化时更换范围标识。可按需开放单个 `props` 或 `layout` 字段、父节点的子项顺序，以及静态叶节点的移除。具名插槽保留归属，交互列表需要唯一的稳定键。一份提案可包含多个有序操作。部分接受时，应连同它依赖的修改一起复核。
+## 让助手读文档
 
-批准后，宿主调用 `applyProposal(original, currentPolicy, proposal)`，核对外部引用并确认修订仍然有效，再原子保存返回的文件。失败时保留原件，按提示定位节点和字段。未知格式需单独迁移。设计可保存时，个别框架仍可能缺少静态映射。各端要单独运行编译器，生成的源码无法替代设计文件。
+- [`/llms.txt`](/llms.txt) 列出全部页面，[`/llms-full.txt`](/llms-full.txt) 把所有页面放在一个文件里。
+- 在页面网址后面加 `.md`，就能得到 Markdown 版。
+- 搜索接口返回原文链接，分[英文](https://ui.wei-dev.com/api/docs/search?q=Dialog)和[中文](https://ui.wei-dev.com/api/docs/search?lang=zh&q=Dialog)。
+- [`/schema.json`](/schema.json)、[`/custom-elements.json`](/custom-elements.json) 和 [`/tokens.dtcg.json`](/tokens.dtcg.json) 分别描述配置文件、自定义元素和设计令牌。
 
-可以从[组件目录](/registry/index.json)、不带筛选的 MCP 工具 `describe_design` 或 UI 与 CLI 版本一致时的 `weiui context` 中读取 `workflows`。以本地安装版本为准。也可以查看[动效与应用布局示例](/docs/patterns/layouts)。
+## 和助手一起设计页面
 
-### 宿主策略与编辑器输出
+助手也可以在 WeiUI 的可视化编辑器 [Composer](/composer) 里搭页面，你再接着改。
 
-先用 `@wx-dev/ui/genui` 的 `createCatalog({ layout: true })` 开启布局字段，再通过 `editable` 逐项授权。原件和策略由宿主保留。把已注册的私有子树列入 `protectedNodes`，编辑器中就只会出现只读占位。
+1. 助手用 `start_design` 新建设计，用 `describe_design` 查能用什么，用 `edit_design` 修改。
+2. `open_in_composer` 会给你一个链接。设计内容就存在链接里，不会上传。
+3. 改好后，在“设计”菜单里选**复制给代理**，粘贴到对话里。助手用 `read_design` 读取你改过的版本。
+4. `export_design` 把结果导出成 React、Vue、Svelte 或自定义元素的代码。
 
-宿主用 `mappings` 按组件声明静态导出映射，编辑器从投影节点的 `targets` 读取导出目标。这些信息不授予编辑权限。宿主最终决定是否提交修订。
-
-例如，只接受提案里的第二项操作时，先核对提案是否匹配当前投影，再从同一基版重放所选操作。
-
-```ts
-import { proposeChanges, readProposal, reviewProposal } from "@wx-dev/ui/genui/exchange";
-
-const incoming = readProposal(projection, proposalFile);
-if (incoming.ok) {
-  const change = incoming.proposal.changes[1];
-  if (change) {
-    const selected = proposeChanges(projection, [change]);
-    const review = reviewProposal(projection, selected);
-    if (review.ok) showForApproval(selected);
-    else showIssues(review.issues);
-  }
-} else {
-  showIssues(incoming.issues);
-}
-```
-
-### 0.5 的选择审阅 API（Preview）
-
-0.4 的 `readProposal`、`proposeChanges`、`reviewProposal`、`applyProposal` 继续可用。0.5 为 Preview 交换入口增加了 `reviewSelection`。使用前请核对本地安装的版本。
-
-```ts
-import { reviewSelection } from "@wx-dev/ui/genui/exchange";
-
-const review = reviewSelection(projection, proposalFile, [1]);
-if (review.ok) {
-  showForApproval(review.proposal, review.diff);
-} else {
-  showIssues(review.issues);
-}
-```
-
-省略操作序号可审阅全部操作，提供互不重复且从零开始的序号可选择部分操作，空数组则审阅原始投影。所选操作按原顺序重放。结果包含所选序号、候选投影和字段的净差异（含子项顺序）。错误可定位到原提案的操作序号、节点、字段，并在有可选值时提供这些值。返回的提案供用户批准，宿主仍需核实当前授权、修订号，并通过自身的保存操作提交。
+如果你自己的应用会保存布局，想让别人或助手只改其中一部分，请看[只开放应用设计的一部分](/docs/design-exchange)。

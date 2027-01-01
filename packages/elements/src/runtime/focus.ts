@@ -2,7 +2,7 @@
  * `focus`: Tab kept inside, focus following the highlight, Tab leaving from elsewhere, focus put
  * in after a render, and (without a layer) focus in as the part opens and back as it closes.
  */
-import { trapFocus } from "@weiui/core";
+import { focusFirst, originOf, trapFocus } from "@weiui/core";
 import { type Dyn, type Inst, type Run, type State, X } from "./element.js";
 import { elementOf, isOpen, type Moves, mover, type Read } from "./moves.js";
 
@@ -20,8 +20,9 @@ export interface Focus {
 
 /**
  * `focus`: Tab kept inside while `trap` holds; focus following the highlighted item; Tab leaving
- * as if from `tabFrom`; focus put into the part after a render in which `apply.when` holds; and,
- * without a layer, focus in as the part opens and back as it closes.
+ * as if from `tabFrom` (none: from what had focus as it opened); focus put into the part after a
+ * render in which `apply.when` holds; and, without a layer, focus in as the part opens and back as
+ * it closes.
  */
 export function focus(s: State, n: Inst, spec: Focus): Run {
   let bound: HTMLElement | null = null;
@@ -32,7 +33,7 @@ export function focus(s: State, n: Inst, spec: Focus): Run {
     if ((event as KeyboardEvent).key !== "Tab") return;
     const x = new X(s, n, undefined, event);
     if (spec.t?.(x)) trapFocus(event as KeyboardEvent, n.o as HTMLElement | null);
-    if (spec.tf) elementOf(s, spec.tf(x))?.focus();
+    if (spec.tf) (elementOf(s, spec.tf(x)) ?? originOf(n.o as Element | null))?.focus();
   };
   return {
     after() {
@@ -55,7 +56,7 @@ export function focus(s: State, n: Inst, spec: Focus): Run {
           own !== null &&
           !own.contains(own.ownerDocument.activeElement);
         if (!clearingOutside && target !== followed && target instanceof HTMLElement)
-          target.focus();
+          focusFirst([target], false);
         followed = target;
       }
       if (spec.ap && own && spec.ap.w(x)) {

@@ -4,6 +4,7 @@ import { type Locale, localizePath } from "../../i18n/config";
 import { renderLocale } from "../../i18n/server";
 import { libraries, libraryComparison, references } from "../../lib/library-comparison";
 import { ScrollTable } from "../mdx/ScrollTable";
+import "../../styles/library-comparison.css";
 
 export function LibraryComparison({
   locale = renderLocale().content,

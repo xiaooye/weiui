@@ -1,7 +1,15 @@
 // Generated from packages/core/src/blueprint/components/stack-item.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 9f8d154cb8555685
+// @generated be628a5c4fbb60f1
 "use client";
-import { semanticPart } from "@weiui/core";
+import {
+  atBasis,
+  atNumber,
+  atSizes,
+  atValue,
+  type StackItemAt,
+  type StackItemBasis,
+  semanticPart,
+} from "@weiui/core";
 import { type ComponentPropsWithoutRef, forwardRef, type ReactNode } from "react";
 import { Slot } from "../../headless/utils/slot";
 import { cn } from "../../utils/cn";
@@ -10,7 +18,7 @@ import { cn } from "../../utils/cn";
 export interface StackItemProps
   extends Omit<
     ComponentPropsWithoutRef<"div">,
-    "alignSelf" | "asChild" | "basis" | "children" | "grow" | "shrink"
+    "alignSelf" | "asChild" | "at" | "basis" | "children" | "grow" | "shrink"
   > {
   /**
    * The share of the stack's free space it takes, CSS `flex-grow`: 0 or more (`1` beside items at 0
@@ -24,32 +32,10 @@ export interface StackItemProps
   shrink?: number;
   /**
    * Its size on the main axis before growing or shrinking, CSS `flex-basis`: `auto` (its own size),
-   * `content`, `max-content`, `min-content`, `fit-content`, or a step of the spacing scale
-   * (`--wui-spacing-<step>`; `0` for none). Unset: `auto`.
+   * `content`, `max-content`, `min-content`, `fit-content`, a step of the spacing scale
+   * (`--wui-spacing-<step>`; `0` for none), or any CSS size (`20rem`). Unset: `auto`.
    */
-  basis?:
-    | "auto"
-    | "content"
-    | "max-content"
-    | "min-content"
-    | "fit-content"
-    | 0
-    | 0.5
-    | 1
-    | 1.5
-    | 2
-    | 2.5
-    | 3
-    | 3.5
-    | 4
-    | 5
-    | 6
-    | 8
-    | 10
-    | 12
-    | 16
-    | 20
-    | 24;
+  basis?: StackItemBasis;
   /**
    * Where it sits on the cross axis, CSS `align-self`, over its stack's `alignItems`. Unset: `auto`
    * (the stack's).
@@ -68,6 +54,14 @@ export interface StackItemProps
     | "baseline"
     | "first baseline"
     | "last baseline";
+  /**
+   * Its props by the size of the room it stands in (the shell's content or pane, a dialog, a
+   * drawer, or `data-wui-room`; the window outside them): `xs` from 400px, `sm` 640, `md` 768, `lg`
+   * 1024, `xl` 1280, `2xl` 1536, `3xl` 2048. A size applies from its width up; what it leaves unset
+   * comes from the next smaller one, then from the component's own props. It may set all of its
+   * props.
+   */
+  at?: StackItemAt;
   /** Content positioned as one item within the stack. */
   children?: ReactNode;
   /**
@@ -80,18 +74,25 @@ export interface StackItemProps
 /** One item of a stack, with its own flex properties. */
 export const StackItem = /* @__PURE__ */ Object.assign(
   /* @__PURE__ */ forwardRef<HTMLDivElement, StackItemProps>(function StackItem(
-    { grow, shrink, basis, alignSelf, asChild = false, children, className, style, ...rest },
+    { grow, shrink, basis, alignSelf, at, asChild = false, children, className, style, ...rest },
     ref,
   ) {
+    const flexGrowStyle = atNumber(at, "grow", grow, "0");
+    const flexShrinkStyle = atNumber(at, "shrink", shrink, "1");
+    const flexBasisStyle = atBasis(at, basis);
+    const alignSelfStyle = atValue(at, "alignSelf", alignSelf, "auto");
     const elementProps = {
       ...semanticPart("stack-item", "root"),
       ...rest,
+      "data-at": atSizes(at),
       "data-basis": basis,
       "data-align-self": alignSelf,
       style: {
         ...style,
-        ...(grow === undefined ? {} : { flexGrow: grow }),
-        ...(shrink === undefined ? {} : { flexShrink: shrink }),
+        ...(flexGrowStyle === undefined ? {} : { flexGrow: flexGrowStyle }),
+        ...(flexShrinkStyle === undefined ? {} : { flexShrink: flexShrinkStyle }),
+        ...(flexBasisStyle === undefined ? {} : { flexBasis: flexBasisStyle }),
+        ...(alignSelfStyle === undefined ? {} : { alignSelf: alignSelfStyle }),
       },
       className: cn("wui-stack__item", className),
     } as const;

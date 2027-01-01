@@ -32,7 +32,7 @@ export function DocsShell({
           id={MAIN_ID}
           tabIndex={-1}
           aria-label={messages.landmarks.main}
-          className="wui-prose wui-docs-main"
+          className="wui-docs-prose wui-docs-main"
         >
           <Breadcrumbs />
           {children}

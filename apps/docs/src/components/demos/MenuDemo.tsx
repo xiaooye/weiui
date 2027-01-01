@@ -51,13 +51,7 @@ export function MenuDemo() {
           >
             Open…
           </MenuItem>
-          <MenuSeparator
-            style={{
-              blockSize: "1px",
-              background: "var(--wui-color-border)",
-              marginBlock: "var(--wui-spacing-1)",
-            }}
-          />
+          <MenuSeparator />
           <MenuItem
             style={menuItemStyle}
             shortcut="⌘S"
@@ -94,13 +88,7 @@ export function MenuDemo() {
           >
             Italic
           </MenuCheckboxItem>
-          <MenuSeparator
-            style={{
-              blockSize: "1px",
-              background: "var(--wui-color-border)",
-              marginBlock: "var(--wui-spacing-1)",
-            }}
-          />
+          <MenuSeparator />
           <MenuLabel style={{ padding: "var(--wui-spacing-1) var(--wui-spacing-3)" }}>
             Alignment
           </MenuLabel>

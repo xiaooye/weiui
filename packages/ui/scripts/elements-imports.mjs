@@ -22,11 +22,16 @@ export function narrowElementsImports(files, relativeSpecifier) {
     const add = (name, target = file) => names.set(name, names.has(name) ? file : target);
     for (const item of parse(file, source).statements) {
       if (ts.isExportDeclaration(item)) {
+        const from = item.moduleSpecifier?.text;
+        const passed = from?.startsWith(".")
+          ? exportsOf(posix.join(posix.dirname(file), from))
+          : new Map();
         if (item.exportClause && ts.isNamedExports(item.exportClause)) {
-          for (const entry of item.exportClause.elements) add(entry.name.text);
-        } else if (!item.exportClause && item.moduleSpecifier?.text.startsWith(".")) {
-          const child = posix.join(posix.dirname(file), item.moduleSpecifier.text);
-          for (const [name, target] of exportsOf(child)) add(name, target);
+          // One that is renamed on the way has its name here only.
+          for (const { name, propertyName } of item.exportClause.elements)
+            add(name.text, propertyName ? file : passed.get(name.text));
+        } else if (!item.exportClause) {
+          for (const [name, target] of passed) add(name, target);
         }
       } else if (item.modifiers?.some((m) => m.kind === ts.SyntaxKind.ExportKeyword)) {
         if (ts.isVariableStatement(item)) {

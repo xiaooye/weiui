@@ -43,6 +43,13 @@ export function useCoreController<CoreController extends Controller<unknown>>(
   };
 }
 
+/** A component whose reference has `Methods` on it as well: what its setup exposes. */
+export type WithMethods<Component, Methods> = Component extends abstract new (
+  ...args: infer Args
+) => infer Instance
+  ? Pick<Component, keyof Component> & (new (...args: Args) => Instance & Methods)
+  : Component;
+
 /** A controller with no state of its own to subscribe to (a field): read it as it is. */
 export interface PlainBinding<CoreController> {
   readonly controller: CoreController;

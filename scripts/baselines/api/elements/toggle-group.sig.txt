@@ -1,7 +1,9 @@
 WuiToggleGroupElement	class WuiToggleGroupElement extends WuiElement<WuiToggleGroupEventMap>
+WuiToggleGroupElement.deselectable	deselectable: boolean
 WuiToggleGroupElement.disabled	disabled: boolean
 WuiToggleGroupElement.family	static readonly family: Family
 WuiToggleGroupElement.form	form: string | undefined
+WuiToggleGroupElement.fullWidth	fullWidth: boolean
 WuiToggleGroupElement.label	label: string | undefined
 WuiToggleGroupElement.name	name: string | undefined
 WuiToggleGroupElement.orientation	orientation: ToggleGroupOrientation
@@ -9,6 +11,7 @@ WuiToggleGroupElement.required	required: boolean
 WuiToggleGroupElement.size	size: "sm" | "md" | "lg"
 WuiToggleGroupElement.type	type: ToggleGroupType
 WuiToggleGroupElement.value	value: ToggleGroupValue
+WuiToggleGroupElement.variant	variant: "segmented" | "plain"
 WuiToggleGroupEventMap	interface WuiToggleGroupEventMap extends HTMLElementEventMap
 WuiToggleGroupEventMap."value-change"	"value-change": CustomEvent<ToggleGroupValue>
 defineToggleGroup	function defineToggleGroup(): void

@@ -1,0 +1,3 @@
+WuiLyricsElement	value
+WuiLyricsEventMap	type
+defineLyrics	value

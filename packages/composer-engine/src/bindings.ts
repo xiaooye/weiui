@@ -252,7 +252,7 @@ export function markupOf(plan: PlanNode): Printed {
       run.list.push(convert(each));
     }
     const own = child.part === undefined && anatomy?.own !== undefined;
-    const host: Record<string, string> = {};
+    const host: Record<string, string> = { ...child.host };
     if (css !== undefined) {
       if (visual || own) props.style = css;
       if (own) host.style = "display: contents";

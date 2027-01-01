@@ -1,8 +1,9 @@
 import { isPartElement, ownParts, partSelector, semanticPart, type WeiDOMProps } from "../dom";
 import { nextFocusIndex } from "../focus";
 import { createIds } from "../ids";
+import { allowsMotion } from "../motion-preference";
 import { createStore } from "../store";
-import { baseController, type Controller, canClick, live } from "./shared";
+import { baseController, type Controller, canClick, clamp, live } from "./shared";
 
 export type TabsOrientation = "horizontal" | "vertical";
 /**
@@ -29,6 +30,8 @@ export interface TabsOptions {
   loop?: boolean | (() => boolean);
   /** @remarks Whether moving focus with arrow keys activates a tab immediately or waits for explicit activation.  @default "automatic" */
   activationMode?: TabsActivationMode | (() => TabsActivationMode);
+  /** What the tabs show is elsewhere on the page: they name no panel of their own. @default false */
+  detached?: boolean | (() => boolean);
   onValueChange?: (value: string) => void;
 }
 /**
@@ -68,6 +71,51 @@ function targetIndex(
   if (key === "Home") return 0;
   if (key === "End") return count - 1;
   return undefined;
+}
+
+/** How much of the tab beside the selected one stays in view, in pixels: there are more that way. */
+const NEIGHBOUR_ROOM = 44;
+
+/**
+ * Keeps the selected tab of a list that scrolls sideways in view, with a part of the tab beside
+ * it: once on the page, as another tab is selected or the tabs change, and as the list's width
+ * does. Only the list scrolls, never the page; it glides to a newly selected tab where motion is
+ * allowed, and is there at once otherwise. What it gives back stops it.
+ */
+export function keepTabInView(list: HTMLElement | null): () => void {
+  const view = list?.ownerDocument.defaultView;
+  if (list === null || !view) return () => {};
+  let shown: Element | null = null;
+  const look = () => {
+    const tab = list.querySelector('[role="tab"][aria-selected="true"]');
+    if (tab === null) return;
+    const box = list.getBoundingClientRect();
+    const { left, right, width } = tab.getBoundingClientRect();
+    const room = clamp((box.width - width) / 2, 0, NEIGHBOUR_ROOM);
+    const before = left - room - box.left;
+    const by = before < 0 ? before : Math.max(0, right + room - box.right);
+    const glides = shown !== null && shown !== tab && allowsMotion(list);
+    shown = tab;
+    if (by !== 0) list.scrollBy({ left: by, behavior: glides ? "smooth" : "instant" });
+  };
+  look();
+  // What changes inside a tab (a count) does not take back a list the reader has scrolled.
+  const tabs = new view.MutationObserver((changes) => {
+    const inTab = ({ type, target }: MutationRecord) =>
+      type === "childList" && (target as Element).closest('[role="tab"]') !== null;
+    if (!changes.every(inTab)) look();
+  });
+  tabs.observe(list, {
+    attributeFilter: ["aria-selected"],
+    childList: true,
+    subtree: true,
+  });
+  const size = typeof view.ResizeObserver === "function" ? new view.ResizeObserver(look) : null;
+  size?.observe(list);
+  return () => {
+    tabs.disconnect();
+    size?.disconnect();
+  };
 }
 
 export function createTabsController(options: TabsOptions): TabsController {
@@ -141,7 +189,7 @@ export function createTabsController(options: TabsOptions): TabsController {
           disabled,
           tabindex: selected ? 0 : -1,
           "aria-selected": selected,
-          "aria-controls": ids.part("content", value),
+          "aria-controls": live(options.detached ?? false) ? undefined : ids.part("content", value),
         },
         listeners: {
           click: () => {

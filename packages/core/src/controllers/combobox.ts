@@ -26,6 +26,8 @@ import {
   live,
   ownerPrevented,
   prevent,
+  revealActive,
+  updateStore,
 } from "./shared";
 
 export interface ComboboxState extends SelectState {
@@ -182,14 +184,11 @@ export function createComboboxController(options: ComboboxOptions): ComboboxCont
   const highlighted = () =>
     options.open !== undefined && !isOpen() ? -1 : store.getState().highlightedIndex;
   const syncOpen = (open: boolean) =>
-    store.setState({
-      ...store.getState(),
-      open,
-      highlightedIndex: open ? store.getState().highlightedIndex : -1,
-    });
+    updateStore(store, { open, highlightedIndex: open ? store.getState().highlightedIndex : -1 });
   const highlight = (highlightedIndex: number) => {
     pendingStep = undefined;
-    store.setState({ ...store.getState(), highlightedIndex });
+    // The pointer reports the same item over and over: only a change is news.
+    updateStore(store, { highlightedIndex });
   };
   // Closing, without a word to the owner yet: what the controller holds itself, it changes.
   const closeQuietly = () => {
@@ -294,6 +293,10 @@ export function createComboboxController(options: ComboboxOptions): ComboboxCont
       // rather than stay open over what comes next. Focus moves on as usual.
       if (isOpen()) setOpen(false);
     }
+    // A key that goes on to change the text brings the open list back to its first option.
+    const before = currentInput();
+    const first = () => (isOpen() && currentInput() !== before ? ids.part("item", 0) : undefined);
+    revealActive(event, () => activeDescendant() ?? first());
   };
   const state = () => (isOpen() ? "open" : "closed");
   const controls = () =>

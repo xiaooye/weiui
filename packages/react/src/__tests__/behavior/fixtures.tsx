@@ -51,6 +51,7 @@ import { aiActivityFixtures } from "./fixtures-ai-activity";
 import { aiConversationFixtures } from "./fixtures-ai-conversation";
 import { aiPromptFixtures } from "./fixtures-ai-prompt";
 import { collectionsFixtures } from "./fixtures-collections";
+import { contentFixtures } from "./fixtures-content";
 import { displayFixtures } from "./fixtures-display";
 import { fieldsFixtures } from "./fixtures-fields";
 import { navigationFixtures } from "./fixtures-navigation";
@@ -422,6 +423,7 @@ export const reactFixtures: Record<FixtureName, ComponentType> = {
   ...rangesFixtures,
   ...navigationFixtures,
   ...actionsFixtures,
+  ...contentFixtures,
   ...displayFixtures,
   ...aiConversationFixtures,
   ...aiPromptFixtures,

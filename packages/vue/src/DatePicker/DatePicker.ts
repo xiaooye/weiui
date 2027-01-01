@@ -1,7 +1,8 @@
 // Generated from packages/core/src/blueprint/components/date-picker.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 7c75a62b009ca430
+// @generated 3290c56125beafa3
 import {
   announceFormValue,
+  type CalendarGranularity,
   type CalendarMode,
   type CalendarRange,
   type CalendarWeekday,
@@ -46,6 +47,8 @@ export const DatePickerContext = /* @__PURE__ */ createContext<
     readonly inputWrapper: Ref<HTMLElement | null>;
     readonly trigger: Ref<HTMLElement | null>;
     readonly mode: () => CalendarMode;
+    readonly granularity: () => CalendarGranularity;
+    readonly openEnded: () => boolean;
     readonly min: () => Date | undefined;
     readonly max: () => Date | undefined;
     readonly isDateDisabled: () => ((date: Date) => boolean) | undefined;
@@ -65,6 +68,7 @@ export const DatePicker = /* @__PURE__ */ defineComponent({
     /** The ID its parts' IDs are derived from. Generated when absent. */
     id: String,
     mode: { type: String as PropType<CalendarMode>, default: "single" },
+    granularity: { type: String as PropType<CalendarGranularity>, default: "day" },
     /**
      * The owner's value, while it holds one: shown as given, and changes are only reported.
      * `v-model`.
@@ -76,9 +80,18 @@ export const DatePicker = /* @__PURE__ */ defineComponent({
     range: { type: Array as unknown as PropType<CalendarRange> },
     /**
      * Called with a span once both of its ends are chosen, first to last: the consumer's to keep.
+     * With `openEnded`, also with a span of one end, and cleared with none: the others are
+     * `null`.
      */
-    onRangeChange: { type: Function as PropType<(range: [Date, Date]) => void> },
+    onRangeChange: { type: Function as PropType<(range: CalendarRange) => void> },
+    /**
+     * A span may have one end only: after the first day the popup offers it as the start or as
+     * the end of a span with no other.
+     */
+    openEnded: { type: Boolean, default: false },
     disabled: Boolean,
+    /** The date can be read and submitted, not changed. */
+    readOnly: Boolean,
     /** What the trigger, or the field, reads with no date. */
     placeholder: String,
     /** Offers a button that clears the date. */
@@ -104,7 +117,7 @@ export const DatePicker = /* @__PURE__ */ defineComponent({
     firstDayOfWeek: { type: Number as PropType<CalendarWeekday>, default: 0 },
     /** The calendar offers the month and the year as two choices. */
     monthChoice: { type: Boolean, default: false },
-    /** The name the date is submitted under with a form, as `YYYY-MM-DD`. */
+    /** The name the date is submitted under with a form, as `YYYY-MM-DD`; a month as `YYYY-MM`. */
     name: String,
     /** The ID of the form the date is submitted with, when not the one it is in. */
     form: String,
@@ -133,6 +146,7 @@ export const DatePicker = /* @__PURE__ */ defineComponent({
       createDatePickerController({
         id: props.id ?? generatedId,
         mode: () => props.mode,
+        granularity: () => props.granularity,
         value: () => props.modelValue,
         defaultValue: props.defaultValue,
         onValueChange: (value) => emit("update:modelValue", value),
@@ -140,7 +154,9 @@ export const DatePicker = /* @__PURE__ */ defineComponent({
         get onRangeChange() {
           return props.onRangeChange;
         },
+        openEnded: () => props.openEnded,
         disabled: () => props.disabled,
+        readOnly: () => props.readOnly,
         label: () => props.label ?? (attrs["aria-label"] as string | undefined),
         labelledBy: () => attrs["aria-labelledby"] as string | undefined,
         describedBy: () => attrs["aria-describedby"] as string | undefined,
@@ -161,6 +177,8 @@ export const DatePicker = /* @__PURE__ */ defineComponent({
       inputWrapper,
       trigger,
       mode: () => props.mode,
+      granularity: () => props.granularity,
+      openEnded: () => props.openEnded,
       min: () => props.min,
       max: () => props.max,
       isDateDisabled: () => props.isDateDisabled,
@@ -308,6 +326,7 @@ export const DatePickerContent = /* @__PURE__ */ defineComponent({
         showOverlay(element, {
           anchor: root.variant() === "input" ? root.inputWrapper.value : root.trigger.value,
           offset: 4,
+          onDismiss: () => root.read().close(),
         }),
     );
     return () => {
@@ -344,6 +363,8 @@ export const DatePickerContent = /* @__PURE__ */ defineComponent({
             modelValue: controller.getValue(),
             range: controller.getRange(),
             mode: root.mode(),
+            granularity: root.granularity(),
+            openEnded: root.openEnded(),
             locale: root.locale(),
             autoFocus: !(root.variant() === "input"),
             min: root.min(),
@@ -354,6 +375,26 @@ export const DatePickerContent = /* @__PURE__ */ defineComponent({
             "onUpdate:modelValue": controller.choose,
             onRangeChange: controller.chooseRange,
           }),
+          !(controller.getOpenDay() === null)
+            ? h("div", { class: "wui-date-picker__presets" }, [
+                h(
+                  "button",
+                  {
+                    ...partProps(controller.getOpenEndProps("start")),
+                    class: "wui-date-picker__preset",
+                  },
+                  controller.getOpenEndLabel("start"),
+                ),
+                h(
+                  "button",
+                  {
+                    ...partProps(controller.getOpenEndProps("end")),
+                    class: "wui-date-picker__preset",
+                  },
+                  controller.getOpenEndLabel("end"),
+                ),
+              ])
+            : null,
         ],
       );
     };

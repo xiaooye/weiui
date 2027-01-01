@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/stack.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated f471cda8a0a7ae2f
+// @generated 2b2c0969749b3092
 import { defineStack } from "../../stack";
 import { familyTests } from "../run";
 import { visualTests } from "../visual";
@@ -12,10 +12,14 @@ visualTests("Stack", defineStack, {
     gap: ["gap", null],
     rowGap: ["row-gap", null],
     columnGap: ["column-gap", null],
+    paddingInline: ["padding-inline", null],
+    paddingBlock: ["padding-block", null],
     justifyContent: ["justify-content", null],
     alignItems: ["align-items", null],
     alignContent: ["align-content", null],
+    at: ["at", null],
     inline: ["inline", null],
+    tone: ["tone", null],
   },
   cases: [
     {
@@ -837,6 +841,58 @@ visualTests("Stack", defineStack, {
       },
     },
     {
+      attributes: { "padding-inline": "4" },
+      written: {
+        classes: ["wui-stack"],
+        attributes: {
+          "data-wui-component": "stack",
+          "data-part": "root",
+          "data-direction": "column",
+          "data-wrap": "nowrap",
+        },
+        style: { "padding-inline": "var(--wui-spacing-4)" },
+      },
+    },
+    {
+      attributes: { "padding-inline": "4 2.5" },
+      written: {
+        classes: ["wui-stack"],
+        attributes: {
+          "data-wui-component": "stack",
+          "data-part": "root",
+          "data-direction": "column",
+          "data-wrap": "nowrap",
+        },
+        style: { "padding-inline": "var(--wui-spacing-4) var(--wui-spacing-2\\.5)" },
+      },
+    },
+    {
+      attributes: { "padding-block": "4" },
+      written: {
+        classes: ["wui-stack"],
+        attributes: {
+          "data-wui-component": "stack",
+          "data-part": "root",
+          "data-direction": "column",
+          "data-wrap": "nowrap",
+        },
+        style: { "padding-block": "var(--wui-spacing-4)" },
+      },
+    },
+    {
+      attributes: { "padding-block": "4 2.5" },
+      written: {
+        classes: ["wui-stack"],
+        attributes: {
+          "data-wui-component": "stack",
+          "data-part": "root",
+          "data-direction": "column",
+          "data-wrap": "nowrap",
+        },
+        style: { "padding-block": "var(--wui-spacing-4) var(--wui-spacing-2\\.5)" },
+      },
+    },
+    {
       attributes: { "justify-content": "normal" },
       written: {
         classes: ["wui-stack"],
@@ -1271,6 +1327,27 @@ visualTests("Stack", defineStack, {
       },
     },
     {
+      attributes: {
+        at: '{"sm":{"gap":4,"columns":2,"columnSpan":2,"grow":1},"xl":{"rowGap":6,"alignItems":"center"}}',
+      },
+      written: {
+        classes: ["wui-stack"],
+        attributes: {
+          "data-wui-component": "stack",
+          "data-part": "root",
+          "data-at": "sm xl",
+          "data-direction": "column",
+          "data-wrap": "nowrap",
+        },
+        style: {
+          "row-gap":
+            "var(--wui-below-sm, normal) var(--wui-from-sm, var(--wui-below-xl, var(--wui-spacing-4))) var(--wui-from-xl, var(--wui-spacing-6))",
+          "column-gap": "var(--wui-below-sm, normal) var(--wui-from-sm, var(--wui-spacing-4))",
+          "align-items": "var(--wui-below-xl, normal) var(--wui-from-xl, center)",
+        },
+      },
+    },
+    {
       attributes: { inline: "" },
       written: {
         classes: ["wui-stack"],
@@ -1288,6 +1365,19 @@ visualTests("Stack", defineStack, {
       attributes: { inline: "false" },
       written: {
         classes: ["wui-stack"],
+        attributes: {
+          "data-wui-component": "stack",
+          "data-part": "root",
+          "data-direction": "column",
+          "data-wrap": "nowrap",
+        },
+        style: {},
+      },
+    },
+    {
+      attributes: { tone: "dark" },
+      written: {
+        classes: ["wui-stack", "dark"],
         attributes: {
           "data-wui-component": "stack",
           "data-part": "root",

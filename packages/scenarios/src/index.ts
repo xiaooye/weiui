@@ -10,6 +10,7 @@ import { aiConversationScenarios } from "./components/ai-conversation";
 import { aiPromptScenarios } from "./components/ai-prompt";
 import { checkboxScenarios, switchScenarios } from "./components/choice";
 import { collectionsScenarios } from "./components/collections";
+import { contentScenarios } from "./components/content";
 import { displayScenarios } from "./components/display";
 import { fieldsScenarios } from "./components/fields";
 import { comboboxScenarios, selectScenarios } from "./components/listbox";
@@ -44,6 +45,7 @@ export type { AiActivityFixtureName } from "./fixtures/ai-activity";
 export type { AiConversationFixtureName } from "./fixtures/ai-conversation";
 export type { AiPromptFixtureName } from "./fixtures/ai-prompt";
 export type { CollectionsFixtureName } from "./fixtures/collections";
+export type { ContentFixtureName } from "./fixtures/content";
 export type { DisplayFixtureName } from "./fixtures/display";
 export type { FieldsFixtureName } from "./fixtures/fields";
 export type { NavigationFixtureName } from "./fixtures/navigation";
@@ -80,6 +82,7 @@ export const behaviorScenarios: readonly ComponentScenarios[] = [
     ...rangesScenarios,
     ...navigationScenarios,
     ...actionsScenarios,
+    ...contentScenarios,
     ...displayScenarios,
   ].sort((left, right) => left.component.localeCompare(right.component, "en")),
   ...aiConversationScenarios,

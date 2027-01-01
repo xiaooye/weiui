@@ -20,6 +20,14 @@ import { sourceTokens } from "./sources";
 import type { FlatToken } from "./types";
 
 export type Density = "compact" | "comfortable" | "spacious";
+/**
+ * What raises one surface over another. `flat`: a line around it and a soft shadow. `lit`: one lamp,
+ * at the top start of the window. It leaves a glow of the brand on the page, a bright edge on the
+ * side of a surface that faces it and the shadow on the other, and what floats over the content is
+ * glass. Buttons and fields are capsules. `matte`: opaque surfaces on a neutral ground, with
+ * thin boundaries and short shadows. Only the selected surface takes a tint of the brand.
+ */
+export type Depth = "flat" | "lit" | "matte";
 export type Scheme = "light" | "dark";
 
 export interface ThemeFonts {
@@ -40,6 +48,10 @@ export interface ThemeInput {
   radius?: number;
   /** Spacing scale: `compact` ×0.75, `comfortable` ×1 (today), `spacious` ×1.25, rounded to 0.5px. */
   density?: Density;
+  /** What raises a surface: `flat` (default), `lit` by one lamp, or `matte` on a neutral ground. */
+  depth?: Depth;
+  /** Use a pure black canvas without ambient light in the dark scheme. Defaults to false. */
+  oled?: boolean;
   fonts?: ThemeFonts;
 }
 
@@ -83,6 +95,8 @@ export interface ThemeAdjustment {
 }
 
 export interface Theme {
+  /** A page theme paints its dark canvas and fullscreen backdrop black when enabled. */
+  oled?: boolean;
   /** Every token the package emits, with the light scheme's values. */
   light: FlatToken[];
   /** Every token the package emits, with the dark scheme's values. */
@@ -94,8 +108,8 @@ export interface Theme {
 }
 
 export class ThemeInputError extends Error {
-  constructor(message: string) {
-    super(`createTheme: ${message}`);
+  constructor(message: string, caller = "createTheme") {
+    super(`${caller}: ${message}`);
     this.name = "ThemeInputError";
   }
 }
@@ -108,6 +122,8 @@ export const DEFAULT_THEME_INPUT: Readonly<Required<Omit<ThemeInput, "fonts">>> 
   neutral: "oklch(0.551 0.018 240)",
   radius: 1,
   density: "comfortable",
+  depth: "flat",
+  oled: false,
   fonts: {
     sans: "'Inter', system-ui, sans-serif",
     mono: "'JetBrains Mono', monospace",
@@ -116,7 +132,8 @@ export const DEFAULT_THEME_INPUT: Readonly<Required<Omit<ThemeInput, "fonts">>> 
 };
 
 const DENSITY_SCALE: Record<Density, number> = { compact: 0.75, comfortable: 1, spacious: 1.25 };
-const INPUT_KEYS = ["brand", "neutral", "radius", "density", "fonts"];
+const INPUT_KEYS = ["brand", "neutral", "radius", "density", "depth", "oled", "fonts"];
+const OLED_BLACK = "#000000";
 const FONT_KEYS = ["sans", "mono", "display"] as const;
 /** Solved ratios clear their target by this much, so rounding in any consumer's math cannot tip them under. */
 const MARGIN = 0.01;
@@ -191,10 +208,16 @@ interface Normalized {
   neutral: Oklch;
   radius: number;
   density: Density;
+  depth: Depth;
+  oled: boolean;
   fonts: Required<ThemeFonts>;
 }
 
-/** Generates the full token set for light and dark from `input`; throws `ThemeInputError` on bad input. */
+/**
+ * Generates the full token set for light and dark from `input`; throws `ThemeInputError` on bad
+ * input. Solving the contrast takes tens of milliseconds, longer on a phone or tablet: call it in
+ * a build step and ship `themeToCss`'s output, not as an app starts.
+ */
 export function createTheme(input: ThemeInput): Theme {
   const options = normalize(input);
   const base = sourceTokens();
@@ -204,13 +227,22 @@ export function createTheme(input: ThemeInput): Theme {
   const pairs: ThemePair[] = [];
   const schemes = {} as Record<Scheme, Map<string, string>>;
   for (const scheme of ["light", "dark"] as const) {
-    const preferred = preferredColors(scheme, ramps, template);
-    schemes[scheme] = solveScheme(scheme, preferred, adjustments, pairs);
+    const preferred = preferredColors(scheme, ramps, template, options.depth);
+    schemes[scheme] = solveScheme(scheme, preferred, adjustments, pairs, options.oled);
   }
   const radiusTokens = new Set(["shape.radius.none", "shape.radius.full"]);
-  const build = (scheme: Scheme): FlatToken[] =>
-    base.map(({ path, token }) => {
+  const build = (scheme: Scheme): FlatToken[] => {
+    const finish =
+      options.depth === "lit"
+        ? litTokens(scheme, options)
+        : options.depth === "matte"
+          ? matteTokens(scheme, schemes[scheme])
+          : undefined;
+    if (options.oled && scheme === "dark") finish?.set("surface.ambient", "none");
+    return base.map(({ path, token }) => {
       const key = path.join(".");
+      const override = finish?.get(key);
+      if (override !== undefined) return { path, token: { ...token, $value: override } };
       const solved = schemes[scheme].get(key);
       if (solved !== undefined)
         return { path, token: { ...token, $value: solved, $type: "color" } };
@@ -232,7 +264,10 @@ export function createTheme(input: ThemeInput): Theme {
       }
       return { path, token: { ...token } };
     });
-  return { light: build("light"), dark: build("dark"), pairs, adjustments };
+  };
+  const theme: Theme = { light: build("light"), dark: build("dark"), pairs, adjustments };
+  if (options.oled) theme.oled = true;
+  return theme;
 }
 
 // --- input ------------------------------------------------------------------------------------
@@ -270,6 +305,15 @@ function normalize(input: unknown): Normalized {
     );
   }
 
+  const depth = record.depth ?? DEFAULT_THEME_INPUT.depth;
+  if (depth !== "flat" && depth !== "lit" && depth !== "matte") {
+    throw new ThemeInputError(`"depth" must be "flat", "lit" or "matte"; got ${describe(depth)}`);
+  }
+  const oled = record.oled ?? DEFAULT_THEME_INPUT.oled;
+  if (typeof oled !== "boolean") {
+    throw new ThemeInputError(`"oled" must be a boolean; got ${describe(oled)}`);
+  }
+
   const fontsInput = record.fonts ?? {};
   if (typeof fontsInput !== "object" || fontsInput === null || Array.isArray(fontsInput)) {
     throw new ThemeInputError(`"fonts" must be an object like { sans: "'Inter', sans-serif" }`);
@@ -299,7 +343,7 @@ function normalize(input: unknown): Normalized {
       fontRecord.sans === undefined ? DEFAULT_THEME_INPUT.fonts.display : sans,
     ),
   };
-  return { brand, neutral, radius, density: density as Density, fonts };
+  return { brand, neutral, radius, density: density as Density, depth, oled, fonts };
 }
 
 function readColor(name: string, value: unknown): Oklch {
@@ -398,10 +442,47 @@ function preferredColors(
   scheme: Scheme,
   ramps: Ramps,
   template: Map<string, string | number>,
+  depth: Depth,
 ): Map<string, Oklch> {
   const n = ramps.neutral;
   const status = (key: string) => parseColor(String(template.get(key))) as Oklch;
   const light = scheme === "light";
+  // By lamplight the page is darker than what is raised over it, in both schemes.
+  const at = ramps.neutralAt;
+  const surfaces: [string, Oklch][] =
+    depth !== "lit"
+      ? []
+      : light
+        ? [
+            ["color.background", at(0.948, 0.006)],
+            ["color.muted", at(0.915, 0.007)],
+            ["surface.sunken", at(0.928, 0.007)],
+          ]
+        : [
+            ["color.background", at(0.165, 0.007)],
+            ["color.card", at(0.215, 0.007)],
+            ["color.muted", at(0.29, 0.008)],
+            ["surface.raised", at(0.215, 0.007)],
+            ["surface.overlay", at(0.25, 0.008)],
+            ["surface.sunken", at(0.14, 0.006)],
+          ];
+  if (depth === "matte") {
+    // Set the surfaces before solving contrast so the text, accents and focus rings are
+    // measured against the actual grounds. The brand never tints the whole page.
+    const ink = light ? at(0.247, 0.024) : at(0.952, 0.006);
+    const card = light ? n("0") : at(0.228, 0.012);
+    surfaces.push(
+      ["color.background", light ? at(0.973, 0.006) : at(0.182, 0.009)],
+      ["color.foreground", ink],
+      ["color.card", card],
+      ["color.card-foreground", ink],
+      ["color.muted", light ? at(0.946, 0.009) : at(0.282, 0.014)],
+      ["color.border", light ? at(0.905, 0.011) : at(0.348, 0.015)],
+      ["surface.raised", card],
+      ["surface.overlay", light ? card : at(0.258, 0.013)],
+      ["surface.sunken", light ? at(0.955, 0.008) : at(0.156, 0.008)],
+    );
+  }
   const entries: [string, Oklch][] = [
     ["color.background", light ? n("0") : n("950")],
     ["color.foreground", light ? n("950") : n("50")],
@@ -424,8 +505,152 @@ function preferredColors(
     ["color.success-foreground", n("0")],
     ["color.warning", status("color.warning")],
     ["color.warning-foreground", n("950")],
+    ...surfaces,
   ];
   return new Map(entries);
+}
+
+/** Matte uses the base theme's opaque overlays, no ambient image and no backdrop filter. */
+function matteTokens(scheme: Scheme, colors: ReadonlyMap<string, string>): Map<string, string> {
+  const light = scheme === "light";
+  const shade = (offsets: string, day: number, night: number) =>
+    `${offsets} oklch(0 0 0 / ${light ? day : night})`;
+  const least = shade("0 1px 1px", 0.025, 0.08);
+  const small = shade("0 1px 2px", 0.04, 0.12);
+  const middle = shade("0 2px 5px -1px", 0.08, 0.2);
+  const large = shade("0 4px 12px -4px", 0.12, 0.28);
+  const most = shade("0 8px 24px -8px", 0.18, 0.4);
+  return new Map([
+    [
+      "surface.selected",
+      `color-mix(in oklab, var(--wui-color-primary) ${light ? 11 : 17}%, var(--wui-surface-raised))`,
+    ],
+    // Use each scheme's solved colors even when .dark starts below the theme root.
+    ["switch.thumb-off", colors.get("color.muted-foreground") as string],
+    ["switch.min-target", "44px"],
+    ["tabs.plain-indicator", colors.get("color.primary") as string],
+    ["tabs.plain-gap", "clamp(6px, 0.5rem, 12px)"],
+    ["tabs.plain-selected-weight", "var(--wui-font-weight-medium)"],
+    ["shadow.xs", least],
+    ["shadow.sm", small],
+    ["shadow.base", small],
+    ["shadow.md", middle],
+    ["shadow.lg", large],
+    ["shadow.xl", most],
+    ["shadow.2xl", most],
+    ["elevation.1", least],
+    ["elevation.2", small],
+    ["elevation.3", middle],
+    ["elevation.4", large],
+    ["elevation.5", most],
+  ]);
+}
+
+/**
+ * Lamplight (`depth: "lit"`): the tokens that are no color of one surface. The lamp has the hue of
+ * the brand and stands where the navigation of an `AppShell` begins; the far corner of the page
+ * goes cool. None of these stands behind body text on its own: words are on a surface.
+ */
+function litTokens(scheme: Scheme, { brand }: Normalized): Map<string, string> {
+  const light = scheme === "light";
+  const hue = Number(brand.h.toFixed(1));
+  // Gray stays gray: a brand without a hue has a white lamp.
+  const warmth = Math.min(1, brand.c / 0.08);
+  const lamp = (l: number, c: number, alpha: number) =>
+    `oklch(${l} ${Number((c * warmth).toFixed(4))} ${hue} / ${alpha})`;
+  const shade = (alpha: number) =>
+    light ? `oklch(0.31 0.025 275 / ${alpha})` : `oklch(0 0 0 / ${alpha})`;
+  const glow = (size: string, at: string, color: string, to: string) =>
+    `radial-gradient(${size} at ${at}, ${color}, transparent ${to})`;
+  // Away from the lamp: to the end and down. The nearer the surface, the shorter and the sharper.
+  const cast = (x: number, y: number, blur: number, spread: number, alpha: number) =>
+    `${x}px ${y}px ${blur}px ${spread}px ${shade(alpha)}`;
+  const shadows = light
+    ? [
+        cast(0, 1, 1, 0, 0.05),
+        `${cast(1, 2, 3, 0, 0.05)}, ${cast(6, 12, 28, -14, 0.18)}`,
+        `${cast(1, 3, 6, 0, 0.06)}, ${cast(10, 20, 44, -18, 0.26)}`,
+        `${cast(2, 4, 8, 0, 0.06)}, ${cast(14, 26, 60, -20, 0.3)}`,
+        `${cast(2, 6, 12, 0, 0.08)}, ${cast(20, 40, 90, -24, 0.38)}`,
+      ]
+    : [
+        cast(0, 1, 1, 0, 0.3),
+        `${cast(2, 3, 6, 0, 0.3)}, ${cast(8, 18, 34, -16, 0.7)}`,
+        `${cast(2, 4, 8, 0, 0.35)}, ${cast(12, 24, 50, -18, 0.78)}`,
+        `${cast(2, 4, 10, 0, 0.4)}, ${cast(16, 30, 70, -20, 0.85)}`,
+        `${cast(3, 6, 14, 0, 0.45)}, ${cast(22, 44, 100, -24, 0.9)}`,
+      ];
+  const [least, small, middle, large, most] = shadows as [string, string, string, string, string];
+  return new Map([
+    [
+      "surface.ambient",
+      [
+        glow(
+          "min(48rem, 90vw) min(35rem, 64vw)",
+          "7.5rem 3.75rem",
+          light ? lamp(0.84, 0.125, 0.4) : lamp(0.78, 0.13, 0.17),
+          "68%",
+        ),
+        glow(
+          "min(94rem, 170vw) min(56rem, 110vw)",
+          "4% -12%",
+          light ? lamp(0.87, 0.105, 0.24) : lamp(0.78, 0.13, 0.09),
+          "70%",
+        ),
+        glow(
+          "min(75rem, 150vw) min(56rem, 120vw)",
+          "104% 112%",
+          light ? "oklch(0.75 0.08 264 / 0.32)" : "oklch(0.53 0.09 270 / 0.15)",
+          "66%",
+        ),
+      ].join(", "),
+    ],
+    [
+      "surface.edge",
+      light
+        ? `linear-gradient(150deg, oklch(1 0 0), oklch(1 0 0 / 0.35) 32%, ${shade(0.05)} 62%, ${shade(0.1)})`
+        : `linear-gradient(150deg, ${lamp(0.92, 0.075, 0.46)}, ${lamp(0.95, 0.03, 0.12)} 30%, oklch(1 0 0 / 0.04) 62%, oklch(1 0 0 / 0.07))`,
+    ],
+    ["surface.glint", light ? "oklch(1 0 0 / 0.85)" : lamp(0.92, 0.075, 0.26)],
+    ["surface.line", light ? shade(0.045) : "oklch(1 0 0 / 0.035)"],
+    ["surface.control", light ? "oklch(1 0 0 / 0.62)" : "oklch(0.98 0.01 90 / 0.065)"],
+    ["surface.selected", light ? "oklch(1 0 0)" : "oklch(0.98 0.01 90 / 0.1)"],
+    ["surface.selected-shadow", small],
+    ["surface.thumb", light ? "oklch(1 0 0)" : "oklch(0.98 0.01 90 / 0.17)"],
+    ["surface.glass", light ? "oklch(1 0 0 / 0.7)" : "oklch(0.225 0.006 285 / 0.66)"],
+    [
+      "surface.glass-filter",
+      light
+        ? "blur(28px) saturate(1.7) brightness(1.08)"
+        : "blur(28px) saturate(1.6) brightness(0.72)",
+    ],
+    [
+      "surface.accent",
+      `linear-gradient(135deg, ${lamp(0.885, 0.095, 1)}, ${lamp(0.735, 0.13, 1)} 60%, ${lamp(0.655, 0.125, 1)})`.replaceAll(
+        " / 1)",
+        ")",
+      ),
+    ],
+    ["shape.radius.control", "9999px"],
+    // Sheets come in fast and settle; what slides in its tray, or gives under a press, springs.
+    ["motion.easing.emphasized", "cubic-bezier(0.32, 0.72, 0, 1)"],
+    [
+      "motion.easing.spring",
+      "linear(0, 0.021 2.75%, 0.086 6%, 0.229 10.75%, 0.572 21%, 0.73 26.75%, 0.85 32.5%, 0.937 38.5%, 0.995 45.5%, 1.026 54.5%, 1.023 70.75%, 1)",
+    ],
+    ["shadow.xs", least],
+    ["shadow.sm", small],
+    ["shadow.base", small],
+    ["shadow.md", middle],
+    ["shadow.lg", large],
+    ["shadow.xl", most],
+    ["shadow.2xl", most],
+    ["elevation.1", least],
+    ["elevation.2", small],
+    ["elevation.3", middle],
+    ["elevation.4", large],
+    ["elevation.5", most],
+  ]);
 }
 
 // --- solving ------------------------------------------------------------------------------------
@@ -474,6 +699,7 @@ function solveScheme(
   preferred: Map<string, Oklch>,
   adjustments: ThemeAdjustment[],
   pairs: ThemePair[],
+  oled: boolean,
 ): Map<string, string> {
   const out = new Map<string, Emitted>();
   const want = (key: string) => preferred.get(key) as Oklch;
@@ -495,6 +721,10 @@ function solveScheme(
 
   // Surfaces are the fixed points; everything drawn on them is solved against them.
   for (const key of SURFACES) {
+    if (oled && scheme === "dark" && key === "color.background") {
+      out.set(key, { value: OLED_BLACK, luminance: 0 });
+      continue;
+    }
     out.set(key, emit(want(key)));
     note(key, want(key), "mapped into the sRGB gamut");
   }
@@ -658,23 +888,60 @@ export function inspectTheme(style: {
 
 // --- output -------------------------------------------------------------------------------------
 
+/** `COLOR_SCHEME` for the elements that carry a theme's `name`, in place of the page. */
+function regionScheme(name: string): typeof COLOR_SCHEME {
+  if (!/^[A-Za-z0-9-]+$/.test(name)) {
+    throw new ThemeInputError(
+      `a theme's name may hold letters, digits and hyphens only; got ${describe(name)}`,
+      "themeToCss",
+    );
+  }
+  const region = `[data-wui-theme="${name}"]`;
+  return {
+    light: COLOR_SCHEME.light.replace(":root", region),
+    dark: COLOR_SCHEME.dark.replace(".dark", `.dark ${region},\n  .dark${region}`),
+  };
+}
+
 /**
  * The theme as a stylesheet of `--wui-*` custom properties in the `wui-theme` layer: every token
  * on `:root` (light), and on `.dark` each token whose dark value differs.
+ *
+ * With a `name` (letters, digits and hyphens) it applies to the elements with
+ * `data-wui-theme="<name>"` instead of the page, dark where `.dark` is on them or on an ancestor.
+ * Motion and target sizes stay the page's.
  */
-export function themeToCss(theme: Theme, comment?: string): string {
+export function themeToCss(theme: Theme, comment?: string, name?: string): string {
+  const scheme = name === undefined ? COLOR_SCHEME : regionScheme(name);
   const light = new Map(theme.light.map((t) => [t.path.join("."), t.token.$value]));
   const lines: string[] = [];
   if (comment) lines.push(`/* ${comment.replace(/\*\//g, "* /")} */`);
-  lines.push(CASCADE_LAYER_ORDER, "", "@layer wui-theme {", COLOR_SCHEME.light);
-  for (const { path, token } of theme.light)
+  lines.push(CASCADE_LAYER_ORDER, "", "@layer wui-theme {", scheme.light);
+  for (const { path, token } of theme.light) {
+    // Reduced motion and compact density change these on an ancestor: a region must not undo it.
+    if (name !== undefined && (path[0] === "motion" || path[0] === "size")) continue;
     lines.push(`    ${pathToCssVar(path)}: ${token.$value};`);
-  lines.push("  }", "", COLOR_SCHEME.dark);
+  }
+  lines.push("  }", "", scheme.dark);
   for (const { path, token } of theme.dark) {
-    if (light.get(path.join(".")) !== token.$value) {
+    const key = path.join(".");
+    if (light.get(key) !== token.$value || (theme.oled && key === "surface.ambient")) {
       lines.push(`    ${pathToCssVar(path)}: ${token.$value};`);
     }
   }
-  lines.push("  }", "}", "");
+  lines.push("  }");
+  // Only the page owns the safe areas and fullscreen backdrop. A named region stays local.
+  if (theme.oled && name === undefined) {
+    lines.push(
+      "",
+      "  :root.dark, :root.dark > body {",
+      "    background: var(--wui-color-background);",
+      "  }",
+      "  :root.dark:fullscreen::backdrop, :root.dark :fullscreen::backdrop {",
+      `    background: ${OLED_BLACK};`,
+      "  }",
+    );
+  }
+  lines.push("}", "");
   return lines.join("\n");
 }

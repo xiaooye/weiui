@@ -1,5 +1,6 @@
 // Generated from packages/core/src/blueprint/components/stack.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 500430f4fa4b321c
+// @generated 928a9d4187d73fa0
+import { atGap, atInset, atSizes, atValue, type SpacingInset, type StackAt } from "@weiui/core";
 import { defineVisual, put, type VisualFamily, WuiVisualElement } from "./runtime/visual.js";
 
 /** Stack's plan, compiled: what the element writes on its root and its parts. */
@@ -12,25 +13,45 @@ const family: VisualFamily = {
     gap: [4],
     rowGap: [4],
     columnGap: [4],
+    paddingInline: [12],
+    paddingBlock: [12],
     justifyContent: [2],
     alignItems: [2],
     alignContent: [2],
+    at: [16],
     inline: [1],
+    tone: [2],
   },
   r: (node: HTMLElement, host: WuiStackElement) => {
-    put(node, ["wui-stack"], {
-      "data-wui-component": "stack",
-      "data-part": "root",
-      "data-direction": host.direction,
-      "data-wrap": host.wrap,
-      "data-gap": host.gap,
-      "data-row-gap": host.rowGap,
-      "data-column-gap": host.columnGap,
-      "data-justify-content": host.justifyContent,
-      "data-align-items": host.alignItems,
-      "data-align-content": host.alignContent,
-      "data-inline": host.inline ? "" : undefined,
-    });
+    put(
+      node,
+      ["wui-stack", (host.tone as unknown) === "dark" ? "dark" : undefined],
+      {
+        "data-wui-component": "stack",
+        "data-part": "root",
+        "data-at": atSizes(host.at),
+        "data-direction": host.direction,
+        "data-wrap": host.wrap,
+        "data-gap": host.gap,
+        "data-row-gap": host.rowGap,
+        "data-column-gap": host.columnGap,
+        "data-justify-content": host.justifyContent,
+        "data-align-items": host.alignItems,
+        "data-align-content": host.alignContent,
+        "data-inline": host.inline ? "" : undefined,
+      },
+      {},
+      {
+        "padding-inline": atInset(host.at, "paddingInline", host.paddingInline),
+        "padding-block": atInset(host.at, "paddingBlock", host.paddingBlock),
+        "row-gap": atGap(host.at, "rowGap", host.rowGap, host.gap),
+        "column-gap": atGap(host.at, "columnGap", host.columnGap, host.gap),
+        "flex-direction": atValue(host.at, "direction", host.direction, "column"),
+        "flex-wrap": atValue(host.at, "wrap", host.wrap, "nowrap"),
+        "align-items": atValue(host.at, "alignItems", host.alignItems, "normal"),
+        "justify-content": atValue(host.at, "justifyContent", host.justifyContent, "normal"),
+      },
+    );
   },
 };
 
@@ -128,6 +149,20 @@ export class WuiStackElement extends WuiVisualElement {
     | undefined;
 
   /**
+   * The room between its edges and its items, CSS `padding-inline`: a step of the spacing scale
+   * for both sides, or two for its start and its end (`[5, 2.5]`; as an attribute, `"5 2.5"`).
+   * The `padding-inline` attribute.
+   */
+  declare paddingInline: SpacingInset | undefined;
+
+  /**
+   * The room between its edges and its items, CSS `padding-block`: a step of the spacing scale
+   * for both sides, or two for its top and its bottom (`[5, 2.5]`; as an attribute, `"5 2.5"`).
+   * The `padding-block` attribute.
+   */
+  declare paddingBlock: SpacingInset | undefined;
+
+  /**
    * How the free space on the main axis is shared out, CSS `justify-content`. Unset: `normal`
    * (packed at the start). The `justify-content` attribute.
    */
@@ -180,10 +215,26 @@ export class WuiStackElement extends WuiVisualElement {
     | undefined;
 
   /**
+   * Its props by the size of the room it stands in (the shell's content or pane, a dialog, a
+   * drawer, or `data-wui-room`; the window outside them): `xs` from 400px, `sm` 640, `md` 768,
+   * `lg` 1024, `xl` 1280, `2xl` 1536, `3xl` 2048. A size applies from its width up; what it
+   * leaves unset comes from the next smaller one, then from the component's own props. It may set
+   * `direction`, `wrap`, the gaps, the paddings, `alignItems` and `justifyContent`. The `at`
+   * attribute, as JSON.
+   */
+  declare at: StackAt | undefined;
+
+  /**
    * Whether it lays out inline with the text around it, CSS `display: inline-flex`, rather than
    * as a block (`display: flex`). The `inline` attribute.
    */
   declare inline: boolean | undefined;
+
+  /**
+   * `dark` has what it holds in the dark theme, whatever the page's: controls over a picture. The
+   * `tone` attribute.
+   */
+  declare tone: "dark" | undefined;
 }
 
 /** Registers `<wui-stack>`; safe to call more than once. */

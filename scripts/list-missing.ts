@@ -16,7 +16,13 @@ for (const file of project.getSourceFiles()) {
     if (!iface.isExported()) continue;
     if (!iface.getName().endsWith("Props")) continue;
     for (const prop of iface.getProperties()) {
-      const hasDoc = prop.getJsDocs().some((d) => d.getDescription().trim().length > 0);
+      const hasDoc = prop
+        .getJsDocs()
+        .some(
+          (d) =>
+            d.getDescription().trim().length > 0 ||
+            d.getTags().some((tag) => tag.getTagName() === "remarks" && tag.getCommentText()),
+        );
       if (!hasDoc) {
         console.log(
           `${file.getFilePath()}:${prop.getStartLineNumber()} ${iface.getName()}.${prop.getName()}`,

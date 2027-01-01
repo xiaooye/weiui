@@ -190,6 +190,29 @@ const [decision, setDecision] = useState<"pending" | "approved" | "denied" | "ed
 - It is inline by default (`role="region"`), so it does not steal focus from someone typing; `presentation="dialog"` is an `alertdialog` with Tab kept inside.
 - It announces itself politely ("Approval needed: …") and then the decision; once decided, the buttons go and the result takes focus if a button had it.
 
+Where it stands in something that has an edge and padding already (a card, a sheet, a row of a list), `variant="bare"` leaves out its own. The dialog presentation is always framed.
+
+```tsx
+import { useState } from "react";
+import { Card } from "@weiui/react";
+import { AiProvider, Confirmation } from "@weiui/react/ai";
+
+const [decision, setDecision] = useState<"pending" | "approved" | "denied">("pending");
+
+<AiProvider>
+  <Card variant="flat">
+    <Confirmation
+      variant="bare"
+      title="Send the report to 3 people?"
+      description="Ana, Bo and Chen get it by email."
+      status={decision}
+      onApprove={() => setDecision("approved")}
+      onDeny={() => setDecision("denied")}
+    />
+  </Card>
+</AiProvider>
+```
+
 ## Untrusted content
 
 Model output, tool input and output, source titles and snippets and file names are untrusted, and are rendered so that they cannot run or load anything:
@@ -228,9 +251,9 @@ Only assistant messages are announced: your own message and history that loads o
 
 ## Status of this surface
 
-- Preview, in every runtime. The behavior scenarios for these components are the same ones every runtime must pass; they have not been run with real screen readers.
-- `packages/core/src/ai` (the controllers) is framework-neutral and tested once; each runtime's components are generated from the same blueprints.
-- The sentence-batching announce mode is untested by anyone we can cite: the default announces status only.
+- These components are in Preview in every runtime. The API may change in a minor release.
+- They have not been checked with real screen readers. Try them with the ones your users have.
+- Reading out whole sentences while a response streams has not been tried with users yet. The default announces status only.
 
 ## API reference
 

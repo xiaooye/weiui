@@ -5,6 +5,7 @@ import { RadioGroupDemo } from "../../../../../components/demos/RadioGroupDemo";
 import { FieldDemo } from "../../../../../components/demos/FieldDemo";
 import { SelectDemo } from "../../../../../components/demos/SelectDemo";
 import { ToggleGroupDemo } from "../../../../../components/demos/ToggleGroupDemo";
+import { ToggleGroupPlainDemo } from "../../../../../components/demos/ToggleGroupPlainDemo";
 import { ButtonGroupDemo } from "../../../../../components/demos/ButtonGroupDemo";
 
 # Form Selection
@@ -301,6 +302,35 @@ import { ToggleGroup, ToggleGroupItem } from "@weiui/react";
 </ToggleGroup>
 ```
 
+### Plain, with one always pressed
+
+`variant="plain"` is buttons on their own, the pressed one on a light tint. With `deselectable={false}`, a press on the only pressed button leaves it pressed, for a choice that always has an answer: a playback speed, a text size. `fullWidth`, in either variant, lets the buttons share all of the width there is.
+
+<Preview label="A playback speed">
+  <ToggleGroupPlainDemo />
+</Preview>
+
+```tsx
+import { useState } from "react";
+import { ToggleGroup, ToggleGroupItem } from "@weiui/react";
+
+const [speed, setSpeed] = useState("1");
+
+<ToggleGroup
+  type="single"
+  variant="plain"
+  deselectable={false}
+  label="Playback speed"
+  value={speed}
+  onValueChange={(value) => setSpeed(String(value))}
+>
+  <ToggleGroupItem value="0.75">0.75×</ToggleGroupItem>
+  <ToggleGroupItem value="1">1×</ToggleGroupItem>
+  <ToggleGroupItem value="1.5">1.5×</ToggleGroupItem>
+  <ToggleGroupItem value="2">2×</ToggleGroupItem>
+</ToggleGroup>
+```
+
 ### ToggleGroup props
 
 <ApiReference component="ToggleGroup" />
@@ -309,8 +339,7 @@ import { ToggleGroup, ToggleGroupItem } from "@weiui/react";
 
 - ArrowLeft / ArrowRight (or ArrowUp / ArrowDown) rove focus; Home / End jump to extremes.
 - Enter / Space toggle the focused item.
-- `type="single"`: `role="radiogroup"` + `role="radio"` with `aria-checked`.
-- `type="multiple"`: `role="group"` + `role="button"` with `aria-pressed`.
+- With either `type`: a `role="group"` named by `label`, whose items are buttons with `aria-pressed`.
 - Roving `tabindex` — only the focused (or first) item is in the Tab sequence.
 - Disabled items are skipped during arrow-key navigation.
 

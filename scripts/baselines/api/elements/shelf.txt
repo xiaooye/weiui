@@ -1,0 +1,3 @@
+WuiShelfElement	value
+WuiShelfEventMap	type
+defineShelf	value

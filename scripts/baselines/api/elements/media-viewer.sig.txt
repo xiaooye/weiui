@@ -1,0 +1,63 @@
+WuiMediaViewerElement	class WuiMediaViewerElement extends WuiElement<WuiMediaViewerEventMap>
+WuiMediaViewerElement.ambient	ambient: boolean
+WuiMediaViewerElement.apart	apart: readonly string[] | undefined
+WuiMediaViewerElement.at	at: number
+WuiMediaViewerElement.chrome	chrome: boolean
+WuiMediaViewerElement.chromeDelay	chromeDelay: number | undefined
+WuiMediaViewerElement.close	close(...given: Parameters<MediaViewerController["close"]>): void
+WuiMediaViewerElement.content	content: ((scope: { item: NonNullable<NonNullable<readonly ViewerPage[]> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "item" extends keyof Each ? Each["item"] : undefined : never : never; index: NonNullable<NonNullable<readonly ViewerPage[]> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "index" extends keyof Each ? Each["index"] : undefined : never : never; }) => Node | string | null | undefined) | undefined
+WuiMediaViewerElement.coverAlone	coverAlone: boolean
+WuiMediaViewerElement.family	static readonly family: Family
+WuiMediaViewerElement.framed	framed: boolean
+WuiMediaViewerElement.getPlace	getPlace(...given: Parameters<MediaViewerController["getPlace"]>): void
+WuiMediaViewerElement.getScroller	getScroller(...given: Parameters<MediaViewerController["getScroller"]>): void
+WuiMediaViewerElement.goTo	goTo(...given: Parameters<MediaViewerController["goTo"]>): void
+WuiMediaViewerElement.interval	interval: number
+WuiMediaViewerElement.items	items: readonly MediaViewerItem[]
+WuiMediaViewerElement.label	label: string | undefined
+WuiMediaViewerElement.layout	layout: MediaViewerLayout
+WuiMediaViewerElement.onLargeChange	onLargeChange: ((large: boolean) => void) | undefined
+WuiMediaViewerElement.onPastEnd	onPastEnd: ((way: 1 | -1) => void) | undefined
+WuiMediaViewerElement.onPlaceChange	onPlaceChange: ((place: ViewerPlaceNow) => void) | undefined
+WuiMediaViewerElement.onTap	onTap: ((x: number, y: number) => boolean) | undefined
+WuiMediaViewerElement.origin	origin: ((item: MediaViewerItem, index: number) => unknown) | undefined
+WuiMediaViewerElement.overview	overview: boolean
+WuiMediaViewerElement.pages	pages: boolean
+WuiMediaViewerElement.panes	panes: MediaViewerPanes | undefined
+WuiMediaViewerElement.paused	paused: boolean
+WuiMediaViewerElement.playing	playing: boolean
+WuiMediaViewerElement.preload	preload: number
+WuiMediaViewerElement.quickTap	quickTap: boolean
+WuiMediaViewerElement.rail	rail: boolean
+WuiMediaViewerElement.rtl	rtl: boolean
+WuiMediaViewerElement.scale	scale: number
+WuiMediaViewerElement.scrubber	scrubber: boolean
+WuiMediaViewerElement.setChrome	setChrome(...given: Parameters<MediaViewerController["setChrome"]>): void
+WuiMediaViewerElement.slideshow	slideshow: boolean
+WuiMediaViewerElement.stripEnd	stripEnd: string | number | undefined
+WuiMediaViewerElement.stripGap	stripGap: string | number | undefined
+WuiMediaViewerElement.stripSpeed	stripSpeed: number | undefined
+WuiMediaViewerElement.stripStart	stripStart: string | number | undefined
+WuiMediaViewerElement.stripStep	stripStep: number
+WuiMediaViewerElement.tapSides	tapSides: boolean
+WuiMediaViewerElement.turn	turn(...given: Parameters<MediaViewerController["turn"]>): void
+WuiMediaViewerElement.zoomTo	zoomTo(...given: Parameters<MediaViewerController["zoomTo"]>): void
+WuiMediaViewerEventMap	interface WuiMediaViewerEventMap extends Omit<HTMLElementEventMap, "close">
+WuiMediaViewerEventMap."at-change"	"at-change": CustomEvent<number>
+WuiMediaViewerEventMap."chrome-change"	"chrome-change": CustomEvent<boolean>
+WuiMediaViewerEventMap."large-change"	"large-change": CustomEvent<{ large: boolean; }>
+WuiMediaViewerEventMap."overview-change"	"overview-change": CustomEvent<boolean>
+WuiMediaViewerEventMap."past-end"	"past-end": CustomEvent<{ way: 1 | -1; }>
+WuiMediaViewerEventMap."place-change"	"place-change": CustomEvent<{ place: ViewerPlaceNow; }>
+WuiMediaViewerEventMap."playing-change"	"playing-change": CustomEvent<boolean>
+WuiMediaViewerEventMap."scale-change"	"scale-change": CustomEvent<number>
+WuiMediaViewerEventMap.close	close: CustomEvent<unknown>
+defineMediaViewer	function defineMediaViewer(): void
+internal:Family	as in elements/index.sig.txt
+internal:MediaViewerController	as in core/index.sig.txt
+internal:MediaViewerItem	as in core/index.sig.txt
+internal:MediaViewerLayout	as in core/index.sig.txt
+internal:MediaViewerPanes	as in core/index.sig.txt
+internal:ViewerPage	as in core/index.sig.txt
+internal:ViewerPlaceNow	as in core/index.sig.txt
+internal:WuiElement	as in elements/index.sig.txt

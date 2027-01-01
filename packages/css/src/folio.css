@@ -1,0 +1,393 @@
+/* Optional companion to weiui.css. A single raised surface per collection;
+   covers, rows and navigation carry their own selection and progress. */
+@layer wui-reset, wui-tokens, wui-theme, wui-base, wui-elements, wui-utilities, wui-folio;
+@layer wui-folio {
+  :is(
+    .wui-button:not(.wui-button--link),
+    .wui-app-shell__nav-link,
+    .wui-toggle-group__item,
+    .wui-tabs__trigger,
+    [data-wui-component="menu"][data-part="item"],
+    .wui-chip__remove,
+    .wui-input-group__clear,
+    .wui-input:not(.wui-input--bare)
+  ) {
+    min-inline-size: max(44px, var(--wui-size-target));
+    min-block-size: max(44px, var(--wui-size-target));
+  }
+  /* A link styled as a button in a toolbar, list or empty state takes real
+     space. Leave links inside sentences at the surrounding line height. */
+  :where(
+      :not(
+        p,
+        li,
+        dd,
+        dt,
+        td,
+        th,
+        blockquote,
+        figcaption,
+        label,
+        summary,
+        small,
+        span,
+        em,
+        strong,
+        a,
+        button,
+        h1,
+        h2,
+        h3,
+        h4,
+        h5,
+        h6,
+        .wui-text,
+        wui-button
+      )
+    )
+    > .wui-button--link,
+  :where(
+      :not(
+        p,
+        li,
+        dd,
+        dt,
+        td,
+        th,
+        blockquote,
+        figcaption,
+        label,
+        summary,
+        small,
+        span,
+        em,
+        strong,
+        a,
+        button,
+        h1,
+        h2,
+        h3,
+        h4,
+        h5,
+        h6,
+        .wui-text
+      )
+    )
+    > wui-button
+    > .wui-button--link {
+    min-inline-size: max(44px, var(--wui-size-target));
+    min-block-size: max(44px, var(--wui-size-target));
+  }
+  /* A sentence must not intercept a press meant for the row above it. */
+  .wui-button--link::after {
+    content: none;
+  }
+  /* Main can begin with a stationary toolbar. Fade only the side covered
+     by a pane, never the top of that toolbar. */
+  .wui-app-shell__main {
+    mask-image: none;
+  }
+  .wui-app-shell[data-cut]:not([data-layout^="phone"]) .wui-app-shell__main:not([data-cover]) {
+    mask-image: linear-gradient(
+      to var(--wui-app-shell-to),
+      #000 calc(100% - var(--wui-app-shell-cut, 0px) - 0.625rem),
+      transparent calc(100% - var(--wui-app-shell-cut, 0px))
+    );
+  }
+  /* A row over a list that steps aside. Core of it: the list always has the whole place and keeps
+     the room of the row at its top, so that only a transform changes. Until it is known that the
+     two begin level (`data-over`) the row stands above the list. */
+  .wui-collapsing-header {
+    flex: 1 1 auto;
+    min-block-size: 0;
+    block-size: 100%;
+    grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
+  }
+  :is(.wui-stack, .wui-grid):has(
+    > .wui-collapsing-header,
+    > :is(.wui-stack, .wui-grid) > .wui-collapsing-header
+  ) {
+    flex: 1 1 auto;
+    min-block-size: 0;
+    block-size: 100%;
+  }
+  .wui-collapsing-header__bar {
+    grid-area: 1 / 1;
+    z-index: 1;
+    align-self: start;
+    min-inline-size: 0;
+  }
+  .wui-collapsing-header__content {
+    grid-area: 2 / 1;
+    min-block-size: 0;
+    min-inline-size: 0;
+  }
+  .wui-collapsing-header[data-over] {
+    grid-template-rows: 0 minmax(0, 1fr);
+    > .wui-collapsing-header__bar {
+      margin-inline-end: var(--wui-collapsing-header-edge, 0px);
+      background-color: var(--wui-color-background);
+      transition:
+        translate var(--wui-motion-duration-normal) var(--wui-motion-easing-standard),
+        opacity var(--wui-motion-duration-fast) var(--wui-motion-easing-standard);
+    }
+    > .wui-collapsing-header__bar + .wui-collapsing-header__content {
+      --wui-scroll-inset-start: var(--wui-collapsing-header-size, 0px);
+    }
+    /* What sticks stands below the padding of the view as it is: right under the row. */
+    .wui-virtual-list__item[data-heading] > .wui-virtual-list__row {
+      inset-block-start: 0;
+      transition: translate var(--wui-motion-duration-normal) var(--wui-motion-easing-standard);
+    }
+  }
+  .wui-collapsing-header:is([data-moving], [data-collapsed]) {
+    overflow: clip;
+  }
+  .wui-collapsing-header[data-collapsed] {
+    > .wui-collapsing-header__bar {
+      translate: 0 calc(-1 * var(--wui-collapsing-header-size, 0px));
+    }
+    .wui-virtual-list__item[data-heading] > .wui-virtual-list__row {
+      inset-block-start: calc(-1 * var(--wui-collapsing-header-size, 0px));
+    }
+  }
+  /* Nothing moves: it fades where it is. */
+  [data-wui-motion="reduced"] .wui-collapsing-header[data-collapsed] > .wui-collapsing-header__bar {
+    translate: none;
+    opacity: 0;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .wui-collapsing-header[data-collapsed] > .wui-collapsing-header__bar {
+      translate: none;
+      opacity: 0;
+    }
+  }
+  .wui-switch {
+    --wui-switch-min-target: 44px;
+  }
+  /* An accessible name alone is not a clickable label. Reserve the whole
+     target in layout, then let the native input receive every press in it. */
+  :is(.wui-checkbox__row, .wui-radio__row):not(label *):has(> input:only-child) {
+    position: relative;
+    min-inline-size: max(44px, var(--wui-size-target));
+    min-block-size: max(44px, var(--wui-size-target));
+    justify-content: center;
+    & > input::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+    }
+  }
+  /* Keep the row pitch of the chosen size (including textarea rows), but
+     avoid the focus zoom of small editable text on touch screens. */
+  @media (pointer: coarse) {
+    :is(input.wui-input, textarea.wui-input, .wui-input-number__input) {
+      --wui-field-type: var(--wui-font-size-sm);
+      &.wui-input--sm {
+        --wui-field-type: var(--wui-font-size-xs);
+      }
+      &.wui-input--lg {
+        --wui-field-type: var(--wui-font-size-base);
+      }
+      &.wui-input--bare {
+        --wui-field-type: var(--wui-font-size-lg);
+      }
+      font-size: max(16px, var(--wui-field-type));
+      line-height: max(1em, calc(var(--wui-field-type) * var(--wui-font-lineHeight-normal)));
+    }
+  }
+  @media (prefers-reduced-motion: reduce), (forced-colors: active) {
+    .wui-tabs__list--scroll {
+      animation: none;
+      mask-image: none;
+    }
+  }
+  [data-wui-motion]:is([data-wui-motion="reduced"], [data-wui-motion="off"])
+    .wui-tabs__list--scroll {
+    animation: none;
+    mask-image: none;
+  }
+  .wui-card--flat:not(
+    .wui-card--flush,
+    .wui-card--pictured,
+    .wui-stack,
+    .wui-grid,
+    [class*="wui-p-"]
+  ) {
+    padding: 12px var(--wui-spacing-5);
+    border-radius: var(--wui-shape-radius-lg);
+    @media (max-width: 540px) {
+      padding: var(--wui-spacing-3);
+    }
+  }
+  .wui-list-item--bare > .wui-list-item__leading {
+    margin-block-end: var(--wui-spacing-2);
+  }
+  .wui-list-item--bare .wui-list-item__title {
+    font-weight: var(--wui-font-weight-semibold);
+  }
+  :is(.wui-list-item__meta, .wui-progress, .wui-data-table, .wui-badge) {
+    font-variant-numeric: tabular-nums;
+  }
+  .wui-empty-state__description {
+    max-inline-size: min(100%, 32em);
+    text-wrap: pretty;
+  }
+  @media not (forced-colors: active) {
+    /* Keep the whole cover legible against a black canvas. The explicit
+       white ground for products and blurred backgrounds are unchanged. */
+    .dark
+      .wui-image[data-fit="contain"][data-state="loaded"]:not(
+        .wui-image--ground-white,
+        .wui-image--soft
+      ) {
+      background-color: var(--wui-surface-raised);
+    }
+    .wui-card--flat:not(.wui-card--pictured, .wui-card--dark),
+    .wui-app-shell:not([data-layout^="phone"]) .wui-app-shell__nav,
+    .wui-image:is(.wui-image--radius-sm, .wui-image--radius-base, .wui-image--radius-lg):not(
+      .wui-image--soft
+    ) {
+      box-shadow: var(--wui-elevation-2);
+    }
+    .wui-card:not(.wui-card--pictured, .wui-card--dark, .wui-card--outlined),
+    .wui-app-shell:not([data-layout^="phone"]) .wui-app-shell__nav {
+      border-width: 0;
+    }
+    .wui-card--flat > .wui-card--flat:not(.wui-card--pictured, .wui-card--dark, .wui-card--tinted) {
+      background: transparent;
+      box-shadow: none;
+    }
+    .wui-app-shell__dock:not(:empty) {
+      border-width: 0;
+      box-shadow: var(--wui-elevation-2);
+    }
+    .wui-app-shell__nav-link[aria-current] {
+      color: var(--wui-color-primary-text);
+      font-weight: var(--wui-font-weight-bold);
+    }
+    .wui-app-shell:not([data-layout^="phone"]) .wui-app-shell__nav-link[aria-current],
+    .wui-list-item--row[data-selected] {
+      background-color: var(--wui-surface-selected);
+      box-shadow: inset 3px 0 var(--wui-color-primary);
+      &:dir(rtl) {
+        box-shadow: inset -3px 0 var(--wui-color-primary);
+      }
+    }
+    .wui-list-item--row .wui-icon-tile--soft {
+      background: var(--wui-color-muted);
+      color: var(--wui-color-primary-text);
+      box-shadow: none;
+      border-radius: var(--wui-shape-radius-base);
+    }
+    .wui-image__badge:not(.wui-image__badge--danger),
+    .wui-image__progress {
+      background-color: #17171ae6;
+      color: white;
+    }
+    .wui-image__progress::before {
+      background-color: white;
+    }
+    :is(
+      .wui-dialog__content,
+      .wui-drawer,
+      .wui-toast,
+      .wui-popover__content,
+      [data-wui-component="menu"][data-part="content"]:not([data-narrow="sheet"])
+    ) {
+      box-shadow: var(--wui-elevation-4);
+    }
+    /* An affix or a clear button shares one surface with the field. */
+    .wui-input-group:not(
+      .wui-input--bare,
+      [data-invalid],
+      [data-disabled],
+      :has(> input:disabled)
+    ) {
+      background-color: var(--wui-surface-control);
+    }
+    .wui-input:not(
+      .wui-input-group > .wui-input,
+      .wui-input--bare,
+      .wui-input--disabled,
+      :disabled,
+      [aria-invalid="true"],
+      :focus
+    ) {
+      border-color: var(--wui-color-border-control);
+      background-color: var(--wui-surface-control);
+    }
+    .wui-button--soft:not(
+      .wui-button--destructive,
+      .wui-button--warning,
+      .wui-button--success,
+      :disabled,
+      [aria-disabled="true"]
+    ) {
+      background-color: var(--wui-color-muted);
+      color: var(--wui-color-primary-text);
+      &.wui-button--neutral {
+        background-color: var(--wui-color-card);
+        color: var(--wui-color-foreground);
+      }
+    }
+    .wui-button:is(.wui-button--soft, .wui-button--ghost)[aria-pressed]:not(
+      .wui-button--destructive,
+      .wui-button--warning,
+      .wui-button--success,
+      :disabled,
+      [aria-disabled="true"]
+    ) {
+      border-radius: var(--wui-shape-radius-full);
+      &[aria-pressed="true"] {
+        background-color: var(--wui-color-muted);
+        color: var(--wui-color-primary-text);
+        box-shadow: inset 0 0 0 2px currentColor;
+      }
+    }
+    .wui-toggle-group__item[data-active]:not([data-disabled]),
+    .wui-tabs__trigger:not(.wui-tabs__trigger--plain, :disabled)[aria-selected="true"] {
+      background-color: var(--wui-color-primary);
+      color: var(--wui-color-primary-foreground);
+      box-shadow: none;
+    }
+    .wui-tabs__trigger--plain[aria-selected="true"] {
+      color: var(--wui-color-primary-text);
+      font-weight: var(--wui-font-weight-bold);
+      &::after {
+        background-color: currentColor;
+      }
+    }
+    :is(
+      .wui-button,
+      .wui-toggle-group__item,
+      .wui-tabs__trigger,
+      .wui-app-shell__nav-link
+    ):focus-visible {
+      outline: 3px solid var(--wui-color-ring);
+      outline-offset: 2px;
+    }
+    .wui-tabs__list--scroll .wui-tabs__trigger:focus-visible {
+      outline-offset: -3px;
+    }
+    @media (hover: hover) and (pointer: fine) {
+      :is(
+        .wui-button--soft,
+        .wui-button--ghost,
+        .wui-toggle-group__item,
+        .wui-tabs__trigger
+      ):enabled:not([aria-disabled="true"], [data-disabled]):hover {
+        text-decoration: underline;
+        text-underline-offset: 0.2em;
+      }
+    }
+    :is(
+      .wui-button--soft,
+      .wui-button--ghost,
+      .wui-toggle-group__item,
+      .wui-tabs__trigger
+    ):enabled:not([aria-disabled="true"], [data-disabled]):active {
+      box-shadow: inset 0 0 0 2px currentColor;
+    }
+  }
+}

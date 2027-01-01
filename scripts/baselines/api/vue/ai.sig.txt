@@ -60,6 +60,7 @@ Confirmation.$props.presentation	presentation?: "dialog" | "inline"
 Confirmation.$props.status	status: "approved" | "denied" | "edited" | "pending"
 Confirmation.$props.streaming	streaming?: boolean
 Confirmation.$props.title	title: string
+Confirmation.$props.variant	variant?: "bare" | "framed"
 Confirmation.$slots.default	default?: () => VNode[]
 Confirmation.$slots.details	details?: () => VNode[]
 ConfirmationActions	const ConfirmationActions: Vue component

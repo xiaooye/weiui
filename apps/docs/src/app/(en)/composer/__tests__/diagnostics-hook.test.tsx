@@ -10,7 +10,7 @@ import type { Diagnosed } from "../diagnostics-model";
  * moment by a timer, which the fake clock moves.
  */
 const DOC = {
-  version: "1.1",
+  version: "1.2",
   locale: "en",
   root: "root",
   nodes: [

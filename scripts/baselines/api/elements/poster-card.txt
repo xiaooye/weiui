@@ -1,0 +1,3 @@
+WuiPosterCardElement	value
+WuiPosterCardEventMap	type
+definePosterCard	value

@@ -486,8 +486,17 @@ export function authMd(facts: AgentFacts): string {
   ].join("\n");
 }
 
-/** The tools the page registers for a browser's agent: three of the MCP server's, and the playground. */
-export const PAGE_MCP_TOOLS = ["search_components", "get_component", "get_example"] as const;
+/** The tools the page registers for a browser's agent: these of the MCP server's, and the playground. */
+export const PAGE_MCP_TOOLS = [
+  "search_components",
+  "get_component",
+  "get_example",
+  "check_usage",
+  "describe_design",
+  "read_design",
+  "edit_design",
+  "export_design",
+] as const;
 
 export function pageTools(facts: AgentFacts): PageTool[] {
   const fromServer = PAGE_MCP_TOOLS.map((name): PageTool => {
@@ -498,7 +507,7 @@ export function pageTools(facts: AgentFacts): PageTool[] {
       ...(tool.title ? { title: tool.title } : {}),
       description: tool.description ?? tool.name,
       inputSchema: tool.inputSchema as Record<string, unknown>,
-      annotations: { readOnlyHint: tool.annotations?.readOnlyHint ?? false },
+      annotations: { readOnlyHint: false, ...tool.annotations },
       run: { kind: "mcp", endpoint: AGENT_PATHS.mcp },
     };
   });
@@ -660,11 +669,16 @@ if (isMain) {
     if (prefix) canonicalRoutes.set(`${prefix}*.md`, `${prefix}:splat`);
     else canonicalRoutes.set(path, route);
   }
-  const headers = Array.from(canonicalRoutes).flatMap(([path, route]) => [
-    path,
-    `  Link: <${siteUrl}${route}>; rel="canonical"`,
-    "  Content-Type: text/markdown; charset=utf-8",
-  ]);
+  const headers = [
+    // Next puts a content hash or the build's ID in these URLs, so a copy never goes stale.
+    "/_next/static/*",
+    "  Cache-Control: public, max-age=31536000, immutable",
+    ...Array.from(canonicalRoutes).flatMap(([path, route]) => [
+      path,
+      `  Link: <${siteUrl}${route}>; rel="canonical"`,
+      "  Content-Type: text/markdown; charset=utf-8",
+    ]),
+  ];
   writeFileSync(join(root, "public", "_headers"), `${headers.join("\n")}\n`);
   writeFileSync(
     join(root, "public", "search-manifest.json"),

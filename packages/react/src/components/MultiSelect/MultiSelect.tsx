@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/multi-select.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 111b4650e3d77c91
+// @generated 6d97274101a0e85c
 "use client";
 import {
   announceFormValue,
@@ -339,6 +339,7 @@ export const MultiSelectList = /* @__PURE__ */ Object.assign(
       measure: true,
       offset: 4,
       matchWidth: true,
+      onDismiss: () => controller.close(),
     });
     const effect0 = root.loading;
     const effect0Arg0 = multiSelectStrings.loading;

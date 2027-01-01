@@ -1,0 +1,453 @@
+/*
+ * One entry of a feed. The press over the whole of it, its focus ring and its swipes are those of a
+ * list item (`list.css`). Every piece is a child of the card and stands in its grid; the card is a
+ * container, so each piece takes its place by the card's own width. A slot written in a page's own
+ * HTML is marked for it (`slot="media"`) and stands where its holder would.
+ */
+@layer wui-elements {
+  .wui-feed-card {
+    --wui-list-item-radius: var(--wui-shape-radius-lg);
+    --wui-list-item-ring: 2px;
+    --wui-feed-card-pad: var(--wui-spacing-4);
+    container: wui-feed-card / inline-size;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-rows: repeat(6, auto);
+    align-content: start;
+    inline-size: 100%;
+    padding: var(--wui-feed-card-pad);
+    contain: layout style;
+  }
+  .wui-feed-card--tile,
+  .wui-feed-card--full {
+    background-color: var(--wui-surface-raised);
+    border: var(--wui-shape-border-width-thin) solid var(--wui-color-border);
+    border-radius: var(--wui-shape-radius-lg);
+    box-shadow: var(--wui-elevation-2);
+  }
+  .wui-feed-card--tinted {
+    background-image: radial-gradient(
+      26rem 14rem at 0 0,
+      color-mix(in oklch, var(--wui-feed-card-tint) 10%, transparent),
+      transparent 76%
+    );
+  }
+  .dark .wui-feed-card--tinted {
+    background-image: radial-gradient(
+      26rem 14rem at 0 0,
+      color-mix(in oklch, var(--wui-feed-card-tint) 17%, transparent),
+      transparent 76%
+    );
+  }
+  .wui-feed-card[data-selected] {
+    outline: 2px solid var(--wui-color-foreground);
+    outline-offset: 2px;
+  }
+
+  /* Who wrote it, where, when. */
+  .wui-feed-card > :where(.wui-feed-card__avatar, [slot="avatar"]) {
+    grid-area: 1 / 1 / 2 / 2;
+    align-self: center;
+    margin-inline-end: var(--wui-spacing-2\.5);
+    margin-block-end: var(--wui-spacing-2);
+  }
+  .wui-feed-card > :where(.wui-feed-card__byline, [slot="byline"]) {
+    grid-area: 1 / 2 / 2 / -1;
+    align-self: center;
+    display: flex;
+    align-items: baseline;
+    gap: var(--wui-spacing-2);
+    margin-block-end: var(--wui-spacing-2);
+    font-size: var(--wui-font-size-xs);
+    line-height: var(--wui-font-lineHeight-normal);
+    color: var(--wui-color-muted-foreground);
+    white-space: nowrap;
+  }
+  .wui-feed-card__author,
+  .wui-feed-card__source {
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .wui-feed-card__author {
+    font-weight: var(--wui-font-weight-semibold);
+    color: var(--wui-color-foreground);
+  }
+  .wui-feed-card__time {
+    flex: none;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .wui-feed-card > .wui-feed-card__title {
+    grid-area: 3 / 1 / 4 / -1;
+    font-weight: var(--wui-font-weight-semibold);
+    line-height: var(--wui-font-lineHeight-tight);
+  }
+  .wui-feed-card__words:not(.wui-lines) {
+    display: block;
+  }
+
+  /*
+   * The text, and on the last of its lines the button that shows the rest: the words fade out
+   * before it whatever they lie on, and the card is as tall with it as without.
+   */
+  .wui-feed-card > :where(.wui-feed-card__text, [slot="text"]) {
+    grid-area: 4 / 1 / 5 / -1;
+    margin-block-start: var(--wui-spacing-1\.5);
+    font-size: var(--wui-font-size-sm);
+    line-height: var(--wui-font-lineHeight-relaxed);
+    overflow-wrap: anywhere;
+    white-space: pre-line;
+  }
+  .wui-feed-card > .wui-feed-card__text--cut {
+    --wui-feed-card-fade: to right;
+    mask:
+      linear-gradient(#000, #000) top / 100% calc(100% - 1lh) no-repeat,
+      linear-gradient(
+        var(--wui-feed-card-fade),
+        #000 calc(100% - 9rem),
+        transparent calc(100% - 5rem)
+      )
+      bottom / 100% 1lh no-repeat;
+  }
+  .wui-feed-card > .wui-feed-card__text--cut:dir(rtl) {
+    --wui-feed-card-fade: to left;
+  }
+  .wui-feed-card > .wui-feed-card__more {
+    grid-area: 4 / 1 / 5 / -1;
+    place-self: end;
+    position: relative;
+    z-index: 2;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-size: var(--wui-font-size-sm);
+    line-height: calc(var(--wui-font-size-sm) * var(--wui-font-lineHeight-relaxed));
+    font-weight: var(--wui-font-weight-medium);
+    color: var(--wui-color-primary-text);
+    cursor: pointer;
+  }
+  .wui-feed-card > .wui-feed-card__more--open {
+    grid-row: 5 / 6;
+    justify-self: start;
+  }
+  /* Small to look at, a full target to press. */
+  .wui-feed-card__more::after {
+    content: "";
+    position: absolute;
+    inset: -11px -12px;
+  }
+  .wui-feed-card__more:focus-visible {
+    outline: 3px solid var(--wui-color-ring);
+    outline-offset: 2px;
+    border-radius: var(--wui-shape-radius-sm);
+  }
+
+  /*
+   * Its pictures: the place is kept by the shape it is given, so that nothing moves as they come.
+   * One fills it; two share it; of three the first is the large one; from four on, four show.
+   */
+  .wui-feed-card > :where(.wui-feed-card__media, [slot="media"]) {
+    grid-area: 2 / 1 / 3 / -1;
+    display: grid;
+    gap: 2px;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-rows: minmax(0, 1fr);
+    aspect-ratio: var(--wui-feed-card-ratio, 3 / 2);
+    overflow: hidden;
+    border-radius: var(--wui-shape-radius-md);
+    background-color: var(--wui-color-muted);
+  }
+  .wui-feed-card > :where(.wui-feed-card__media, [slot="media"]) > * {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    min-inline-size: 0;
+    min-block-size: 0;
+    max-inline-size: none;
+    object-fit: cover;
+  }
+  .wui-feed-card
+    > :where(.wui-feed-card__media, [slot="media"])
+    > :nth-child(2):nth-last-child(1 of *) {
+    grid-column: 2;
+  }
+  .wui-feed-card > :where(.wui-feed-card__media, [slot="media"]):has(> :nth-child(3)) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .wui-feed-card > :where(.wui-feed-card__media, [slot="media"]) > :first-child:nth-last-child(3) {
+    grid-row: span 2;
+  }
+  .wui-feed-card > :where(.wui-feed-card__media, [slot="media"]) > :nth-child(n + 5) {
+    display: none;
+  }
+  .wui-feed-card > .wui-feed-card__label {
+    grid-area: 2 / 1 / 3 / -1;
+    place-self: end;
+    z-index: 2;
+    margin: var(--wui-spacing-2);
+    padding: 0 var(--wui-spacing-1\.5);
+    border-radius: var(--wui-shape-radius-sm);
+    font-size: var(--wui-font-size-xs);
+    font-variant-numeric: tabular-nums;
+    color: oklch(1 0 0);
+    background-color: oklch(0 0 0 / 0.68);
+  }
+  .wui-feed-card > .wui-feed-card__progress {
+    grid-area: 2 / 1 / 3 / -1;
+    align-self: end;
+    z-index: 2;
+    block-size: 4px;
+    border-end-start-radius: var(--wui-shape-radius-md);
+    background:
+      linear-gradient(var(--wui-color-primary), var(--wui-color-primary)) 0 0 /
+      var(--wui-feed-card-progress) 100% no-repeat,
+      oklch(0 0 0 / 0.4);
+  }
+  .wui-feed-card > .wui-feed-card__progress:dir(rtl) {
+    background-position: 100% 0;
+  }
+
+  /* Its foot: small facts, and at the end of the line what can be done. */
+  .wui-feed-card > :where(.wui-feed-card__facts, [slot="facts"]) {
+    grid-area: 6 / 1 / 7 / 3;
+    align-self: center;
+    margin-block-start: var(--wui-spacing-2);
+    font-size: var(--wui-font-size-xs);
+    font-variant-numeric: tabular-nums;
+    color: var(--wui-color-muted-foreground);
+  }
+  .wui-feed-card > :where(.wui-feed-card__actions, [slot="actions"]) {
+    grid-area: 6 / 3 / 7 / 4;
+    align-self: center;
+    justify-self: end;
+    display: flex;
+    align-items: center;
+    margin-block: var(--wui-spacing-1) calc(-1 * var(--wui-spacing-2));
+    margin-inline-end: calc(-1 * var(--wui-spacing-2));
+    color: var(--wui-color-muted-foreground);
+  }
+  .wui-feed-card
+    > :where(.wui-feed-card__actions, [slot="actions"])
+    :is(button, a[href], [role="button"]) {
+    min-inline-size: 44px;
+    min-block-size: 44px;
+  }
+  .wui-feed-card > .wui-feed-card__content {
+    grid-area: 7 / 1 / 8 / -1;
+    margin-block-start: var(--wui-spacing-3);
+  }
+
+  /* With a picture over it, the picture is what a tile begins with: who wrote it comes after. */
+  .wui-feed-card--tile.wui-feed-card--pictured > :where(.wui-feed-card__media, [slot="media"]) {
+    margin-block-end: var(--wui-spacing-3);
+  }
+  @container wui-feed-card (width < 16rem) {
+    /* Several buttons and the facts have no room beside each other. */
+    .wui-feed-card:has(> :is(.wui-feed-card__actions, [slot="actions"]) > :nth-child(2))
+      > :where(.wui-feed-card__facts, [slot="facts"]) {
+      grid-column-end: -1;
+    }
+    .wui-feed-card:not(.wui-feed-card--row)
+      > :where(.wui-feed-card__facts, [slot="facts"])
+      ~ :where(.wui-feed-card__actions, [slot="actions"]):has(> :nth-child(2)) {
+      grid-area: 8 / 1 / 9 / -1;
+      justify-self: stretch;
+      justify-content: space-between;
+      margin-inline: calc(-1 * var(--wui-spacing-2));
+    }
+    .wui-feed-card > .wui-feed-card__title {
+      font-size: var(--wui-font-size-sm);
+    }
+    .wui-feed-card__source {
+      display: none;
+    }
+  }
+
+  .wui-feed-card__words {
+    margin: 0;
+    font: inherit;
+    min-block-size: calc(var(--wui-feed-card-title-room, 0) * 1lh);
+  }
+  /* On a paper that is there already. */
+  .wui-feed-card.wui-feed-card--plain {
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+  }
+  /* The media from edge to edge, with the card's own corners. */
+  .wui-feed-card--tile.wui-feed-card--flush > :where(.wui-feed-card__media, [slot="media"]) {
+    margin: calc(-1 * var(--wui-feed-card-pad)) calc(-1 * var(--wui-feed-card-pad))
+      var(--wui-spacing-3);
+    border-radius: calc(var(--wui-shape-radius-lg) - 1px) calc(var(--wui-shape-radius-lg) - 1px) 0 0;
+  }
+  .wui-feed-card--tile.wui-feed-card--flush > .wui-feed-card__progress {
+    margin-inline: calc(-1 * var(--wui-feed-card-pad));
+    margin-block-end: var(--wui-spacing-3);
+    border-radius: 0;
+  }
+  .wui-feed-card--tile.wui-feed-card--flush > .wui-feed-card__label {
+    margin: 0 calc(var(--wui-spacing-2) - var(--wui-feed-card-pad)) var(--wui-spacing-5) 0;
+  }
+
+  /*
+   * A dense line of a list: the words, and a small picture at the end of them. Its buttons are
+   * full targets on a line no taller than its facts.
+   */
+  .wui-feed-card--row {
+    --wui-list-item-radius: var(--wui-shape-radius-md);
+    --wui-list-item-ring: -3px;
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    grid-template-rows: auto 0 auto auto auto auto minmax(0, 1fr);
+    padding: var(--wui-spacing-2) var(--wui-feed-card-pad);
+    border-radius: var(--wui-shape-radius-md);
+  }
+  .wui-feed-card--row::before {
+    content: "";
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline: var(--wui-feed-card-pad);
+    border-block-start: 1px solid var(--wui-list-item-line, transparent);
+    pointer-events: none;
+  }
+  .wui-feed-card--row[data-selected] {
+    outline: none;
+    background-color: color-mix(in oklch, var(--wui-color-foreground) 7%, transparent);
+  }
+  .wui-feed-card--row > :where(.wui-feed-card__media, [slot="media"]),
+  .wui-feed-card--row > :is(.wui-feed-card__label, .wui-feed-card__progress) {
+    grid-area: 1 / 4 / 8 / 5;
+    align-self: start;
+    justify-self: end;
+  }
+  .wui-feed-card--row > :where(.wui-feed-card__media, [slot="media"]) {
+    aspect-ratio: var(--wui-feed-card-ratio, 8 / 5);
+    inline-size: var(--wui-feed-card-media, clamp(4.5rem, 3.25rem + 5.5cqi, 6rem));
+    margin-inline-start: var(--wui-spacing-4);
+    border-radius: var(--wui-shape-radius-sm);
+  }
+  .wui-feed-card--row > :is(.wui-feed-card__label, .wui-feed-card__progress) {
+    align-self: end;
+  }
+  .wui-feed-card--row > .wui-feed-card__label {
+    margin: var(--wui-spacing-1);
+  }
+  .wui-feed-card--row > .wui-feed-card__progress {
+    inline-size: var(--wui-feed-card-media, clamp(4.5rem, 3.25rem + 5.5cqi, 6rem));
+  }
+  .wui-feed-card--row
+    > :is(
+      .wui-feed-card__title,
+      .wui-feed-card__text,
+      .wui-feed-card__more,
+      .wui-feed-card__byline,
+      [slot="text"],
+      [slot="byline"]
+    ) {
+    grid-column-end: 4;
+  }
+  .wui-feed-card--row > :where(.wui-feed-card__byline, [slot="byline"], .wui-feed-card__avatar) {
+    margin-block-end: 2px;
+  }
+  .wui-feed-card--row > :where(.wui-feed-card__text, [slot="text"]) {
+    margin-block-start: 2px;
+  }
+  .wui-feed-card--row > :where(.wui-feed-card__facts, [slot="facts"]) {
+    margin-block-start: 2px;
+  }
+  .wui-feed-card.wui-feed-card--row > :is(.wui-feed-card__facts, [slot="facts"]) {
+    grid-column-end: 3;
+  }
+  .wui-feed-card.wui-feed-card--row > :is(.wui-feed-card__actions, [slot="actions"]) {
+    grid-area: 6 / 3 / 7 / 4;
+    justify-self: end;
+    margin-block: -13px;
+    margin-inline: var(--wui-spacing-2) 0;
+  }
+  /* With a face, the words stand under the name in a place that has the room. */
+  @container wui-feed-card (width >= 30rem) {
+    .wui-feed-card--row.wui-feed-card--faced
+      > :is(
+        .wui-feed-card__title,
+        .wui-feed-card__text,
+        .wui-feed-card__more,
+        .wui-feed-card__facts,
+        [slot="text"],
+        [slot="facts"]
+      ) {
+      grid-column-start: 2;
+    }
+    .wui-feed-card--row > :where(.wui-feed-card__avatar, [slot="avatar"]) {
+      grid-row-end: 8;
+      align-self: start;
+      margin-inline-end: var(--wui-spacing-4);
+    }
+  }
+
+  /* One below the other, at reading width: the words first, then the picture, whole. */
+  .wui-feed-card--full {
+    --wui-feed-card-pad: clamp(var(--wui-spacing-4), 3cqi, var(--wui-spacing-6));
+    grid-template-rows: auto auto auto auto auto auto;
+  }
+  .wui-feed-card--full > :where(.wui-feed-card__media, [slot="media"]),
+  .wui-feed-card--full > :is(.wui-feed-card__label, .wui-feed-card__progress) {
+    grid-row: 5 / 6;
+  }
+  .wui-feed-card--full > :where(.wui-feed-card__media, [slot="media"]) {
+    max-block-size: min(80svh, 60rem);
+    margin-block-start: var(--wui-spacing-4);
+  }
+  .wui-feed-card--full > .wui-feed-card__more--open {
+    grid-row: 4 / 5;
+    align-self: end;
+    transform: translateY(100%);
+  }
+  .wui-feed-card--full > .wui-feed-card__text:has(+ .wui-feed-card__more--open) {
+    margin-block-end: calc(var(--wui-font-size-sm) * var(--wui-font-lineHeight-relaxed));
+  }
+  .wui-feed-card--full > .wui-feed-card__title {
+    font-size: var(--wui-font-size-lg);
+  }
+  .wui-feed-card--full > :where(.wui-feed-card__text, [slot="text"]) {
+    font-size: var(--wui-font-size-base);
+  }
+  @container wui-feed-card (width >= 34rem) {
+    .wui-feed-card--full > .wui-feed-card__title {
+      font-size: var(--wui-font-size-xl);
+    }
+  }
+
+  /* What lies over it (put away, with a way back) has its size: its place in the feed stays. */
+  .wui-feed-card--covered > :not(.wui-feed-card__cover, [slot="cover"]) {
+    visibility: hidden;
+  }
+  /* A fifth of its picture is left: what was put away is still known by it. */
+  .wui-feed-card--covered > :is(.wui-feed-card__media, [slot="media"]) {
+    visibility: visible;
+    opacity: 0.2;
+    pointer-events: none;
+  }
+  .wui-feed-card > :where(.wui-feed-card__cover, [slot="cover"]) {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--wui-spacing-2);
+    padding: var(--wui-spacing-3);
+    text-align: center;
+  }
+  .wui-feed-card--covered > :is(.wui-feed-card__cover, [slot="cover"]) {
+    pointer-events: auto;
+    position: absolute;
+  }
+  @media (forced-colors: active) {
+    .wui-feed-card > .wui-feed-card__progress {
+      forced-color-adjust: none;
+    }
+  }
+}

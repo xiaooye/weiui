@@ -66,6 +66,23 @@ const samples: Record<string, string> = {
   <AppBarBrand>Acme</AppBarBrand>
   <AppBarNav aria-label="Main"><AppBarLink active>Home</AppBarLink></AppBarNav>
 </AppBar>`,
+  AppShell: `<AppShell>
+  <AppShellNav>
+    <AppShellNavItem label="Home" href="/" current />
+    <AppShellNavItem label="Library" href="/library" :badge="2" />
+  </AppShellNav>
+  <AppShellBar>Harbour Radio</AppShellBar>
+  <AppShellIndex>
+    <AppShellIndexItem value="all" label="All" current />
+    <AppShellIndexItem value="news" label="News" tail="3" />
+  </AppShellIndex>
+  <AppShellMain><Heading :level="1">All programmes</Heading></AppShellMain>
+  <AppShellPane open kind="read" label="Low water" backLabel="All">
+    <Prose><p>By ten the last boat is in.</p></Prose>
+  </AppShellPane>
+  <AppShellDock player>Low water, 39 min</AppShellDock>
+</AppShell>`,
+  AppShellNotice: '<AppShellNotice open label="Saved for later" action="Undo" />',
   AspectRatio: '<AspectRatio :ratio="16 / 9"><div>Video preview</div></AspectRatio>',
   AutoComplete: `<AutoComplete label="Fruit" :options="${fruit}" clearable />`,
   Avatar: '<Avatar name="Ada Lovelace" />',
@@ -110,6 +127,8 @@ const samples: Record<string, string> = {
   Confirmation: '<Confirmation title="Send the email?" status="pending" />',
   Container: '<Container maxWidth="40rem">Article</Container>',
   DatePicker: '<DatePicker label="Due date" clearable />',
+  Collapse: "<Collapse open>What it shows while it is open.</Collapse>",
+  TimePicker: '<TimePicker label="Reminder" clearable />',
   Dialog: `<Dialog>
   <DialogTrigger>Edit profile</DialogTrigger>
   <DialogContent>
@@ -141,12 +160,27 @@ const samples: Record<string, string> = {
   Grid: grid,
   GridItem: grid,
   Heading: '<Heading :level="1">Release notes</Heading>',
+  IconTile:
+    '<IconTile color="#0a7d5a"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /></svg></IconTile>',
+  Image: '<Image src="/lake.jpg" alt="A lake at dusk" ratio="16 / 9" fallbackText="Lake" />',
   Input: '<Input aria-label="Name" clearable />',
   InputNumber: '<InputNumber aria-label="Quantity" :min="1" :max="50" />',
   InputOTP: '<InputOTP aria-label="Verification code" :length="6" pattern="numeric" />',
   Kbd: "<Kbd>Esc</Kbd>",
   Label: '<Label for="email">Email</Label>\n<input id="email" type="email" />',
   Link: '<Link href="/docs">Documentation</Link>',
+  List: `<List label="Episodes">
+  <ListItem title="Pilot" description="42 min" href="#pilot" />
+  <ListItem title="Low water" description="39 min" href="#low-water" read />
+</List>`,
+  ListGroup: `<ListGroup label="Playback">
+  <ListItem title="Quality" description="1080p" href="#quality" />
+  <ListItem title="Speed" description="Normal" href="#speed" />
+</ListGroup>`,
+  ListItem: `<List label="Episodes">
+  <ListItem title="Pilot" description="42 min" href="#pilot" selected />
+  <ListItem title="Low water" description="Not out yet" disabled />
+</List>`,
   Menu: `<Menu>
   <MenuTrigger>Actions</MenuTrigger>
   <MenuContent>
@@ -168,6 +202,10 @@ const samples: Record<string, string> = {
 </Popover>`,
   Portal: '<Portal><p role="status">Connected</p></Portal>',
   ProgressBar: '<ProgressBar :value="40" label="Upload" />',
+  Prose: `<Prose size="lg">
+  <h2>Low water</h2>
+  <p>By ten the last boat is in. After that, only the lamps move.</p>
+</Prose>`,
   PromptAttachments: `<PromptAttachments accept="image/*">
 ${indent(prompt("<PromptAttachmentsList />"))}
 </PromptAttachments>`,
@@ -188,6 +226,12 @@ ${indent(prompt("<PromptTriggerPopup />"))}
   <ReasoningContent>Comparing available routes.</ReasoningContent>
 </Reasoning>`,
   ResponseError: '<ResponseError message="The service is busy." details="Try again later." />',
+  ScrollArea: `<ScrollArea label="Episodes" maxHeight="20rem" fade>
+  <List label="Episodes">
+    <ListItem title="Pilot" description="42 min" href="#pilot" />
+    <ListItem title="Low water" description="39 min" href="#low-water" />
+  </List>
+</ScrollArea>`,
   SearchInput: '<SearchInput aria-label="Search" clearable />',
   Select: `<Select>
   <SelectTrigger aria-label="Fruit"><SelectValue placeholder="Pick a fruit" /></SelectTrigger>
@@ -245,7 +289,31 @@ ${indent(prompt("<PromptTriggerPopup />"))}
   TooltipProvider: `<TooltipProvider>\n${indent(tooltip)}\n</TooltipProvider>`,
   Transfer: `<Transfer searchable :sourceItems="${fruit}" />`,
   TreeView: `<TreeView label="Files" :nodes="[{ id: 'docs', label: 'Documents', children: [{ id: 'guide', label: 'Guide' }] }]" />`,
+  Lyrics: `<Lyrics :lines="[{ text: 'Low water', at: 0 }, { text: 'Only the lamps move', at: 4 }]" :position="0" :rate="1" />`,
+  MediaBar: '<MediaBar title="Low water" description="The Lamps" :position="30" :duration="180" />',
+  PlayingMark: "<PlayingMark />",
+  Sparkline: '<Sparkline label="Price" :values="[79, 74, 69, 59, 64]" />',
   UsageMeter: '<UsageMeter :used="320" :max="1000" label="Context used" />',
+  FeedCard: `<FeedCard title="The harbour freezes over" author="Mara Holt" time="2 hours ago" text="The first boats are stuck." facts="128 points" href="#harbour" />`,
+  CommentThread: `<ScrollArea label="Comments" maxHeight="20rem">
+  <CommentThread :comments="[{ id: '1', author: 'Mara', text: 'It froze in one night.', replies: [{ id: '2', author: 'Jon', text: 'As it did in 1963.' }] }]" />
+</ScrollArea>`,
+  PagedText: `<div style="height: 24rem"><PagedText label="Harbour lights" :chapters="[{ id: '1', title: 'Fog', blocks: [{ id: 'a', text: 'It froze in one night.' }] }]" /></div>`,
+  ReaderProgress:
+    '<ReaderProgress :value="0.42" chapter="Chapter 12" remaining="8 minutes left" />',
+  PosterCard: `<PosterCard title="Harbour lights" description="Played yesterday" :progress="0.4" href="#harbour" />`,
+  Shelf: `<ScrollArea label="Games" maxHeight="24rem">
+  <Shelf label="Games" :sections="[{ id: 'web', items: ['Harbour lights', 'Low water'] }, { id: 'desk', title: 'On the desk', collapsible: true, items: ['Ice'] }]">
+    <template #default="{ id }"><PosterCard :title="id" /></template>
+  </Shelf>
+</ScrollArea>`,
+  MediaViewer: `<div style="height: 24rem"><MediaViewer :items="[{ id: '1', src: '/harbour.webp', alt: 'The harbour at dawn', ratio: 1.5 }]" /></div>`,
+  HeroCard: `<HeroCard title="Harbour lights" description="The harbour master finds a map." :progress="0.4" progressLabel="12 minutes left" tint="teal" />`,
+  VirtualList: `<ScrollArea label="Episodes" restoreKey="episodes" maxHeight="20rem">
+  <VirtualList :count="1200" :estimateSize="44">
+    <template #default="{ index }">Episode {{ index + 1 }}</template>
+  </VirtualList>
+</ScrollArea>`,
   VisuallyHidden: '<button type="button">+<VisuallyHidden>Add file</VisuallyHidden></button>',
   WorkingStatus: '<WorkingStatus label="Searching" showElapsed />',
 };
@@ -286,6 +354,9 @@ import { ${[...imports].sort().join(", ")} } from "${entry.importPath}";
   const markup = body
     .replace(/ :(\w+)="([^"]*)"/g, " $1={$2}")
     .replace("@click=\"toast('Saved')\"", "onclick={() => toast('Saved')}")
+    // What a list renders for each of its rows.
+    .replace(/<template #default="([^"]*)">(.*)<\/template>/, "{#snippet children($1)}$2{/snippet}")
+    .replace(/{{ (.*?) }}/g, "{$1}")
     .replace(/^( *)<TooltipTrigger>(.*)<\/TooltipTrigger>/m, (_, space, child) =>
       indentTrigger(space, child),
     );

@@ -1,5 +1,12 @@
 import type { WeiFramework } from "@weiui/core/registry";
-import { flowOf, type LayoutStyle, layoutStyle, type NodeFlow } from "@weiui/genui/layout";
+import {
+  flowOf,
+  type LayoutProps,
+  type LayoutStyle,
+  layoutProps,
+  layoutStyle,
+  type NodeFlow,
+} from "@weiui/genui/layout";
 import { anatomies } from "./anatomy.generated.js";
 import { chartExports, partExport } from "./bindings.js";
 import {
@@ -48,6 +55,13 @@ export interface PlanNode {
    * component has no box that takes it there, and GenUI's canvas draws it so too.
    */
   readonly wrapper?: true;
+  /**
+   * The same box for code that carries no style: the item around the node (`StackItem` in a Stack,
+   * `GridItem` in a Grid) and the node's own props, with what of its layout neither can say.
+   */
+  readonly box?: LayoutProps;
+  /** Attributes of the node's outermost element: the rooms it is shown in. */
+  readonly host?: Readonly<Record<string, string>>;
 }
 export type PlanChild = PlanNode | string;
 
@@ -62,6 +76,8 @@ interface Draft {
   merge?: "asChild" | "child";
   style?: LayoutStyle;
   wrapper?: true;
+  box?: LayoutProps;
+  host?: Record<string, string>;
 }
 /** Props a node gives a part it writes around its children, by the part's `data-part`. */
 type Around = Readonly<Record<string, Readonly<Record<string, Json>>>>;
@@ -321,6 +337,13 @@ export function renderPlan(document: Document): PlanNode {
     if (Object.keys(style).length) {
       plan.style = style;
       if (entry.wrapper) plan.wrapper = true;
+    }
+    if (node.layout !== undefined) plan.box = layoutProps(node.layout, parent);
+    if (node.at !== undefined) plan.props.at = node.at as Json;
+    if (node.show !== undefined) {
+      plan.host = Object.fromEntries(
+        Object.entries(node.show).map(([side, size]) => [`data-wui-show-${side}`, size]),
+      );
     }
     shapes[node.component]?.(plan, around, read);
     return plan;

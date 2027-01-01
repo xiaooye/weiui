@@ -25,9 +25,15 @@ export interface Inner {
   readonly optional?: true;
   /**
    * Written only while a root prop that is on by default is on, or is off (`["inline", false]`:
-   * a block of code's `<pre>`): the plan renders one element or another by it.
+   * a block of code's `<pre>`), or while a part's has one value (`["narrow", "sheet"]`: the box a
+   * menu's sheet is): the plan renders one element or another by it.
    */
-  readonly given?: readonly [prop: string, on: boolean];
+  readonly given?: readonly [prop: string, on: boolean | string];
+  /**
+   * Written only while a part's prop has a value, or while it has none (`["href", false]`: an item
+   * that leads nowhere is a button).
+   */
+  readonly having?: readonly [prop: string, has: boolean];
   readonly children?: readonly InnerNode[];
 }
 
@@ -288,7 +294,7 @@ class Printer {
       anatomy.attributes,
       host,
       node.children,
-      node.props.$slots,
+      node.props,
       within,
       `<${anatomy.tag}>`,
       own,
@@ -398,7 +404,7 @@ class Printer {
       {},
       marked,
       [...texts, node.children],
-      node.props.$slots,
+      { ...spec.defaults, ...node.props },
       inside,
       `<${anatomy.tag}> "${node.name}"`,
     );
@@ -414,7 +420,8 @@ class Printer {
    * A part's body: its inner elements in the plan's order, its slots filled with the example's
    * content. `rest` are the consumer's attributes and root props: each prop of `attributes` goes
    * to the element (`host`), unless a printed native control reads it; the rest to the element
-   * the plan forwards to. `own` is the element's own element (a button's `<button>`), if any.
+   * the plan forwards to. `props` are the example's, `own` the element's own element (a button's
+   * `<button>`), if any.
    */
   #body(
     nodes: readonly InnerNode[],
@@ -422,19 +429,21 @@ class Printer {
     attributes: Readonly<Record<string, string>>,
     host: Record<string, Value>,
     children: Child,
-    slots: Readonly<Record<string, Child>> | undefined,
+    props: Props,
     within: Within,
     where: string,
     own?: Inner,
   ): string {
+    const slots = props.$slots;
     const content = (slot: string) =>
       this.children(slot === "default" ? children : slots?.[slot], within);
     const filled = (slot: string) => content(slot) !== "";
     const holds = (each: InnerNode): boolean =>
       "slot" in each ? filled(each.slot) : (each.children ?? []).some(holds);
-    // An element the plan renders by a prop on by default: written while the example has it so.
+    // An element the plan renders by a prop: written while the example has it so.
     const chosen = (each: Inner) =>
-      each.given === undefined || (rest[each.given[0]] ?? true) === each.given[1];
+      (each.given === undefined || (props[each.given[0]] ?? true) === each.given[1]) &&
+      (each.having === undefined || (props[each.having[0]] !== undefined) === each.having[1]);
     const choosing = new Set<string>();
     // The forward element the consumer's attributes go to: the first one printed.
     const forwards: Inner[] = [];

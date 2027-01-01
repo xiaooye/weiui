@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/input.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 78389285d7e31f20
+// @generated d601a9a0d3df2b53
 "use client";
 import type { InputController, InputPurpose } from "@weiui/core";
 import {
@@ -31,7 +31,10 @@ const InputContext = /* @__PURE__ */ createContext<{ readonly controller: InputC
 );
 
 /** The classes of Input's variants, by prop and value. */
-const inputVariants = { size: { sm: "wui-input--sm", md: "", lg: "wui-input--lg" } } as const;
+const inputVariants = {
+  size: { sm: "wui-input--sm", md: "", lg: "wui-input--lg" },
+  variant: { field: "", bare: "wui-input--bare" },
+} as const;
 
 export interface InputProps
   extends Omit<
@@ -43,6 +46,8 @@ export interface InputProps
     | "endAddon"
     | "invalid"
     | "maxLength"
+    | "onEnter"
+    | "onEscape"
     | "onValueChange"
     | "prefix"
     | "purpose"
@@ -54,6 +59,7 @@ export interface InputProps
     | "suffix"
     | "type"
     | "value"
+    | "variant"
   > {
   /** The input's type. */
   type?: string;
@@ -84,8 +90,21 @@ export interface InputProps
   readOnly?: boolean;
   /** @remarks Height, padding and typography scale of the input. */
   size?: "sm" | "md" | "lg";
+  /**
+   * @remarks `bare` has no frame and no ground: the one field of a panel that is all about it. It
+   * has no focus ring either: the panel around it is what shows that one is in it, as a dialog that
+   * opens with it does.
+   */
+  variant?: "field" | "bare";
   /** Called with the value an interaction asks for. */
   onValueChange?: (value: string) => void;
+  /**
+   * Enter was pressed, not while a word is being composed: what it holds. The page does nothing
+   * else with the key then.
+   */
+  onEnter?: (value: string) => void;
+  /** Escape was pressed: what it holds. A dialog around it stays open then. */
+  onEscape?: (value: string) => void;
   /** The content of its `startAddon` slot. */
   startAddon?: ReactNode;
   /** The content of its `prefix` slot. */
@@ -113,7 +132,10 @@ export const Input = /* @__PURE__ */ Object.assign(
       disabled,
       readOnly = false,
       size: suppliedSize,
+      variant: suppliedVariant,
       onValueChange,
+      onEnter,
+      onEscape,
       startAddon,
       prefix,
       suffix,
@@ -128,6 +150,8 @@ export const Input = /* @__PURE__ */ Object.assign(
   ) {
     const configured = useProvided().defaults?.Input;
     const size = suppliedSize === undefined ? (configured?.size ?? "md") : suppliedSize;
+    const variant =
+      suppliedVariant === undefined ? (configured?.variant ?? "field") : suppliedVariant;
     const field = useContext(FieldControllerContext);
     useContext(SharedFieldContext);
     const inputRef = useRef<HTMLInputElement>(null);
@@ -147,6 +171,8 @@ export const Input = /* @__PURE__ */ Object.assign(
       readOnly,
       field,
       onClear: () => clearInput(inputRef.current),
+      onEnter: onEnter !== undefined ? (value: string) => onEnter?.(value) : undefined,
+      onEscape: onEscape !== undefined ? (value: string) => onEscape?.(value) : undefined,
     });
     useFormReset(inputRef, () => controller.setValue(defaultValue ?? ""));
     const setRef = useMemo(() => mergeRefs<HTMLInputElement>(ref, inputRef), [ref]);
@@ -164,7 +190,12 @@ export const Input = /* @__PURE__ */ Object.assign(
             {...domProps<ComponentPropsWithoutRef<"div">>(controller.getGroupProps(), {
               style: { ...style },
             })}
-            className={cn("wui-input-group", inputVariants.size[size], className)}
+            className={cn(
+              "wui-input-group",
+              inputVariants.size[size],
+              inputVariants.variant[variant],
+              className,
+            )}
           >
             {startAddon != null ? (
               <span className="wui-input-group__addon">{startAddon}</span>
@@ -202,6 +233,7 @@ export const Input = /* @__PURE__ */ Object.assign(
                   endAddon != null) &&
                   "wui-input--with-addons",
                 inputVariants.size[size],
+                inputVariants.variant[variant],
               )}
             />
             {showCount ? (
@@ -310,6 +342,7 @@ export const Input = /* @__PURE__ */ Object.assign(
                 endAddon != null) &&
                 "wui-input--with-addons",
               inputVariants.size[size],
+              inputVariants.variant[variant],
               className,
             )}
           />

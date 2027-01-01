@@ -105,3 +105,5 @@ export function createMotionSequence() {
     current: (candidate: number) => revision === candidate,
   };
 }
+
+export { type PresenceEntry, presenceEntries } from "./presence-list";

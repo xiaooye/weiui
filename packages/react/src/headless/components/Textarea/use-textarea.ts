@@ -22,6 +22,10 @@ export interface UseTextareaOptions {
   disabled?: boolean;
   /** The field the textarea sits in. */
   field?: FieldController | null;
+  /** Ctrl or ⌘ and Enter were pressed in it: what it holds. */
+  onEnter?: (value: string) => void;
+  /** Escape was pressed in it: what it holds. */
+  onEscape?: (value: string) => void;
 }
 
 /**
@@ -45,6 +49,12 @@ export function useTextarea(options: UseTextareaOptions): TextareaController {
       invalid: () => latest.current.invalid,
       disabled: () => latest.current.disabled,
       field: () => latest.current.field ?? undefined,
+      get onEnter() {
+        return latest.current.onEnter;
+      },
+      get onEscape() {
+        return latest.current.onEscape;
+      },
     }),
   );
   return controller;

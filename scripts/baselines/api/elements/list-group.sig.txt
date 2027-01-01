@@ -1,0 +1,9 @@
+WuiListGroupElement	class WuiListGroupElement extends WuiElement<WuiListGroupEventMap>
+WuiListGroupElement.arrived	arrived: boolean
+WuiListGroupElement.description	description: string | undefined
+WuiListGroupElement.family	static readonly family: Family
+WuiListGroupElement.label	label: string | undefined
+WuiListGroupEventMap	interface WuiListGroupEventMap extends HTMLElementEventMap
+defineListGroup	function defineListGroup(): void
+internal:Family	as in elements/index.sig.txt
+internal:WuiElement	as in elements/index.sig.txt

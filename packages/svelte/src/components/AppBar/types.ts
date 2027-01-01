@@ -1,10 +1,15 @@
 // Generated from packages/core/src/blueprint/components/app-bar.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file.
-// @generated 3b1edd203e61c8d2
+// @generated 09563ff88e22768b
 import type { Snippet } from "svelte";
 import type { SvelteHTMLElements } from "svelte/elements";
 
 export interface AppBarProps
-  extends Omit<SvelteHTMLElements["header"], "children" | "position" | "color" | "child"> {
+  extends Omit<
+    SvelteHTMLElements["header"],
+    "children" | "padding" | "position" | "color" | "child"
+  > {
+  /** `none`: it has no padding of its own, for content that brings its own. */
+  padding?: "none";
   /** How it stays on the page as it scrolls. */
   position?: "static" | "sticky" | "fixed";
   /** Its background. */

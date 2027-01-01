@@ -1,7 +1,7 @@
 // Generated from packages/core/src/blueprint/components/breadcrumb.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated f149d935056e051e
+// @generated cb90d63b624546a1
 import { breadcrumbStrings, semanticPart, trailEllipsisAfter, trailShows } from "@weiui/core";
-import { defineComponent, h, ref, type SlotsType, type VNode } from "vue";
+import { defineComponent, h, type PropType, ref, type SlotsType, type VNode } from "vue";
 import { stringsOf, useConfig } from "../binding/config";
 import { createContext } from "../binding/context";
 import { createRegistry, type Registry, useRegistration } from "../binding/slots";
@@ -47,6 +47,8 @@ export const BreadcrumbItem = /* @__PURE__ */ defineComponent({
   props: {
     /** Whether it is the current page. */
     active: Boolean,
+    /** `1`: its label stays on one line, and ends in an ellipsis where there is no room for it. */
+    lines: { type: Number as PropType<1> },
   },
   slots: Object as SlotsType<{ default?: () => VNode[] }>,
   setup(props, { attrs, slots }) {
@@ -62,7 +64,11 @@ export const BreadcrumbItem = /* @__PURE__ */ defineComponent({
                 ...attrs,
                 "aria-current": props.active ? "page" : undefined,
                 ref: item,
-                class: ["wui-breadcrumb__item", attrs.class],
+                class: [
+                  "wui-breadcrumb__item",
+                  props.lines !== undefined && "wui-truncate",
+                  attrs.class,
+                ],
               },
               slots.default?.(),
             )

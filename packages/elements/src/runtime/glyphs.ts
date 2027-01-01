@@ -49,6 +49,10 @@ export const closeIcon = (document: Document): Node => document.createTextNode("
 export const checkIcon = (document: Document): Node => document.createTextNode("✓");
 /** `icon("chevron-down")`. */
 export const chevronDownIcon = (document: Document): Node => document.createTextNode("▾");
+/** `icon("chevron-left")`. */
+export const chevronLeftIcon = (document: Document): Node => promptIcon(document, "m15 18-6-6 6-6");
+/** `icon("chevron-up")`. */
+export const chevronUpIcon = (document: Document): Node => promptIcon(document, "m18 15-6-6-6 6");
 /** `icon("eye")`. */
 export const eyeIcon = (document: Document): Node =>
   outline(

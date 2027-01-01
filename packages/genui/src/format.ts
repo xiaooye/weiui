@@ -22,7 +22,7 @@ export const GENUI_VERSION = 1;
  * it adds that this package does not know (a field, an operation, an expression operator) is
  * ignored with an `unknown-field` warning, since a minor version only ever adds.
  */
-export const GENUI_MINOR_VERSION = 1;
+export const GENUI_MINOR_VERSION = 2;
 /** `"major.minor"`: what `canonicalize` writes. */
 export const GENUI_FORMAT = `${GENUI_VERSION}.${GENUI_MINOR_VERSION}`;
 
@@ -30,10 +30,39 @@ export const GENUI_FORMAT = `${GENUI_VERSION}.${GENUI_MINOR_VERSION}`;
 export type GenVersion = typeof GENUI_VERSION | `${typeof GENUI_VERSION}.${number}`;
 
 /** What a user does to a node that a host may answer with an action. */
-export type GenEvent = "press" | "change" | "submit";
+export type GenEvent = "press" | "change" | "submit" | "more" | "dismiss" | "escape";
 
 /** The events, in the order schemas and descriptions list them. */
 export const GEN_EVENTS: readonly GenEvent[] = ["press", "change", "submit"];
+/** What a view may answer besides: a list's end came near; something was closed; Escape in a field. */
+export const VIEW_EVENTS: readonly GenEvent[] = [...GEN_EVENTS, "more", "dismiss", "escape"];
+
+/** The sizes of a room, small to large (Core's `ROOM_SIZES`). */
+export const ROOM_SIZE_NAMES = ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"] as const;
+export type RoomSize = (typeof ROOM_SIZE_NAMES)[number];
+
+/** Props by the size of the room: each from its size up, over the smaller ones. */
+export type GenAt = Readonly<Partial<Record<RoomSize, Readonly<Record<string, JsonValue>>>>>;
+
+/** Shown only from, or only below, a size of the room. */
+export interface GenShow {
+  readonly from?: RoomSize;
+  readonly until?: RoomSize;
+}
+
+/** How a node comes, goes and moves: Core's motion words, no free durations or curves. */
+export interface GenMotion {
+  readonly preset?: "fade" | "slide" | "scale" | "collapse";
+  readonly direction?: "inline-start" | "inline-end" | "block-start" | "block-end";
+  readonly speed?: "instant" | "fast" | "base" | "slow" | "entrance";
+  readonly easing?: "standard" | "emphasized" | "decelerated" | "accelerated";
+  /** Also when it is first shown, not only when `when` or a list brings it later. */
+  readonly appear?: boolean;
+  /** With `each`: milliseconds between one item and the next, 0–80, for the first items only. */
+  readonly stagger?: number;
+  /** On a Stack, Grid or List: its children glide to their places when their order changes. */
+  readonly shift?: boolean;
+}
 
 /**
  * An expression: data that computes a value, never code. A string, number, boolean or `null` is
@@ -112,6 +141,12 @@ export interface GenNodeInput {
   live?: GenLive;
   /** Its box: size, alignment, placement. Only in a catalog with `layout: true`. */
   layout?: GenLayout;
+  /** Props by the size of the room, for a component that takes `at`. As `layout`. */
+  at?: GenAt;
+  /** Shown only from, or only below, a size. As `layout`. */
+  show?: GenShow;
+  /** How it comes, goes and moves. Only in a catalog with `motion: true`. */
+  motion?: GenMotion;
 }
 
 /** A whole document as written on the wire. */
@@ -144,6 +179,9 @@ export interface GenNode {
   readonly error?: GenBinding;
   readonly live?: GenLive;
   readonly layout?: GenLayout;
+  readonly at?: GenAt;
+  readonly show?: GenShow;
+  readonly motion?: GenMotion;
   /** Whether the node is still arriving: its text or props may grow, children may follow. */
   readonly streaming: boolean;
 }
@@ -199,7 +237,9 @@ export type GenErrorCode =
   | "too-many-items"
   | "unsupported-version"
   | "unknown-field"
-  | "invalid-layout";
+  | "invalid-layout"
+  | "invalid-motion"
+  | "unknown-block";
 
 /**
  * One problem with a document or a patch, phrased for the model that wrote it: where, what, and

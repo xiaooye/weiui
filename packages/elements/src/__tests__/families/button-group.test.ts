@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/button-group.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated ea0948346d03ce07
+// @generated bf1d3be128c0aea4
 import { defineButtonGroup } from "../../button-group";
 import { familyTests } from "../run";
 import { visualTests } from "../visual";
@@ -83,6 +83,21 @@ visualTests("ButtonGroup", defineButtonGroup, {
       },
     },
     {
+      attributes: { size: "xs" },
+      written: {
+        classes: ["wui-button-group"],
+        attributes: {
+          role: "group",
+          "data-wui-component": "button-group",
+          "data-part": "root",
+          "data-size": "xs",
+          "data-orientation": "horizontal",
+          "data-variant": "attached",
+        },
+        style: {},
+      },
+    },
+    {
       attributes: { size: "sm" },
       written: {
         classes: ["wui-button-group"],
@@ -136,6 +151,21 @@ visualTests("ButtonGroup", defineButtonGroup, {
           "data-wui-component": "button-group",
           "data-part": "root",
           "data-size": "xl",
+          "data-orientation": "horizontal",
+          "data-variant": "attached",
+        },
+        style: {},
+      },
+    },
+    {
+      attributes: { size: "2xl" },
+      written: {
+        classes: ["wui-button-group"],
+        attributes: {
+          role: "group",
+          "data-wui-component": "button-group",
+          "data-part": "root",
+          "data-size": "2xl",
           "data-orientation": "horizontal",
           "data-variant": "attached",
         },

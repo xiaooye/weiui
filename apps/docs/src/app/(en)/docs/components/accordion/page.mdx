@@ -1,3 +1,4 @@
+import { CollapseDemo } from "../../../../../components/demos/PagePartsDemo";
 import { ComponentPreview } from "../../../../../components/ComponentPreview";
 import { AccordionDemo } from "../../../../../components/demos/AccordionDemo";
 
@@ -92,3 +93,35 @@ const [open, setOpen] = useState<string[]>(["faq-1", "faq-2"]);
 - Content uses `role="region"`
 - Arrow-key roving between triggers, Home/End jumps, wraps at edges
 - Chevron icon rotates on expand (respects `prefers-reduced-motion`)
+
+## Collapse
+
+<Runtimes name="Collapse" />
+
+<RuntimeTabs component="Collapse" />
+
+Opens a part of the page in its place, and moves what stands below. Nothing moves as the page is first drawn, or for a reader who asks for less motion. What it holds is drawn from its first opening on and keeps its state; closed, it is out of reach. For several headed sections use an Accordion.
+
+<ComponentPreview label="Collapse">
+  <CollapseDemo />
+</ComponentPreview>
+
+```tsx
+import { useState } from "react";
+import { Button, Collapse } from "@weiui/react";
+
+const [open, setOpen] = useState(false);
+
+<Button aria-expanded={open} aria-controls="more" onClick={() => setOpen(!open)}>
+  Show more
+</Button>
+<Collapse id="more" open={open}>
+  <p>What it shows while it is open.</p>
+</Collapse>
+```
+
+Content taller than `maxAnimated` (240 pixels) opens and closes at once: more of the page would move than an eye can follow.
+
+`discard` takes it off the page once closed, and a `Stack` keeps no gap for it. By default it stays, with its state.
+
+<ApiReference component="Collapse" />

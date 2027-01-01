@@ -1,3 +1,4 @@
+import { CollapseDemo } from "../../../../../components/demos/PagePartsDemo";
 import { ComponentPreview } from "../../../../../components/ComponentPreview";
 import { AccordionDemo } from "../../../../../components/demos/AccordionDemo";
 
@@ -92,3 +93,35 @@ const [open, setOpen] = useState<string[]>(["faq-1", "faq-2"]);
 - 内容使用 `role="region"`
 - 方向键在触发器之间循环移动焦点，Home / End 可直接跳到两端。
 - 展开时箭头图标旋转（遵循 `prefers-reduced-motion`）
+
+## 折叠（Collapse）
+
+<Runtimes name="Collapse" />
+
+<RuntimeTabs component="Collapse" />
+
+在原处展开页面的一部分，下面的内容随之移动。首次绘制时不动，要求减少动态效果时也不动。内容从第一次打开起保留状态，收起后键盘和读屏都到不了。几段带标题的内容请用 Accordion。
+
+<ComponentPreview label="折叠">
+  <CollapseDemo />
+</ComponentPreview>
+
+```tsx
+import { useState } from "react";
+import { Button, Collapse } from "@weiui/react";
+
+const [open, setOpen] = useState(false);
+
+<Button aria-expanded={open} aria-controls="more" onClick={() => setOpen(!open)}>
+  Show more
+</Button>
+<Collapse id="more" open={open}>
+  <p>What it shows while it is open.</p>
+</Collapse>
+```
+
+内容高于 `maxAnimated`（默认 240 像素）时直接展开或收起，不播放动画。
+
+`discard` 在收起后把它移出页面，`Stack` 不再为它留间距；默认保留内容和状态。
+
+<ApiReference component="Collapse" />

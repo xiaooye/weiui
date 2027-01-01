@@ -21,11 +21,11 @@ A runtime flag means that an implementation exists. The [version policy](https:/
 | preview | Review the changelog before a minor upgrade. This includes Form and the AI components. |
 | ecosystem | Check optional peer versions for Editor, Chart and DataTable. These integrations require React. |
 
-## What the evidence covers
+## What we check and what you still need to check
 
 - **Accessibility.** WeiUI targets WCAG 2.2 AA. The build checks contrast in both default themes. Verify the final flow with your content, theme and assistive technology. See [accessibility checks](/docs/accessibility-statement). Real screen reader output has yet to be verified.
-- **Visual changes.** The 0.1.x comparison covered 180 state files in 32 targeted React screenshot groups. That scope excludes other renderers and custom themes.
-- **Coding agents.** The [registry, usage checks and diagnostics](/docs/ai-guide) help an agent find and correct mistakes. The project has no verified real-model success rate to report.
+- **Appearance.** Screenshot comparisons cover selected React components only. After an upgrade, look at your own pages, especially with Vue, Svelte, Elements or a custom theme.
+- **Coding agents.** The [registry, usage checks and diagnostics](/docs/ai-guide) help an agent find and correct mistakes. They do not prove that a page works, so try the result yourself.
 
 ## Who publishes WeiUI under @wx-dev?
 

@@ -1,13 +1,29 @@
+import { PlayerDemo, ReorderDemo, SparklineDemo } from "../../../../../components/demos/PlayerDemo";
+import { SettingsDemo } from "../../../../../components/demos/PagePartsDemo";
 import { Preview } from "../../../../../components/preview/Preview";
 import { CardDemo } from "../../../../../components/demos/CardDemo";
+import { CardFlatDemo } from "../../../../../components/demos/CardFlatDemo";
 import { BadgeDemo } from "../../../../../components/demos/BadgeDemo";
 import { AvatarDemo } from "../../../../../components/demos/AvatarDemo";
 import { AvatarGroupDemo } from "../../../../../components/demos/AvatarGroupDemo";
+import { IconTileDemo } from "../../../../../components/demos/IconTileDemo";
+import { ImageDemo } from "../../../../../components/demos/ImageDemo";
+import { ListDemo } from "../../../../../components/demos/ListDemo";
+import { ListGroupDemo } from "../../../../../components/demos/ListGroupDemo";
+import { ListItemDemo } from "../../../../../components/demos/ListItemDemo";
 import { SkeletonDemo } from "../../../../../components/demos/SkeletonDemo";
+import { VirtualListDemo } from "../../../../../components/demos/VirtualListDemo";
+import { FeedCardDemo } from "../../../../../components/demos/FeedCardDemo";
+import { CommentThreadDemo } from "../../../../../components/demos/CommentThreadDemo";
+import { HeroCardDemo } from "../../../../../components/demos/HeroCardDemo";
+import { PosterDemo } from "../../../../../components/demos/PosterDemo";
+import { ShelfDemo } from "../../../../../components/demos/ShelfDemo";
+import { MediaViewerDemo } from "../../../../../components/demos/MediaViewerDemo";
+import { PagedTextDemo } from "../../../../../components/demos/PagedTextDemo";
 
 # 数据展示
 
-用 Card 整理一组信息，以 Badge 标记状态和数量，以 Avatar 识别身份。数据尚未加载时，可先用 Skeleton 保留布局。
+用 Card 整理一组信息，以 Badge 标记状态和数量，以 Avatar 识别身份。图片用 Image，逐条排列的内容用 List。数据尚未加载时，可先用 Skeleton 保留布局。
 
 ## 卡片（Card）
 
@@ -45,10 +61,56 @@ import { Card, CardHeader, CardContent, CardFooter, Button } from "@weiui/react"
 | `elevated`  | 默认——轻微的阴影，有抬起的感觉                |
 | `outlined`  | 只有边框，没有阴影——紧凑的布局              |
 | `filled`    | 下沉的表面——其他外壳内部的摘要面板 |
+| `flat`      | 没有边线和阴影——有底色的页面上不抢眼的区块 |
+
+### 平底卡片
+
+`flat` 卡片自带内边距，内容可以直接放进去，其中的 `CardHeader`、`CardContent` 和 `CardFooter` 不再添加内边距。
+
+<Preview label="有底色的页面上的平底卡片">
+  <CardFlatDemo />
+</Preview>
+
+```tsx
+import { Button, Card, Heading, Stack, Text } from "@weiui/react";
+
+<Card variant="flat">
+  <Stack direction="row" gap={4} alignItems="center" justifyContent="space-between">
+    <div>
+      <Heading level={3} size={5}>
+        Harbour lights
+      </Heading>
+      <Text size="sm" color="muted" numeric>
+        Chapter 4 · 12 pages left
+      </Text>
+    </div>
+    <Button color="neutral" variant="soft" size="sm">
+      Continue
+    </Button>
+  </Stack>
+</Card>
+```
+
+### 带颜色或图片的卡片
+
+`tint` 从卡片一角透出一种颜色，例如某个服务或封面的颜色。`picture` 铺满整张卡片，位于全部内容之下。`scheme="dark"` 让卡片在浅色页面上也保持深色，使文字在深色图片上仍然清晰。图片是卡片的第一个或最后一个子元素时会贴到边缘，并带上卡片的圆角。在 Elements 中，`picture` 是标有 `slot="picture"` 的子元素。
+
+```tsx
+import { Card, CardContent, CardHeader } from "@weiui/react";
+
+<Card
+  tint="oklch(0.62 0.16 30)"
+  scheme="dark"
+  picture={<img src="/covers/harbour-lights.jpg" alt="" />}
+>
+  <CardHeader>Harbour lights</CardHeader>
+  <CardContent>Chapter 4, 12 pages left</CardContent>
+</Card>
+```
 
 ### 可交互的卡片
 
-当整张卡片需要打开一个页面时，可以使用 `asChild` 包裹链接，让卡片保留链接语义：
+当整张卡片需要打开一个页面时，可以使用 `asChild` 包裹链接，让卡片保留链接语义（不能与 `picture` 同用）：
 
 ```tsx
 <Card variant="outlined" asChild>
@@ -242,6 +304,803 @@ Skeleton 适合数据加载期间，先用矩形、文字行和圆形占位，�
 - 把骨架区域包在带 `aria-busy="true"` 的父元素里，加载完成后换成真实内容；屏幕阅读器会跟踪这个变化。
 - 在 `prefers-reduced-motion: reduce` 下微光动画被禁用——骨架仍以静态矩形显示。
 
+## 图片（Image）
+
+<Runtimes name="Image" />
+
+<RuntimeTabs component="Image" />
+
+图片装在固定大小的框里：加载中、加载完、加载失败，框都不变。角标、进度线等叠在图上的内容跟着圆角裁切。
+
+<Preview label="正常显示、加载失败、没有图片">
+  <ImageDemo />
+</Preview>
+
+```tsx
+import { Image } from "@weiui/react";
+
+<Image
+  src="/covers/harbour-lights.jpg"
+  alt="Harbour lights"
+  placeholder="#526578"
+  ratio="3 / 4"
+  width={150}
+  badge="3 new"
+  progress={0.4}
+/>
+```
+
+### 图片加载中
+
+给 `placeholder` 传颜色，或一张小图的 `data:` 地址（Base64 编码的 JPEG、PNG、WebP、GIF 或 AVIF，地址最长 16,384 个字符）。小图会模糊后铺满画框，不另发请求。用 `ratio` 预留空间。原图解码后淡入，开启减弱动态效果时直接显示。没有图片或加载失败时仍用 `fallback`。
+
+### 适应方式
+
+`ratio` 决定框的形状。默认的 `fit="auto"` 在图片与框的比例相差 10% 以内时铺满，其余情况完整显示。`cover` 始终铺满并裁切，保留 `position` 指定的部分；`contain` 始终完整显示。商品照片多半是白底拍的，用 `ground="white"` 让框里其余地方也是白色，图片就没有边。没有 `ratio` 时，图片保持自身比例。
+
+### 没有图片时
+
+`fallbackText` 把名字写在框里，`fallbackTone="name"` 从八种底色里选一种，同一个名字总是同一种颜色。其他内容放进 `fallback` 插槽。提供 `onRetry` 后，点一下加载失败的图片就会重新加载，焦点移到下一个控件。
+
+```tsx
+import { Image } from "@weiui/react";
+import { useState } from "react";
+
+const [tries, setTries] = useState(0);
+
+<Image
+  src={`/covers/low-tide.jpg?try=${tries}`}
+  alt="Low tide"
+  ratio="3 / 4"
+  width={150}
+  fallbackText="Low tide"
+  fallbackTone="name"
+  fallbackDirection="vertical"
+  onRetry={() => setTries(tries + 1)}
+/>
+```
+
+### 叠在图上的内容
+
+`badge` 是右上角的几个字，提供 `onBadge` 后变成按钮。`progress` 沿底边画出进度。子内容是与图片同样大小的一层，点击会穿过它，落在其中的按钮上除外。`scrim` 压暗这一层下面的图片。在 Elements 中，需要自己写出这一层，用 `<span data-part="layer">`。
+
+```tsx
+import { Button, Image } from "@weiui/react";
+
+<Image src="/stills/pilot.jpg" alt="" ratio="16 / 9" scrim={0.4}>
+  <Button style={{ position: "absolute", insetBlockEnd: 12, insetInlineStart: 12 }}>
+    Play Pilot
+  </Button>
+</Image>
+```
+
+### Image 属性
+
+<ApiReference component="Image" />
+
+### 无障碍
+
+- `alt` 说明图片内容，图片缺失时占位内容仍保留这段说明。旁边的标题已经写明时留空，屏幕阅读器会跳过图片。
+- `badge` 会作为单独的文字朗读。`progress` 不会朗读，请在图片旁用文字写明。
+- 减少动态效果时，图片直接出现，不淡入。
+
+## 列表（List）
+
+<Runtimes name="List" />
+
+<RuntimeTabs component="List" />
+
+条目上下排列。各行共用列宽，行尾的时长、大小和按钮从上到下对齐，行与行之间有一条细线。`density` 决定行的高低：`dense` 适合单行文字，`comfortable` 适合图片配两行文字，`relaxed` 适合较长的文字。
+
+<Preview label="滑动一行、长按，或点右键">
+  <ListDemo />
+</Preview>
+
+```tsx
+import { Bookmark, MoreHorizontal } from "@weiui/icons/react";
+import {
+  Button,
+  Image,
+  List,
+  ListItem,
+  Menu,
+  MenuContent,
+  MenuContextTrigger,
+  MenuItem,
+  MenuTrigger,
+} from "@weiui/react";
+import { useState } from "react";
+
+const [saved, setSaved] = useState(false);
+const save = {
+  label: saved ? "Remove from saved" : "Save",
+  icon: <Bookmark />,
+  on: saved,
+  onSelect: () => setSaved(!saved),
+};
+
+<List label="Episodes">
+  <Menu align="end">
+    <MenuContextTrigger asChild>
+      <ListItem
+        href="/episodes/pilot"
+        title="Pilot"
+        description="The harbour master finds a map nobody drew."
+        descriptionLines={1}
+        leading={<Image src="/stills/pilot.jpg" alt="" ratio="16 / 9" width={88} />}
+        meta="42 min"
+        swipeStart={save}
+        trailing={
+          <>
+            <MenuTrigger asChild>
+              <Button variant="ghost" color="neutral" iconOnly aria-label="More for Pilot">
+                <MoreHorizontal />
+              </Button>
+            </MenuTrigger>
+            <MenuContent narrow="sheet" title="Pilot">
+              <MenuItem icon={save.icon} onSelect={save.onSelect}>
+                {save.label}
+              </MenuItem>
+            </MenuContent>
+          </>
+        }
+      />
+    </MenuContextTrigger>
+  </Menu>
+  <ListItem href="/episodes/low-water" title="Low water" meta="39 min" read />
+</List>
+```
+
+### 由读者调整顺序
+
+设了 `onReorder`，读者就能用每项的 `handle` 调整顺序：手指或鼠标拖动，靠近两端时列表自动滚动；也可以在把手上用方向键、Home 和 End，读屏会报出新位置。按它告诉你的位置重排数据即可。要滑动移除，给该项设 `swipeEnd`。
+
+<Preview label="可调整顺序的列表">
+  <ReorderDemo />
+</Preview>
+
+```tsx
+import { List, ListItem } from "@weiui/react";
+
+const songs = ["Low water", "Morning boat", "Lamps"];
+
+<List label="Up next" onReorder={({ from, to }) => console.log(from, to)}>
+  {songs.map((title) => (
+    <ListItem key={title} title={title} handle />
+  ))}
+</List>
+```
+
+### List 属性
+
+<ApiReference component="List" />
+
+### 无障碍
+
+- 用 `label` 给列表命名，屏幕阅读器会读出名称和条目数。
+- 没有条目时，请改用 [EmptyState](/docs/components/feedback#emptystate)，不要留一个空列表。
+- 有几百行时，把同样的 `ListItem` 放进 [VirtualList](/docs/components/data-display#virtuallist)。它的各行不共用列宽，请给每行相同的 `metaWidth` 和 `trailingWidth`。`metaWidth` 是文字本身的宽度，`4ch` 正好放下四个数字。
+
+## 列表项（ListItem）
+
+<Runtimes name="ListItem" />
+
+<RuntimeTabs component="ListItem" />
+
+一个条目：列表中的一行、一项设置、卡片里的内容。提供 `href` 时标题是链接，提供 `onSelect` 时标题是按钮，点条目的任何地方都等于点标题。插槽（`leading`、`meta`、`trailing` 以及下方的子内容）里的按钮不在标题的链接内，各点各的。
+
+`variant="row"` 有内边距，上方有一条细线；每行开头有图、本来就分得开时，用 `unlined` 去掉这条线。点开后会展开内容的行，用 `expanded` 说明当前是否展开。指向其他网站的链接在新标签页打开，从 `href` 看不出来时用 `external` 指明。`variant="bare"` 不画任何边框和底色：图片在上，标题在下，最后一行是小字。`variant="cover"` 以 `leading` 中的图片为底，文字叠在图上。
+
+<Preview label="没有外框的条目">
+  <ListItemDemo />
+</Preview>
+
+```tsx
+import { Image, ListItem } from "@weiui/react";
+
+<ListItem
+  variant="bare"
+  href="/books/harbour-lights"
+  title="Harbour lights"
+  titleLines={2}
+  leading={<Image src="/covers/harbour-lights.jpg" alt="" ratio="3 / 4" progress={0.9} />}
+  meta="12 pages left"
+/>
+```
+
+### 状态
+
+- `selected`：列表旁正打开着的那一条。底色加深，屏幕阅读器在标题后读“正在看”。横向 `ScrollArea` 中的 `bare` 条目改为在图片外显示一圈线，外面再套一层 `Card variant="filled"` 就是凹下去的底。
+- `current`：正在播放或运行的那一条。标题使用强调色。
+- `read`：打开过。标题变淡。
+- `status`：在说明文字前显示绿色、琥珀色或灰色的圆点，表示该事物自身的状态。请同时用文字写明。
+- `color="warning"`：需要留意。只有颜色说明不了原因，请写进 `description`。
+- `disabled`：不能选择，也不能滑动。
+
+### 滑动
+
+`swipeStart` 和 `swipeEnd` 各接收 `{ label, icon, on, onSelect }`，分别对应用手指或触控笔把条目推向行尾、推向行首时的动作。滑过宽度的 30% 再松手才执行，松手前滑回去则不执行。`on` 表示动作已经生效，再滑一次就撤销。
+
+手指上下移动时照常滚动页面，按住不动时打开条目的菜单。鼠标、键盘和屏幕阅读器无法滑动，请把同样的动作也放进[菜单](/docs/components/overlays#context-menu)，如上面的列表所示。
+
+在 Elements 中，`swipeStart` 和 `swipeEnd` 是用脚本设置的元素属性（property），不能写在标签上。放在条目下方的子内容写在 `<div data-part="content">` 里。
+
+### ListItem 属性
+
+<ApiReference component="ListItem" />
+
+### 无障碍
+
+- 无论标题前画了什么，朗读顺序都从标题开始。按 Tab 从标题移到插槽里的控件。
+- `current` 会在标题上设置 `aria-current`。
+- 减少动态效果时，条目跟随手指移动，松手后立即回到原位。
+
+## 列表分组（ListGroup）
+
+<Runtimes name="ListGroup" />
+
+<RuntimeTabs component="ListGroup" />
+
+把相关的条目放在同一个名称和同一块底面下，例如一组设置，或已登录的账号。
+
+<Preview label="一组设置">
+  <ListGroupDemo />
+</Preview>
+
+```tsx
+import { ListGroup, ListItem, Switch } from "@weiui/react";
+import { useState } from "react";
+
+const [subtitles, setSubtitles] = useState(true);
+
+<ListGroup label="Playback">
+  <ListItem title="Quality" meta="1080p" href="/settings/quality" />
+  <ListItem
+    title="Subtitles"
+    description="Shown when the spoken language is not yours."
+    trailing={
+      <Switch
+        aria-label="Subtitles"
+        checked={subtitles}
+        onChange={(event) => setSubtitles(event.target.checked)}
+      />
+    }
+  />
+</ListGroup>
+```
+
+所有行的值（`meta`）对齐成一列，后面的内容（`trailing`）对齐成另一列。只有控件、没有 `meta` 的行，例如一行选项，按自己的需要占宽度，不影响其他行。
+
+在 Elements 中，把条目写在 `<div data-part="items">` 里。
+
+### 设置
+
+给 ListItem 加上 `checked`，整行就是一个开关，按哪里都行。`value` 显示现在的值，`chevron` 表示按下会进入下一处，`trailing` 放这一行自己的按钮。
+
+<Preview label="设置">
+  <SettingsDemo />
+</Preview>
+```tsx
+import { Button, ListGroup, ListItem } from "@weiui/react";
+
+<ListGroup label="Notifications" description="Sent once a day at most.">
+  <ListItem title="By mail" checked onCheckedChange={(on) => console.log(on)} />
+  <ListItem title="Time" value="08:00" chevron onSelect={() => console.log("time")} />
+  <ListItem title="Help" href="/help" chevron />
+  <ListItem title="Test message" trailing={<Button size="sm">Send</Button>} />
+</ListGroup>
+```
+
+几选一时，给 ListItem 传 `options`、`choice` 和 `onChoiceChange`：选项少而短、位置够时并排显示，否则按整行任意处打开浏览器自带的列表。读者从链接或搜索来到某一行、某一组时，给它设 `arrived`：它会滚到可见处并短暂标亮。
+
+### ListGroup 属性
+
+<ApiReference component="ListGroup" />
+
+### 无障碍
+
+- `label` 也是屏幕阅读器读出的列表名称。它同时是页面标题时，把 `Heading` 放进 `label` 插槽。
+- 只有一个开关的行不需要 `onSelect`：开关是这一行唯一的控件，名称与该行相同。
+
+## 图标块（IconTile）
+
+<Runtimes name="IconTile" />
+
+<RuntimeTabs component="IconTile" />
+
+放在一小块底色上的图标，用作某个服务或某组设置的标识。`color` 接受任意 CSS 颜色，图标是白色的，请选用足够深的颜色。`variant="soft"` 只给图标上色。`size` 有 18、38、48 像素三档，`shape` 可选圆角方形或圆形。
+
+<Preview label="设置项的图标">
+  <IconTileDemo />
+</Preview>
+
+```tsx
+import { Bell, Globe } from "@weiui/icons/react";
+import { IconTile, ListGroup, ListItem } from "@weiui/react";
+
+<ListGroup label="This device">
+  <ListItem
+    title="Language"
+    meta="English"
+    href="/settings/language"
+    leading={
+      <IconTile color="#0a7d5a">
+        <Globe />
+      </IconTile>
+    }
+  />
+  <ListItem
+    title="Notifications"
+    description="On for replies"
+    status="success"
+    href="/settings/notifications"
+    leading={
+      <IconTile variant="soft">
+        <Bell />
+      </IconTile>
+    }
+  />
+</ListGroup>
+```
+
+<ApiReference component="IconTile" />
+
+IconTile 只起装饰作用，屏幕阅读器会跳过它，请在旁边写明它代表什么。
+
+## 长列表（VirtualList）
+
+<Runtimes name="VirtualList" />
+
+<RuntimeTabs component="VirtualList" />
+
+用于几百上千行的列表，页面上只保留可见区域附近的行。它放在 [ScrollArea](/docs/components/layout#scrollarea) 里，可以排成一列或多列，每行的高度由内容决定。上方的图片晚加载、把那一行撑高时，读者正在看的内容不会移动。
+
+<Preview label="一千本日志，每十年一个标题">
+  <VirtualListDemo />
+</Preview>
+
+```tsx
+import { ListItem, ScrollArea, VirtualList } from "@weiui/react";
+
+const episodes = Array.from({ length: 1200 }, (_, at) => ({
+  id: `episode-${at + 1}`,
+  title: `Episode ${at + 1}`,
+}));
+
+<ScrollArea label="Episodes" restoreKey="episodes">
+  <VirtualList
+    label="Episodes"
+    count={episodes.length}
+    getKey={(index) => episodes[index]?.id ?? index}
+    estimateSize={44}
+  >
+    {({ index }) => (
+      <ListItem title={episodes[index]?.title} href={`#${episodes[index]?.id}`} />
+    )}
+  </VirtualList>
+</ScrollArea>
+```
+
+`getKey` 给出每一行的 ID，这样在前面插入的行会被认作新行。不设置时按下标识别，只适合内容固定的列表。`estimateSize` 是一行在测量之前的估计高度，可以是数字，也可以是接收下标和列宽的函数。估计得越准，滚动条越稳定。
+
+### 多列
+
+`lanes={3}` 固定排成三列。设置 `minLaneWidth` 时，放得下几列就排几列，最多 `maxLanes` 列。`gap` 是两列之间的距离，`rowGap` 是两行之间的距离，单位均为像素。新的一行放进最短的一列，之后不再换列。窗口变化使列数改变时，读者看到的那一行仍在顶部。在 AppShell 里，列表会报出每一列的边缘，盖在上面的窗格因此不会把一列切成两半。高度不一的卡片这样排就是瀑布流，例子见[信息流卡片](/docs/components/data-display#feedcard)。晚量到高度的行不会移动正在看的内容；回到顶部附近时，各列重新对齐。`isWide` 指定的行占满所有列，并随其他行一起滚动，适合墙顶的大卡片。
+
+### 标题行
+
+`isHeading` 指定的行占满所有列，它下面的行可见时一直停在顶部。停在顶部时标题行带有页面的底色（浏览器无法判断时始终带有），列表在其他底色上时，请为它设置 `--wui-virtual-list-surface`。
+
+### 跳到某一行
+
+`scrollToKey` 以最少的滚动让一行出现在视图中。加 `{ align: "start" }` 会把它滚到顶部，`"center"` 滚到中间，加 `{ focus: true }` 会把焦点一并移过去。
+
+```tsx
+import { Button, ScrollArea, VirtualList, type VirtualListHandle } from "@weiui/react";
+import { useRef } from "react";
+
+const list = useRef<VirtualListHandle>(null);
+
+<Button onClick={() => list.current?.scrollToKey("episode-600")}>Episode 600</Button>
+<ScrollArea label="Episodes" maxHeight={320}>
+  <VirtualList ref={list} count={1200} getKey={(index) => `episode-${index + 1}`}>
+    {({ index }) => `Episode ${index + 1}`}
+  </VirtualList>
+</ScrollArea>
+```
+
+在 React 和 Vue 中，它在组件的 `ref` 上；在 Svelte 中，它在实例上（`bind:this`）；在 Elements 中，它就在元素上。在 Elements 中，每一行的内容由元素属性（property）`content` 给出：一个接收 `{ index }`、返回节点的函数。
+
+### VirtualList 属性
+
+<ApiReference component="VirtualList" />
+
+### 无障碍
+
+- 它是一个列表，每一行都会说明自己是第几条、共几条，尽管大部分行不在页面上。请用 `label` 命名。
+- 焦点在某一行时，按上下方向键移到前一行或后一行，按左右方向键移到相邻列中最近的一行，按 Page Up 和 Page Down 移动一屏，按 Home 和 End 移到第一行和最后一行，移到第一行时，列表上方的内容也一起露出来。这些键只移动焦点，按 Enter 才会打开。
+- 无论列表滚动多远，焦点所在的行都留在页面上。
+- 无论行在哪一列，屏幕阅读器都按数据的顺序朗读。
+- 没有条目时，请改用 [EmptyState](/docs/components/feedback#emptystate)，不要留一个空列表。
+
+## 信息流卡片（FeedCard）
+
+<Runtimes name="FeedCard" />
+
+<RuntimeTabs component="FeedCard" />
+
+信息流里的一条内容：作者、标题、可折叠的正文、图片或视频、补充信息和操作。按卡片任意处等于按标题，与 [ListItem](/docs/components/data-display#listitem) 相同；插槽里的控件各自响应，左右滑动的用法也一样。
+
+<Preview label="四百条内容排成的瀑布流">
+  <FeedCardDemo />
+</Preview>
+
+```tsx
+import { Avatar, Button, FeedCard, Image } from "@weiui/react";
+
+<FeedCard
+  density="tile"
+  title="The harbour freezes over"
+  href="/entries/12"
+  author="Mara Holt"
+  time="2 hours ago"
+  avatar={<Avatar name="Mara Holt" size="sm" />}
+  text="The first boats are stuck, and the ferry waits outside the breakwater."
+  textLines={3}
+  mediaRatio={3 / 2}
+  media={<Image src="/ice.webp" alt="Boats in the ice" fit="cover" />}
+  facts="128 points"
+  actions={<Button size="sm" variant="ghost">Save</Button>}
+/>
+```
+
+### 三种排法
+
+`row` 是列表里的一行，小图在行尾；`tile` 是瀑布流里的卡片，图在文字上方；`full` 按阅读宽度单条显示，图片放大。`tile` 和 `full` 自带卡片底色，不要再套 Card。三种排法都按自身宽度调整。`row` 排得很密：图宽 72 到 96 像素，可用 `mediaWidth` 改，按钮与补充信息同一行。`plain` 去掉底色和内边距，`headingLevel` 让标题成为真正的标题，用于打开的文章。
+
+### 正文与图片
+
+`textLines` 指定折叠后的行数。正文更长时，按钮出现在最后一行上，不会引起跳动。图片没到之前，`media` 已按 `mediaRatio` 留好位置。两张图平分，三张图第一张较大，四张及以上只显示四张；剩余数量或视频时长写在 `mediaLabel` 里。`flushMedia` 让 `tile` 的图片贴到卡片边缘，`titleRoom` 给标题预留固定行数，让并排的卡片等高。
+
+`cover` 插槽的内容盖住整张卡片，尺寸不变，适合显示“已隐藏”和撤销按钮。
+
+### FeedCard 属性
+
+<ApiReference component="FeedCard" />
+
+## 评论（CommentThread）
+
+<Runtimes name="CommentThread" />
+
+<RuntimeTabs component="CommentThread" />
+
+多层嵌套的评论，层数和条数不限，页面上只保留可见区域附近的内容。它要放在 [ScrollArea](/docs/components/layout#scrollarea) 里。
+
+<Preview label="八十组评论，最深六层">
+  <CommentThreadDemo />
+</Preview>
+
+```tsx
+import { CommentThread, ScrollArea } from "@weiui/react";
+
+<ScrollArea label="Comments" maxHeight={480}>
+  <CommentThread
+    comments={[
+      {
+        id: "1",
+        author: "Mara",
+        text: "It froze in one night.",
+        replies: [{ id: "2", author: "Jon", text: "As it did in 1963.", writer: true }],
+        more: 12,
+      },
+    ]}
+    onLoadMore={(id) => console.log("load the answers to", id)}
+  />
+</ScrollArea>
+```
+
+评论有变化时请传入新数组，同一个对象不会重新读取。`more` 是尚未加载的回复数，由 `onLoadMore` 加载，加载期间把 `loading` 设为 true。`openLevels` 以下的层级先折叠。子内容是函数，按 `comment` 画出正文；`avatar` 和 `actions` 同样可以是函数。
+
+`sorts` 提供排序选项。带 `compare` 的由组件排好每一层，不带的请在 `onSortChange` 里自行排序。ref 上的 `scrollToComment(id)` 会展开折叠的上级并滚到那条评论。`firstReply` 只先显示第一条回复。`branches` 让读者单独看一支，并能返回全部评论。`onAuthor` 接管作者名的点击，`byline` 在名字后放楼层、标签或小按钮。React 中传入的函数保持不变时，只重画有变化的评论。
+
+### CommentThread 属性
+
+<ApiReference component="CommentThread" />
+
+### 无障碍
+
+- 评论旁边的竖线可以折叠这一支；键盘和读屏用户用评论下方的按钮。
+- 焦点在评论区时，按 N 到下一条主评论，按 P 到上一条，方向键逐条移动。
+- 读屏始终会读出回复的是谁；竖线画不下时，屏幕上也会显示。
+
+## 主视觉卡片（HeroCard）
+
+<Runtimes name="HeroCard" />
+
+<RuntimeTabs component="HeroCard" />
+
+页面顶部的大卡片：以图片为底，上面有大标题、简介、进度和最多三个操作。
+
+<Preview label="继续观看">
+  <HeroCardDemo />
+</Preview>
+
+```tsx
+import { Button, HeroCard, Image } from "@weiui/react";
+
+<HeroCard
+  title="Harbour lights"
+  description="The harbour master finds a map."
+  progress={0.4}
+  progressLabel="12 minutes left"
+  picture={<Image src="/harbour.webp" alt="" fit="cover" priority />}
+  actions={<Button size="lg">Continue</Button>}
+/>
+```
+
+字号和留白随卡片自身宽度变化，从手机到大屏都适用。需要完整显示的封面放进 `leading`，再用 `soft` 把背景图虚化成底色。`size="md"` 时高度由文字决定。没有图片时可用 `tint` 设底色。默认内容显示在下方，占满卡片宽度。`md` 的封面在窄卡片里也与文字并排，宽度由 `leadingWidth` 设置。`logo` 用图片代替标题文字，读屏仍读标题。`end` 只在宽卡片的末端显示。`lg` 在矮窗口里也不会超出窗口高度。
+
+### HeroCard 属性
+
+<ApiReference component="HeroCard" />
+
+## 封面卡片（PosterCard）
+
+<Runtimes name="PosterCard" />
+
+<RuntimeTabs component="PosterCard" />
+
+竖版封面，用于游戏、电影或书。图片铺满画框；没有图片或仍在加载时，显示用标题画出的封面，同一个标题的颜色始终相同。
+
+```tsx
+import { Button, Image, PosterCard } from "@weiui/react";
+
+<PosterCard
+  title="Harbour lights"
+  description="Played yesterday"
+  href="/games/12"
+  progress={0.4}
+  badge="New"
+  picture={<Image src="/cover.webp" alt="" fit="cover" />}
+  action={<Button size="sm">Play</Button>}
+/>
+```
+
+按任意处等于按标题。给了 `action` 后，按封面触发这个操作；按钮在鼠标悬停或获得焦点时才显示。`trailing` 放菜单按钮，`titleAt="on"` 把标题放在封面上，`ratio` 改变形状。图片加载失败时不要传 `picture`。
+
+触屏没有悬停，加 `showAction` 让操作按钮一直显示。`controls` 放封面右下角常驻的按钮，`aside` 放在标题行末尾（评分、新标记），子内容是标题下的小字，每个子元素占一行（作者、播出时间、进度）。`stills` 放几张剧照：手指左右滑动，鼠标横移时逐张切换，按下时仍触发封面的操作。`titleRoom` 给标题预留行数，让同一排等高。`read` 让看过的标题变淡，`lift` 让封面在鼠标悬停时微微抬起。
+
+<Preview label="A film, a series and a book">
+  <PosterDemo />
+</Preview>
+
+```tsx
+<PosterCard
+  title="The last boat in"
+  aside="8.1"
+  picture={<Image src="/film.webp" alt="" fit="cover" />}
+  stills={["/film-1.webp", "/film-2.webp"].map((src) => <Image key={src} src={src} alt="" fit="cover" />)}
+  controls={<><Button size="sm">Stills</Button><Button size="sm">Play</Button></>}
+/>
+
+<PosterCard title="A dry rope" titleRoom={2} progress={0.4}>
+  <span>Mara Holt</span>
+  <span>40% read</span>
+</PosterCard>
+```
+
+### PosterCard 属性
+
+<ApiReference component="PosterCard" />
+
+## 封面墙（Shelf）
+
+<Runtimes name="Shelf" />
+
+<RuntimeTabs component="Shelf" />
+
+按宽度自动分列的封面墙，分组可以折叠，页面上只保留可见区域附近的封面。它要放在 [ScrollArea](/docs/components/layout#scrollarea) 里。
+
+<Preview label="三百张封面，分两组">
+  <ShelfDemo />
+</Preview>
+
+```tsx
+import { PosterCard, ScrollArea, Shelf } from "@weiui/react";
+
+<ScrollArea label="Games" maxHeight={560}>
+  <Shelf
+    label="Games"
+    minItemWidth={150}
+    sections={[
+      { id: "browser", items: ["Harbour lights", "Low water"] },
+      { id: "desk", title: "On the desk", collapsible: true, items: ["Ice"] },
+    ]}
+  >
+    {({ id }) => <PosterCard title={id} />}
+  </Shelf>
+</ScrollArea>
+```
+
+分组只列出条目 ID，子内容负责画出其中一个。滚动时，当前分组的标题留在顶部。`folds` 保存折叠状态，可以存下来供下次使用；`scrollToKey(id)` 会先展开折叠的分组。条目有变化时请传入新数组。
+
+一列时，它就是书的目录：几千章也只画可见部分，分卷可以折叠。`current` 所在的分卷会保持展开，打开时那一章位于中间。
+
+```tsx
+import { ListItem, ScrollArea, Shelf } from "@weiui/react";
+
+<ScrollArea label="Contents" maxHeight={480}>
+  <Shelf
+    label="Contents"
+    lanes={1}
+    gap={0}
+    estimateSize={() => 44}
+    current="12"
+    sections={[
+      { id: "one", title: "Part one", collapsible: true, folded: true, items: ["1", "2"] },
+      { id: "two", title: "Part two", collapsible: true, items: ["11", "12"] },
+    ]}
+  >
+    {({ id }) => (
+      <ListItem density="dense" title={`Chapter ${id}`} read={Number(id) < 12} current={id === "12"} />
+    )}
+  </Shelf>
+</ScrollArea>
+```
+
+### Shelf 属性
+
+<ApiReference component="Shelf" />
+
+## 看图（MediaViewer）
+
+<Runtimes name="MediaViewer" />
+
+<RuntimeTabs component="MediaViewer" />
+
+占满窗口的看图界面。通常放在 `size="screen"` 的 [Dialog](/docs/components/overlays#dialog) 里，由它管理焦点；也可以放进任何有高度的容器。
+
+<Preview label="点一张图">
+  <MediaViewerDemo />
+</Preview>
+
+```tsx
+import { Dialog, DialogContent, MediaViewer } from "@weiui/react";
+
+<Dialog defaultOpen>
+  <DialogContent size="screen" swipeable={false} aria-label="Pictures">
+    <MediaViewer
+      items={[
+        { id: "1", src: "/harbour.webp", alt: "The harbour at dawn", ratio: 1.5 },
+        { id: "2", src: "/ice.webp", alt: "Boats in the ice", ratio: 0.8 },
+      ]}
+      onClose={() => console.log("closed")}
+      rail
+    />
+  </DialogContent>
+</Dialog>
+```
+
+双指、双击或滚轮以所在位置为中心放大，放大后用单指移动。未放大时，左右滑动翻页，向下拉关闭。手指移动期间不触发渲染，只改图片的 `transform`。
+
+### 排法
+
+`single` 逐张翻看；`spread` 两页并排，横图单独占一屏，加 `coverAlone` 后封面也单独显示；`strip` 上下相连，直接滚动。`rtl` 从右往左翻。长条的宽度用 `--wui-media-viewer-column` 设置，图间距用 `--wui-media-viewer-row-gap`。`stripSpeed` 让长条每秒移动若干像素，暂停规则与 [PagedText](/docs/components/data-display#pagedtext) 的自动阅读相同，`paused` 也会暂停幻灯片。
+
+`panes` 把 `single` 的一页分成几格按阅读顺序看：`halves` 只分横图的左右两半，`rows` 分上下，`quarters` 分四格。长条可以双指、双击或 Ctrl 加滚轮放宽，手指下的位置不动，宽度倍数是 `scale`。`stripStep={0.5}` 让两侧单击和 Page Down 每次滚半屏。`pages` 显示打开全部图片网格的按钮，网格是否打开由 `overview` 决定。
+
+### 由应用决定的部分
+
+- `preload`：前后各预读几张，0 为不预读。更远的图片会从页面移除。长条按屏计算，0 只加载看得见的。
+- `ambient`：用图片自身的柔和模糊作背景，取 `thumbnail`；`ground` 插槽可以换成自己的小图。
+- `chrome`：图片上方的按钮和文字是否显示，由应用控制；`chromeDelay` 让它们静止若干毫秒后或放大时自动隐藏。`framed` 在大屏上把图片放在上下栏之间。留出的高度按上下栏的实际内容计算，栏里放什么都不会盖住图片。
+- `top`、`bottom`：自己画整条顶栏或底栏，`count` 只换页码，都能拿到 `item`、`index`、`pane`、`panes`。`thumb` 自己画缩略图条里的小图。只有一张时不显示页码。
+- `defaultPlace` 和 `onPlaceChange`：读到哪张、哪一格、长图的几分之几，保存后可原样恢复；ref 上的 `goTo(at, { pane, share })` 直接跳过去。
+- `apart`：在 `spread` 里单独占一屏的图片 ID，后面的重新配对。
+- `stripGap` 是长条的图间距，`getScroller()` 返回滚动的元素。`stripStart`、`stripEnd` 是首尾给上下栏留的空间，用 `framed` 时按栏高自动留。
+- `origin`：打开图片的那个元素，图片从它展开，关闭时缩回去。
+- 子内容：按 `item` 和 `index` 自己画图。`overlay` 正好盖在图片上（例如译文），`caption` 和 `actions` 显示在所有图片之上。
+- `onTap`：单击回调，参数是横向和纵向的比例，返回 `true` 表示自行处理。`tapSides` 让左右两侧单击翻页。加 `quickTap` 后单击立即生效，连点算两次单击，不再放大，适合靠点击连续翻页。`onLargeChange` 告知图片是否放大。
+- `onPastEnd`：翻过首尾时调用，可用来换章节。
+
+### MediaViewer 属性
+
+<ApiReference component="MediaViewer" />
+
+### 无障碍
+
+- 左右方向键翻页，Home 和 End 到首尾，加减键缩放，0 复原，Esc 先取消放大再关闭。放大后方向键移动图片。
+- 进度条只占一个 Tab 停留点，可到达任意一张；缩略图条供鼠标和触屏使用。
+- 页码变化时会读出。请给每张图写 `alt`。
+- 系统设为减少动态效果时没有滑动动画。
+
+## 长文阅读（PagedText）
+
+<Runtimes name="PagedText" />
+
+<RuntimeTabs component="PagedText" />
+
+用来读长文的组件，一次读一章，可以单页、双页并排或上下滚动。外层要有高度。
+
+<Preview label="十二章，可划线、可换字号">
+  <PagedTextDemo />
+</Preview>
+
+```tsx
+import { PagedText } from "@weiui/react";
+
+<div style={{ height: 480 }}>
+  <PagedText
+    label="Harbour lights"
+    chapters={[
+      {
+        id: "1",
+        title: "Fog",
+        blocks: [
+          { id: "1-1", text: "It froze in one night." },
+          { id: "1-2", kind: "picture", src: "/ice.webp", alt: "Boats in the ice", ratio: 1.5 },
+        ],
+      },
+      { id: "2", title: "Ice" },
+    ]}
+    onNeed={(chapter) => console.log("load", chapter)}
+    onPlaceChange={(place) => console.log("keep", place)}
+  />
+</div>
+```
+
+每章由浏览器按视图高度分栏排版，换任何字体、字号或行高，分页都准确。翻页只移动这一排，不触发渲染。前后两章会提前排好；还没有 `blocks` 的章节通过 `onNeed` 请求。
+
+### 阅读位置
+
+位置由章节、段落和段内第几个字组成，与字号无关。读者停下时 `onPlaceChange` 给出位置，保存后下次用 `defaultPlace` 传回即可。`onProgress` 给出页码、本章读到的比例和剩余字数。ref 上有 `goTo(place)`、`goToShare(chapter, share)` 和 `turn(1)`。`onPlaceChange` 的第二个参数说明原因：`hand`（读者翻动）、`auto`（自动阅读）、`voice`（跟随朗读）、`goTo`（程序跳转）、`layout`（只是字号或尺寸变了），通常只需保存前两种。滚动时位置取视图顶端那一行，用 `line` 可以改到更低处，例如 `0.33`。
+
+### 自动阅读
+
+`pace`（每分钟字数）让正文自己往下走：滚动时匀速移动，分页时按每页字数翻页。`speed` 改用每秒像素。手指按住、选中文字、打开菜单或切到后台时会暂停，结束后继续；自己滚动或按键后等 1.2 秒再走。`paused` 由应用控制暂停。它会跨章，到全书末尾停下并调用 `onPastEnd(1)`。系统设为减少动态效果时改为按屏翻动。
+
+### 划线、搜索与朗读
+
+`marks`、`hits` 和 `spoken` 都是段落中的一截（`chapter`、`block`、`from`、`to`）。它们画在文字上而不改动正文，浏览器支持高亮接口时直接使用。页面会跟随 `spoken` 翻动，读者手动翻页后的四秒内除外。`selection` 插槽放选中文字后的操作，能拿到 `text` 和可以直接用作划线的 `spans`。`onPress` 给出点到的那个字的位置，返回 `true` 就不再翻页，可用来从这里开始朗读。划线的 `title` 在鼠标停留时显示。`onPress` 和 `onMiddle` 还会给出点在视图的什么位置（`x`、`y`，0 到 1）以及用的是鼠标、手指还是笔（`pointer`）。
+
+### 排版
+
+`fontSize`、`lineHeight`、`fontFamily`、`measure`（每行字数）和 `margin` 决定版面，颜色取自主题。中文章节默认段首缩进两字，可用 `indent` 修改。请设置 `lang`，断行规则依赖它。`tapZones="forward"` 让左右两侧都往后翻，便于单手阅读。子内容可以自己画段落文字（链接、注释），但文字必须与 `text` 一致，否则位置和划线会错开。`fontFamily` 也可写 `sans` 或 `serif`，使用主题字体。章名要朗读、划线或分两种字号时，把它写成第一个 `kind: "title"` 的段落。图片没有 `ratio` 时，加载后会自己得知比例，正在读的那行不动。
+
+### PagedText 属性
+
+<ApiReference component="PagedText" />
+
+### 无障碍
+
+- 焦点在正文时，左右方向键、Page Up、Page Down 和空格翻页，Home 和 End 到本章首尾。
+- 读屏会连续读完整章，不受当前页限制。用 Tab 键到达链接时，会翻到它所在的页。
+- 系统设为减少动态效果时，直接换页。
+
+## 阅读进度（ReaderProgress）
+
+<Runtimes name="ReaderProgress" />
+
+<RuntimeTabs component="ReaderProgress" />
+
+阅读界面最底下的一行：章节、剩余时间、进度百分比，以及代表全文的细线。给了 `onSeek` 就能拖动，拖动时用 `formatValue` 说明会到哪里，松手才跳转。`quiet` 只留细线。拖动过程中调用 `onPull`，松手时参数为空。`step` 是最小移动量，章节很多时调小。
+
+```tsx
+import { ReaderProgress } from "@weiui/react";
+
+<ReaderProgress
+  value={0.42}
+  chapter="Chapter 12"
+  remaining="8 minutes left in this chapter"
+  formatValue={(value) => `Chapter ${Math.floor(value * 30) + 1}`}
+  onSeek={(value) => console.log("go to", value)}
+/>
+```
+
+### ReaderProgress 属性
+
+<ApiReference component="ReaderProgress" />
+
 ## 使用场景
 
 | 需求                                 | 使用                              |
@@ -250,7 +1109,110 @@ Skeleton 适合数据加载期间，先用矩形、文字行和圆形占位，�
 | 显示计数、状态或分类    | **Badge**                        |
 | 标识一个人或实体          | **Avatar**（或 **AvatarGroup**）  |
 | 提示内容正在加载         | **Skeleton**                     |
+| 显示可能很慢或加载失败的图片 | **Image**                        |
+| 逐条排列内容 | **List** 配合 **ListItem** |
+| 逐条排列几百条以上的内容 | **ScrollArea** 里的 **VirtualList** |
+| 给服务或设置项一个图标标识 | **IconTile** |
+| 把几项设置或账号归成一组 | **ListGroup** 配合 **ListItem** |
 | 短暂的前景提醒         | 见[反馈](/docs/components/feedback) → Alert |
 | 带操作、可移除的小标签      | 见 [Chip](/docs/components/toast-chip-progress#chip) |
 
 项目列表或信息流需要以视觉单元分组时，使用 Card。页面结构中的普通分节建议直接使用带标题的语义化 `<section>`。
+
+## 播放条（MediaBar）
+
+<Runtimes name="MediaBar" />
+
+<RuntimeTabs component="MediaBar" />
+
+正在播放的内容，收成一条：封面、名称、进度和几个按钮。按下打开播放器（`onOpen`），横向滑动请求 `onPrevious` 或 `onNext`，放在 AppShellDock 里还能上滑打开。只在开始、停止或跳转时给出 `position` 和 `rate`，之后它自己走，期间不重新渲染。
+
+<Preview label="播放器">
+  <PlayerDemo />
+</Preview>
+
+```tsx
+import { Button, MediaBar } from "@weiui/react";
+
+<MediaBar title="Low water" description="The Lamps" position={30} duration={180} rate={1} showTime onOpen={() => {}} onNext={() => {}}>
+  <Button variant="ghost">Pause</Button>
+</MediaBar>
+```
+
+电脑上把主要按钮放进 `middle`，始终居中；`aside` 紧挨标题，适合放收藏按钮；`coverSize` 放大封面。进度线到按钮前为止，有 `middle` 时贯穿整条；鼠标停在线上会显示时间。换播另一首时换 `trackKey`：只重新对时，按钮的焦点不丢。`formatValueText` 给读屏软件用文字说出时间。
+
+<ApiReference component="MediaBar" />
+
+## 歌词（Lyrics）
+
+<Runtimes name="Lyrics" />
+
+<RuntimeTabs component="Lyrics" />
+
+歌词。唱到的一行保持在视线处，读者滚动后停止跟随，并给出返回按钮；按某一行就跳到那里。每行可带 `translation` 和逐词时间 `words`；没有时间的歌词只是静静显示。
+
+```tsx
+import { Lyrics } from "@weiui/react";
+
+<Lyrics
+  lines={[
+    { text: "Low water", at: 0, translation: "潮水退去" },
+    { text: "Only the lamps", at: 4, words: [{ text: "Only ", at: 4 }, { text: "the lamps", at: 5 }] },
+  ]}
+  position={30}
+  rate={1}
+  onSeek={(seconds) => console.log(seconds)}
+/>
+```
+
+`foundLine` 把找到的那一行带到视线处并标出，有没有时间都可以用。`onEyeLineChange` 告诉你读者把哪一行滚到了视线处（该行会标亮），用来“从这里播放”。只有 `position` 或 `rate` 变化才重新对时，译文和 `offset` 可以随时更新；换歌时换 `trackKey`。句柄上的 `resume()` 回到正在唱的那一行。它填满给它的空间，放在 `fit-content` 宽的列里宽度会是 0。
+
+<ApiReference component="Lyrics" />
+
+## 播放标记（PlayingMark）
+
+<Runtimes name="PlayingMark" />
+
+<RuntimeTabs component="PlayingMark" />
+
+三条跳动的竖线，标在正在播放的封面或条目上。
+
+```tsx
+import { ListItem, PlayingMark } from "@weiui/react";
+
+<ListItem title="Low water" current trailing={<PlayingMark />} />
+```
+
+<ApiReference component="PlayingMark" />
+
+## 折线小图（Sparkline）
+
+<Runtimes name="Sparkline" />
+
+<RuntimeTabs component="Sparkline" />
+
+一组随时间变化的数值，画成一条小折线，服务器即可画出。`interactive` 后可用按压、鼠标或方向键逐点读数；`target` 是一条虚线，监听 `onTargetChange` 后可拖动或用键盘移动。需要坐标轴、图例或多组数据时用 Chart。
+
+<Preview label="Sparkline">
+  <SparklineDemo />
+</Preview>
+
+```tsx
+import { Sparkline } from "@weiui/react";
+
+<Sparkline
+  label="Price this year"
+  values={[79, 74, 69, 59, 64]}
+  labels={["Jan", "Feb", "Mar", "Apr", "May"]}
+  shape="step"
+  height={160}
+  filled
+  interactive
+  target={55}
+  onTargetChange={(price) => console.log(price)}
+/>
+```
+
+`markLowest` 圈出最低值。拖动目标线时会停在 `targetSnap` 给的值上，`targetLabel` 写明它是什么，`floor` 在线下留出空间。`bare` 只画线，两侧不留边，适合叠在视频进度条上。
+
+<ApiReference component="Sparkline" />

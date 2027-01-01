@@ -25,7 +25,8 @@ on:
 permissions:
   contents: read
 
-concurrency: publish-${{ github.ref }}
+# One group per pull request or CI run. A shared group on main would drop a waiting release.
+concurrency: publish-${{ github.event.workflow_run.id || github.ref }}
 
 jobs:
   preflight:
@@ -101,76 +102,117 @@ jobs:
       actions: write
     uses: ./.github/workflows/stop-on-failure.yml
 
-  version:
-    name: Create or update release pull request
+  candidate:
+    name: Find what this main revision has to release
     if: >-
       github.event_name == 'workflow_run' &&
       github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_branch == 'main' &&
       github.event.workflow_run.head_repository.full_name == github.repository &&
-      github.event.workflow_run.head_sha == github.sha &&
       github.event.workflow_run.conclusion == 'success' &&
       github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       actions: read
-      contents: write
-      pull-requests: write
+      contents: read
     outputs:
-      has-changesets: ${{ steps.changesets.outputs.has-changesets }}
-      version-changed: ${{ steps.version.outputs.changed }}
+      version: ${{ steps.status.outputs.version }}
+      changesets: ${{ steps.status.outputs.changesets }}
+      publish: ${{ steps.status.outputs.publish }}
+      newest: ${{ steps.checks.outputs.newest }}
+    env:
+      # The revision CI passed. GITHUB_SHA is main's newest commit when this run started.
+      REVISION: ${{ github.event.workflow_run.head_sha }}
     steps:
-      - name: Require the same main revision to pass deployment and any CSS checks
-        timeout-minutes: 30
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.REVISION }}
+          persist-credentials: false
+
+      # Pending changesets go to the release pull request. Without any, the version in the tree is
+      # final, and it is due as long as npm lacks one of its packages, whichever commit set it.
+      - name: Look for pending changesets and compare the version with npm
+        id: status
+        run: |
+          set -euo pipefail
+          version=$(jq -er .version packages/ui/package.json)
+          # The files Changesets reads. Prerelease changesets already released are in .changeset/pre.
+          pending=$(find .changeset -maxdepth 1 -name '*.md' ! -name '.*' ! -iname README.md \
+            ! -name AGENTS.md ! -name CLAUDE.md ! -name GEMINI.md)
+          changesets=false
+          publish=false
+          if [[ -n "$pending" ]] ||
+            { [[ -f .changeset/pre.json ]] && jq -e '.mode == "exit"' .changeset/pre.json >/dev/null; }; then
+            changesets=true
+          else
+            for name in @wx-dev/ui @wx-dev/ui-cli @wx-dev/ui-mcp; do
+              code=$(curl -sS --retry 3 --max-time 20 -o /dev/null -w '%{http_code}' \
+                "https://registry.npmjs.org/$name/$version")
+              case "$code" in
+                200) ;;
+                404) publish=true ;;
+                *) echo "::error::npm returned HTTP $code for $name@$version"; exit 1 ;;
+              esac
+            done
+          fi
+          {
+            echo "version=$version"
+            echo "changesets=$changesets"
+            echo "publish=$publish"
+          } >> "$GITHUB_OUTPUT"
+          echo "$REVISION: version $version, pending changesets: $changesets, publish: $publish" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Require deployment and any CSS checks to pass
+        id: checks
+        if: steps.status.outputs.changesets == 'true' || steps.status.outputs.publish == 'true'
+        timeout-minutes: 60
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           repo="repos/$GITHUB_REPOSITORY"
+          # A newer push to main cancels these runs. The first later run that was not cancelled
+          # contains this revision and stands in for it.
+          result() {
+            gh api -X GET "$repo/actions/workflows/$1/runs" -f branch=main -f event=push -F per_page=100 |
+              jq -r --arg sha "$REVISION" '
+                .workflow_runs as $runs |
+                ([$runs[] | select(.head_sha == $sha)] | max_by(.run_number)) as $own |
+                if $own == null then "missing" else
+                  ([$runs[] | select(.run_number >= $own.run_number and .conclusion != "cancelled")] |
+                    min_by(.run_number)) as $run |
+                  if $run == null then "cancelled"
+                  elif $run.status != "completed" then "waiting"
+                  else $run.conclusion end
+                end'
+          }
           while true; do
-            [[ "$(gh api "$repo/commits/main" --jq .sha)" == "$GITHUB_SHA" ]]
-            peers=$(gh api -X GET "$repo/actions/runs" -f branch=main -f event=push \
-              -f head_sha="$GITHUB_SHA" -F per_page=100 --jq '
-                [.workflow_runs[] | select(.path == ".github/workflows/deploy.yml" or
-                  .path == ".github/workflows/css-foundation.yml")]')
-            jq -e 'any(.[]; .path == ".github/workflows/deploy.yml") and
-              all(.[]; .status != "completed" or .conclusion == "success")' <<< "$peers" >/dev/null || {
-              echo "::error::Missing deployment or unsuccessful check on main. Release stopped."
-              exit 1
-            }
-            if jq -e 'all(.[]; .conclusion == "success")' <<< "$peers" >/dev/null; then break; fi
-            sleep 30
+            deployment=$(result deploy.yml)
+            css=$(result css-foundation.yml)
+            # CSS Foundation only starts when a push touches its paths.
+            case "$deployment/$css" in
+              success/success | success/missing) break ;;
+              success/waiting | waiting/waiting | waiting/success | waiting/missing) sleep 30 ;;
+              *) echo "::error::Release stopped. Deployment: $deployment, CSS Foundation: $css"; exit 1 ;;
+            esac
           done
+          main=$(gh api "$repo/commits/main" --jq .sha)
+          if [[ "$main" == "$REVISION" ]]; then echo "newest=true" >> "$GITHUB_OUTPUT"; fi
+
+  version:
+    name: Create or update release pull request
+    needs: candidate
+    # The pull request is built on main's newest commit. If main moved on, its own run does this.
+    if: needs.candidate.outputs.changesets == 'true' && needs.candidate.outputs.newest == 'true'
+    concurrency: release-pull-request
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          fetch-depth: 2
-
-      - name: Detect a version change relative to main's first parent
-        id: version
-        run: |
-          set -euo pipefail
-          after=$(jq -er .version packages/ui/package.json)
-          parent=$(git rev-parse --verify HEAD^1)
-          # The 0.2.0 root never published. Only its direct, narrowly scoped
-          # follow-up may finish that release without a second version bump.
-          if [[ "$parent" == a7594a9756753f7a942f215af2d3d8e7b47322d5 && "$after" == 0.2.0 ]] &&
-            git diff --quiet "$parent" HEAD -- . ':(exclude).github/workflows/publish.yml' \
-              ':(exclude)packages/browser-tests/src/page/driver.ts' \
-              ':(exclude)packages/css/src/elements/menu.css' ':(exclude)packages/ui/CHANGELOG.md' &&
-            ! git diff --quiet "$parent" HEAD -- packages/browser-tests/src/page/driver.ts; then
-            echo "changed=true" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          manifest=$(git ls-tree --name-only "$parent" -- packages/ui/package.json)
-          if [[ -z "$manifest" ]]; then
-            echo "First public assembly ($after). Publish the verified main archives manually." >> "$GITHUB_STEP_SUMMARY"
-            echo "changed=false" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          before=$(git show "$parent:$manifest" | jq -er .version)
-          if [[ "$before" != "$after" ]]; then
-            echo "changed=true" >> "$GITHUB_OUTPUT"
-          fi
 
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
@@ -183,7 +225,6 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Create or update the release pull request
-        id: changesets
         uses: changesets/action@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
         with:
           version-script: pnpm run version
@@ -192,16 +233,21 @@ jobs:
 
   release:
     name: Publish verified archives to npm and GitHub
-    needs: version
-    if: needs.version.outputs.version-changed == 'true' && needs.version.outputs.has-changesets == 'false'
+    needs: candidate
+    if: needs.candidate.outputs.publish == 'true'
+    # Two revisions can carry the same unpublished version. One at a time: the second finds it done.
+    concurrency: release-${{ needs.candidate.outputs.version }}
     runs-on: ubuntu-latest
     permissions:
       actions: read
       contents: write
       id-token: write
+    env:
+      REVISION: ${{ github.event.workflow_run.head_sha }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ env.REVISION }}
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
@@ -213,22 +259,23 @@ jobs:
           github-token: ${{ github.token }}
           name: verified-npm
           path: packages/ui/dist/tarballs
-      - name: Require the verified main revision and package version
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: Require the three packages at the revision's version
         run: |
           set -euo pipefail
-          [[ "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" == "$GITHUB_SHA" ]]
           version=$(jq -er .version packages/ui/package.json)
           jq -e --arg v "$version" '
             (map(.name) | sort) == ["@wx-dev/ui","@wx-dev/ui-cli","@wx-dev/ui-mcp"]
             and all(.[]; .version == $v)
           ' packages/ui/dist/tarballs/index.json
       - name: Publish the exact archives from CI with npm trusted publishing
+        id: publish
         env:
           NPM_CONFIG_PROVENANCE: true
         run: node scripts/publish-assembled.mjs
+      # Nothing uploaded on a first attempt means another revision released this version while this
+      # job waited. A rerun of a failed job still has to finish its own GitHub Release.
       - name: Verify registry integrity and publish the GitHub Release
+        if: steps.publish.outputs.uploaded != '0' || github.run_attempt > 1
         env:
           GH_TOKEN: ${{ github.token }}
-        run: node scripts/github-release.mjs
+        run: node scripts/github-release.mjs "$REVISION"

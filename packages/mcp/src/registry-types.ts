@@ -52,7 +52,7 @@ export interface RegistryComponentSchema {
   subpathImport: string | null;
   /** Workspace dependencies the component pulls in. */
   dependencies: string[];
-  /** React props not in Core or whose type or required status differs from Core. */
+  /** Every React prop the component declares. */
   props: RegistryPropSchema[];
   /** Names of compound sub-components that live alongside. */
   compound: string[];

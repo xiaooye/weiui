@@ -1,6 +1,6 @@
 import type { WeiEventHandler } from "@weiui/core";
 import { cloneElement, forwardRef, isValidElement, type ReactNode, type Ref, useMemo } from "react";
-import { composeHandlers, type Handler } from "./dom-props";
+import { composeHandlers, contextDefaults, type Handler } from "./dom-props";
 import { mergeRefs } from "./merge-refs";
 
 export interface SlotProps {
@@ -42,6 +42,19 @@ export const Slot = forwardRef<HTMLElement, SlotProps>(({ children, ...slotProps
       merged[name] = [...new Set(`${value} ${own}`.split(/\s+/).filter(Boolean))].join(" ");
     } else {
       merged[name] = value;
+    }
+  }
+  const handler = merged.onContextMenu as Handler | undefined;
+  if (handler && typeof child.type !== "string") {
+    const defaults = contextDefaults.get(slotProps.onContextMenu as Handler);
+    if (defaults) {
+      // Give each cloned child its own key, even when the slot's handler was not composed.
+      const forward: Handler = (event) => handler(event);
+      merged.onContextMenu = forward;
+      contextDefaults.set(
+        forward,
+        defaults.filter(([name]) => child.props[name] === undefined),
+      );
     }
   }
   return cloneElement(child, { ...merged, ref: setRef });

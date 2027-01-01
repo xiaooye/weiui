@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/speed-dial.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 427103e3c9edbbe7 -->
+<!-- @generated 62f0b688ac3e632c -->
 <!--
 @component
 The menu of actions, shown while the dial is open; the dial renders it.
@@ -21,7 +21,12 @@ SpeedDialMenuItems.set(items);
 useOverlayLayer(
   () => root.controller.isOpen(),
   () => menuElement,
-  () => ({ anchor: root.triggerElement, side: speedDialMenuSide(root.direction), align: "center" }),
+  () => ({
+    anchor: root.triggerElement,
+    side: speedDialMenuSide(root.direction),
+    align: "center",
+    onDismiss: () => root.controller.close(),
+  }),
   showOverlay,
 );
 whileOn(

@@ -3,6 +3,7 @@
  * actions. The current page's link says so.
  */
 import { blueprint, ifElse, none, prop } from "../format";
+import { paddingClass, paddingProp } from "./shared";
 
 export const appBar = blueprint({
   name: "AppBar",
@@ -10,8 +11,9 @@ export const appBar = blueprint({
     AppBar: {
       childrenDescription: "Brand, navigation and action parts of the application bar.",
       tag: "header",
-      class: ["wui-app-bar"],
+      class: ["wui-app-bar", paddingClass],
       props: {
+        ...paddingProp,
         position: {
           type: { oneOf: ["static", "sticky", "fixed"] },
           default: "sticky",

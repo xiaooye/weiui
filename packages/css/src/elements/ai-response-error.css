@@ -7,7 +7,7 @@
     align-items: center;
     gap: var(--wui-spacing-2) var(--wui-spacing-3);
     padding: var(--wui-spacing-3);
-    border: var(--wui-shape-border-width-thin) solid var(--wui-color-danger);
+    border: var(--wui-shape-border-width-thin) solid var(--wui-color-destructive);
     border-inline-start-width: 4px;
     border-radius: var(--wui-shape-radius-md);
     background: var(--wui-color-card);

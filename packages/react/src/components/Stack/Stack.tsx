@@ -1,8 +1,21 @@
 // Generated from packages/core/src/blueprint/components/stack.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated c245446e8f656ea6
+// @generated 47f7ed607ae28e00
 "use client";
-import { semanticPart } from "@weiui/core";
-import { type ComponentPropsWithoutRef, forwardRef, type ReactNode } from "react";
+import {
+  atGap,
+  atInset,
+  atSizes,
+  atValue,
+  type SpacingInset,
+  type StackAt,
+  semanticPart,
+} from "@weiui/core";
+import {
+  type ComponentPropsWithoutRef,
+  type CSSProperties,
+  forwardRef,
+  type ReactNode,
+} from "react";
 import { Slot } from "../../headless/utils/slot";
 import { cn } from "../../utils/cn";
 
@@ -13,13 +26,17 @@ export interface StackProps
     | "alignContent"
     | "alignItems"
     | "asChild"
+    | "at"
     | "children"
     | "columnGap"
     | "direction"
     | "gap"
     | "inline"
     | "justifyContent"
+    | "paddingBlock"
+    | "paddingInline"
     | "rowGap"
+    | "tone"
     | "wrap"
   > {
   /**
@@ -46,6 +63,16 @@ export interface StackProps
    * `gap` for the columns.
    */
   columnGap?: 0 | 0.5 | 1 | 1.5 | 2 | 2.5 | 3 | 3.5 | 4 | 5 | 6 | 8 | 10 | 12 | 16 | 20 | 24;
+  /**
+   * The room between its edges and its items, CSS `padding-inline`: a step of the spacing scale for
+   * both sides, or two for its start and its end (`[5, 2.5]`; as an attribute, `"5 2.5"`).
+   */
+  paddingInline?: SpacingInset;
+  /**
+   * The room between its edges and its items, CSS `padding-block`: a step of the spacing scale for
+   * both sides, or two for its top and its bottom (`[5, 2.5]`; as an attribute, `"5 2.5"`).
+   */
+  paddingBlock?: SpacingInset;
   /**
    * How the free space on the main axis is shared out, CSS `justify-content`. Unset: `normal`
    * (packed at the start).
@@ -93,10 +120,20 @@ export interface StackProps
     | "space-around"
     | "space-evenly";
   /**
+   * Its props by the size of the room it stands in (the shell's content or pane, a dialog, a
+   * drawer, or `data-wui-room`; the window outside them): `xs` from 400px, `sm` 640, `md` 768, `lg`
+   * 1024, `xl` 1280, `2xl` 1536, `3xl` 2048. A size applies from its width up; what it leaves unset
+   * comes from the next smaller one, then from the component's own props. It may set `direction`,
+   * `wrap`, the gaps, the paddings, `alignItems` and `justifyContent`.
+   */
+  at?: StackAt;
+  /**
    * Whether it lays out inline with the text around it, CSS `display: inline-flex`, rather than as
    * a block (`display: flex`).
    */
   inline?: boolean;
+  /** `dark` has what it holds in the dark theme, whatever the page's: controls over a picture. */
+  tone?: "dark";
   /** Items arranged using the stack's direction and spacing. */
   children?: ReactNode;
   /**
@@ -115,20 +152,34 @@ export const Stack = /* @__PURE__ */ Object.assign(
       gap,
       rowGap,
       columnGap,
+      paddingInline,
+      paddingBlock,
       justifyContent,
       alignItems,
       alignContent,
+      at,
       inline = false,
+      tone,
       asChild = false,
       children,
       className,
+      style,
       ...rest
     },
     ref,
   ) {
+    const paddingInlineStyle = atInset(at, "paddingInline", paddingInline);
+    const paddingBlockStyle = atInset(at, "paddingBlock", paddingBlock);
+    const rowGapStyle = atGap(at, "rowGap", rowGap, gap);
+    const columnGapStyle = atGap(at, "columnGap", columnGap, gap);
+    const flexDirectionStyle = atValue(at, "direction", direction, "column");
+    const flexWrapStyle = atValue(at, "wrap", wrap, "nowrap");
+    const alignItemsStyle = atValue(at, "alignItems", alignItems, "normal");
+    const justifyContentStyle = atValue(at, "justifyContent", justifyContent, "normal");
     const elementProps = {
       ...semanticPart("stack", "root"),
       ...rest,
+      "data-at": atSizes(at),
       "data-direction": direction,
       "data-wrap": wrap,
       "data-gap": gap,
@@ -138,7 +189,22 @@ export const Stack = /* @__PURE__ */ Object.assign(
       "data-align-items": alignItems,
       "data-align-content": alignContent,
       "data-inline": inline ? "" : undefined,
-      className: cn("wui-stack", className),
+      style: {
+        ...style,
+        ...(paddingInlineStyle === undefined ? {} : { paddingInline: paddingInlineStyle }),
+        ...(paddingBlockStyle === undefined ? {} : { paddingBlock: paddingBlockStyle }),
+        ...(rowGapStyle === undefined ? {} : { rowGap: rowGapStyle }),
+        ...(columnGapStyle === undefined ? {} : { columnGap: columnGapStyle }),
+        ...(flexDirectionStyle === undefined
+          ? {}
+          : { flexDirection: flexDirectionStyle as CSSProperties["flexDirection"] }),
+        ...(flexWrapStyle === undefined
+          ? {}
+          : { flexWrap: flexWrapStyle as CSSProperties["flexWrap"] }),
+        ...(alignItemsStyle === undefined ? {} : { alignItems: alignItemsStyle }),
+        ...(justifyContentStyle === undefined ? {} : { justifyContent: justifyContentStyle }),
+      },
+      className: cn("wui-stack", tone === "dark" && "dark", className),
     } as const;
     return asChild ? (
       <Slot ref={ref} {...elementProps}>

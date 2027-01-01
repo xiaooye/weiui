@@ -38,7 +38,7 @@
   }
 
   [data-wui-component="usage-meter"][data-part="root"][data-level="critical"] [data-part="bar"] {
-    background: var(--wui-color-danger);
+    background: var(--wui-color-destructive);
   }
 
   /* The level in words, beside the bar: color is never its only sign. */

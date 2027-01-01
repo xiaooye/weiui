@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/breadcrumb.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated a0ff5298c3babd91
+// @generated 3911701f9a2c4f4c
 "use client";
 import {
   breadcrumbStrings as breadcrumbDefaults,
@@ -65,9 +65,11 @@ export const Breadcrumb = /* @__PURE__ */ Object.assign(
 
 /** A page of the trail: a link to it, or, for the current page, its name. */
 export interface BreadcrumbItemProps
-  extends Omit<ComponentPropsWithoutRef<"li">, "active" | "children"> {
+  extends Omit<ComponentPropsWithoutRef<"li">, "active" | "children" | "lines"> {
   /** Whether it is the current page. */
   active?: boolean;
+  /** `1`: its label stays on one line, and ends in an ellipsis where there is no room for it. */
+  lines?: 1;
   /** Link or label for a location in the navigation trail. */
   children?: ReactNode;
 }
@@ -75,7 +77,7 @@ export interface BreadcrumbItemProps
 /** A page of the trail: a link to it, or, for the current page, its name. */
 export const BreadcrumbItem = /* @__PURE__ */ Object.assign(
   /* @__PURE__ */ forwardRef<HTMLLIElement, BreadcrumbItemProps>(function BreadcrumbItem(
-    { active = false, children, className, ...rest },
+    { active = false, lines, children, className, ...rest },
     ref,
   ) {
     const breadcrumb = useContext(BreadcrumbContext);
@@ -89,7 +91,7 @@ export const BreadcrumbItem = /* @__PURE__ */ Object.assign(
             ref={setRef}
             {...rest}
             aria-current={active ? "page" : undefined}
-            className={cn("wui-breadcrumb__item", className)}
+            className={cn("wui-breadcrumb__item", lines != null && "wui-truncate", className)}
           >
             {children}
           </li>

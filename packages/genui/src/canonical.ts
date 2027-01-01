@@ -41,6 +41,10 @@ function nodeInput(node: GenNode): GenNodeInput {
   if (node.error !== undefined) out.error = node.error as JsonValue;
   if (node.live !== undefined) out.live = node.live;
   if (node.layout !== undefined) out.layout = JSON.parse(JSON.stringify(node.layout)) as JsonObject;
+  for (const field of ["at", "show", "motion"] as const) {
+    if (node[field] !== undefined)
+      out[field] = JSON.parse(JSON.stringify(node[field])) as JsonObject;
+  }
   const children =
     typeof node.children === "string"
       ? node.children

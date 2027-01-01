@@ -1,5 +1,6 @@
 // Generated from packages/core/src/blueprint/components/grid.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file.
-// @generated 7daf7fa1f5515a68
+// @generated 35cfd25f881c48df
+import type { GridAt, SpacingInset } from "@weiui/core";
 import type { Snippet } from "svelte";
 import type { SvelteHTMLElements } from "svelte/elements";
 
@@ -19,10 +20,13 @@ export interface GridProps
     | "gap"
     | "rowGap"
     | "columnGap"
+    | "paddingInline"
+    | "paddingBlock"
     | "justifyItems"
     | "alignItems"
     | "justifyContent"
     | "alignContent"
+    | "at"
     | "inline"
     | "child"
   > {
@@ -87,6 +91,16 @@ export interface GridProps
    */
   columnGap?: 0 | 0.5 | 1 | 1.5 | 2 | 2.5 | 3 | 3.5 | 4 | 5 | 6 | 8 | 10 | 12 | 16 | 20 | 24;
   /**
+   * The room between its edges and its items, CSS `padding-inline`: a step of the spacing scale
+   * for both sides, or two for its start and its end (`[5, 2.5]`; as an attribute, `"5 2.5"`).
+   */
+  paddingInline?: SpacingInset;
+  /**
+   * The room between its edges and its items, CSS `padding-block`: a step of the spacing scale
+   * for both sides, or two for its top and its bottom (`[5, 2.5]`; as an attribute, `"5 2.5"`).
+   */
+  paddingBlock?: SpacingInset;
+  /**
    * Where each item sits in its area along the inline axis (a row), CSS `justify-items`; a
    * `GridItem`'s `justifySelf` overrides it. `start` / `end` follow the writing direction. Unset:
    * `normal` (stretched).
@@ -144,6 +158,15 @@ export interface GridProps
     | "space-between"
     | "space-around"
     | "space-evenly";
+  /**
+   * Its props by the size of the room it stands in (the shell's content or pane, a dialog, a
+   * drawer, or `data-wui-room`; the window outside them): `xs` from 400px, `sm` 640, `md` 768,
+   * `lg` 1024, `xl` 1280, `2xl` 1536, `3xl` 2048. A size applies from its width up; what it
+   * leaves unset comes from the next smaller one, then from the component's own props. It may set
+   * the columns and their template, `templateRows`, the gaps, the paddings, `justifyItems`,
+   * `alignItems` and `justifyContent`.
+   */
+  at?: GridAt;
   /**
    * Whether it lays out inline with the text around it, CSS `display: inline-grid`, rather than
    * as a block (`display: grid`).

@@ -60,10 +60,18 @@ export const extendedCatalogData: CatalogData = {
       kind: "part",
       description: "The window: its Dialog.title, then anything.",
       props: {
+        padding: {
+          type: {
+            type: "string",
+            enum: ["none"],
+          },
+          description: "`none`: it has no padding of its own, for content that brings its own.",
+          source: "runtime",
+        },
         size: {
           type: {
             type: "string",
-            enum: ["sm", "lg", "md", "full"],
+            enum: ["sm", "md", "lg", "full"],
           },
           source: "runtime",
         },
@@ -139,6 +147,47 @@ export const extendedCatalogData: CatalogData = {
           description: "Give an accessor when the owner can change it.",
           source: "spec",
         },
+        wide: {
+          type: {
+            type: "string",
+            enum: ["left", "right", "top", "bottom", "start", "end", "center", "anchor"],
+          },
+          description:
+            'Where it stands instead while the window is wide: `"end"`, a sheet along the side, or `"center"`, a dialog.',
+          source: "spec",
+        },
+        anchorSide: {
+          type: {
+            type: "string",
+            enum: ["top", "bottom", "start", "end"],
+          },
+          description: "The side of it a drawer that stands by something is on.",
+          source: "spec",
+        },
+        anchorAlign: {
+          type: {
+            type: "string",
+            enum: ["start", "center", "end"],
+          },
+          description: "Where it lines up along that side.",
+          source: "spec",
+        },
+        backOnDismiss: {
+          type: {
+            type: "boolean",
+          },
+          description:
+            "Whether Escape, and the phone's own way back, take a drawer that has a way back (`onBack`) one step back rather than close it.",
+          source: "spec",
+        },
+        wideFrom: {
+          type: {
+            type: "string",
+            enum: ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"],
+          },
+          description: "From which width of the window on it is wide.",
+          source: "runtime",
+        },
         modal: {
           type: {
             type: "boolean",
@@ -186,6 +235,36 @@ export const extendedCatalogData: CatalogData = {
       kind: "part",
       description: "The panel; `label` names it.",
       props: {
+        titleLines: {
+          type: {
+            type: "number",
+          },
+          description: "The most lines its `title` takes, the rest cut with an ellipsis.",
+          source: "runtime",
+        },
+        discard: {
+          type: {
+            type: "boolean",
+          },
+          description:
+            "Takes what it holds off the page once it has closed, so that nothing in it goes on.",
+          source: "runtime",
+        },
+        step: {
+          type: {
+            type: "string",
+          },
+          description:
+            "Which step of several it shows, any text: as it changes, a step seen before is scrolled to where it was and a new one to its top, and the focus stays in the drawer.",
+          source: "runtime",
+        },
+        size: {
+          type: {
+            type: "string",
+            enum: ["xs", "sm", "md", "lg"],
+          },
+          source: "runtime",
+        },
         label: {
           type: {
             type: "string",
@@ -484,6 +563,32 @@ export const extendedCatalogData: CatalogData = {
       kind: "action",
       description: "Actions in a list that its trigger opens: each item runs one.",
       props: {
+        moreAfter: {
+          type: {
+            type: "number",
+          },
+          description:
+            "How many rows a list of `actions` shows at most: of a longer one the last row is a step that holds the rest.",
+          source: "spec",
+        },
+        actions: {
+          type: {
+            type: "string",
+          },
+          description: "What it offers, as data, in place of items written in it.",
+          source: "runtime",
+        },
+        step: {
+          type: {
+            type: "array",
+            items: {
+              type: "string",
+            },
+          },
+          description:
+            "The step it is at, for an owner that holds it: the ids gone into, outermost first.",
+          source: "spec",
+        },
         side: {
           type: {
             type: "string",
@@ -548,7 +653,33 @@ export const extendedCatalogData: CatalogData = {
       status: "stable",
       kind: "part",
       description: "The list of items.",
-      props: {},
+      props: {
+        narrow: {
+          type: {
+            type: "string",
+            enum: ["popover", "sheet"],
+          },
+          description:
+            "What it is on a phone (up to 40rem wide, or a touch screen up to 37.5rem high): a popover beside its trigger, or a sheet on the bottom edge that a finger can pull down.",
+          source: "runtime",
+        },
+        title: {
+          type: {
+            type: "string",
+          },
+          description:
+            "What it is about, the entry it belongs to: it names the menu, and shows at the top of the sheet.",
+          source: "runtime",
+        },
+        wholeTitle: {
+          type: {
+            type: "boolean",
+          },
+          description:
+            "Shows its `title` whole, on several lines, and beside its trigger as well: for a name one line cannot hold.",
+          source: "runtime",
+        },
+      },
       children: "nodes",
       accepts: ["Menu.group", "Menu.label", "Menu.separator", "Menu.item"],
       parent: "Menu",
@@ -570,12 +701,41 @@ export const extendedCatalogData: CatalogData = {
           description: "Out of reach: the arrows pass over it, and it cannot be chosen.",
           source: "runtime",
         },
+        dim: {
+          type: {
+            type: "boolean",
+          },
+          description:
+            "Not possible for now, yet reached and chosen as ever: it is drawn faintly and says `aria-disabled`, and choosing it can tell why.",
+          source: "runtime",
+        },
+        description: {
+          type: {
+            type: "string",
+          },
+          description: "A line of fainter text under its label.",
+          source: "runtime",
+        },
+        closeOnSelect: {
+          type: {
+            type: "boolean",
+          },
+          description: "Whether choosing it closes the menu.",
+          source: "runtime",
+        },
         shortcut: {
           type: {
             type: "string",
           },
           description:
             'A keyboard shortcut hint at the end of the item: `"mod+k"` shows as ⌘K or Ctrl+K, other text as it is.',
+          source: "runtime",
+        },
+        color: {
+          type: {
+            type: "string",
+            enum: ["destructive", "default"],
+          },
           source: "runtime",
         },
       },
@@ -725,7 +885,7 @@ export const extendedCatalogData: CatalogData = {
         size: {
           type: {
             type: "string",
-            enum: ["sm", "lg", "md"],
+            enum: ["sm", "md", "lg"],
           },
           description: "Its size.",
           source: "runtime",
@@ -774,10 +934,17 @@ export const extendedCatalogData: CatalogData = {
           description: "Accessible name, when no Field.label names it.",
           source: "runtime",
         },
+        variant: {
+          type: {
+            type: "string",
+            enum: ["field", "bare"],
+          },
+          source: "runtime",
+        },
         size: {
           type: {
             type: "string",
-            enum: ["sm", "lg", "md"],
+            enum: ["sm", "md", "lg"],
           },
           source: "runtime",
         },
@@ -963,6 +1130,15 @@ export const extendedCatalogData: CatalogData = {
           description: "Whether it is the current page.",
           source: "runtime",
         },
+        lines: {
+          type: {
+            type: "number",
+            enum: [1],
+          },
+          description:
+            "`1`: its label stays on one line, and ends in an ellipsis where there is no room for it.",
+          source: "runtime",
+        },
       },
       children: "text-or-nodes",
       accepts: ["@inline"],
@@ -991,6 +1167,14 @@ export const extendedCatalogData: CatalogData = {
       kind: "layout",
       description: "A bar across the top: its brand, navigation and actions.",
       props: {
+        padding: {
+          type: {
+            type: "string",
+            enum: ["none"],
+          },
+          description: "`none`: it has no padding of its own, for content that brings its own.",
+          source: "runtime",
+        },
         position: {
           type: {
             type: "string",
@@ -1388,6 +1572,50 @@ export const extendedCatalogData: CatalogData = {
       description:
         "A window with a search box over a list of commands that each run an action. It opens when `open` is true: the host binds `open` to data (its shortcut is the host's).",
       props: {
+        query: {
+          type: {
+            type: "string",
+          },
+          description:
+            "The owner's query, while it holds one: shown as given, and changes are only reported.",
+          source: "runtime",
+        },
+        defaultQuery: {
+          type: {
+            type: "string",
+          },
+          description: "What is searched for as it opens.",
+          source: "spec",
+        },
+        embedded: {
+          type: {
+            type: "boolean",
+          },
+          source: "spec",
+        },
+        hotkey: {
+          type: {
+            type: "string",
+          },
+          description:
+            'The key that opens and closes it anywhere on the page, as a command\'s `shortcut` is written; `"none"` for none.',
+          source: "spec",
+        },
+        numbered: {
+          type: {
+            type: "boolean",
+          },
+          description:
+            "Alt+1 to Alt+9 run the first nine commands as they are listed, and each shows its key.",
+          source: "spec",
+        },
+        loop: {
+          type: {
+            type: "boolean",
+          },
+          description: "The arrow keys go from the last command on to the first, and back.",
+          source: "spec",
+        },
         label: {
           type: {
             type: "string",
@@ -1415,6 +1643,20 @@ export const extendedCatalogData: CatalogData = {
             type: "string",
           },
           description: "What the list reads when no command matches.",
+          source: "runtime",
+        },
+        closable: {
+          type: {
+            type: "boolean",
+          },
+          description: "A button beside the search field closes it, for a thumb.",
+          source: "runtime",
+        },
+        showStatus: {
+          type: {
+            type: "boolean",
+          },
+          description: "A line under the list says what Enter would run, and the keys.",
           source: "runtime",
         },
         open: {
@@ -1469,6 +1711,13 @@ export const extendedCatalogData: CatalogData = {
           type: {
             type: "boolean",
           },
+          source: "runtime",
+        },
+        disabledReason: {
+          type: {
+            type: "string",
+          },
+          description: "Why it is disabled: shown beside its label and said as its description.",
           source: "runtime",
         },
       },
@@ -1628,8 +1877,8 @@ export const extendedCatalogData: CatalogData = {
           type: {
             type: "string",
           },
-          description: "Helper text shown under the drop zone's label.",
-          source: "runtime",
+          description: "What stands under its label in the drop zone, said after that.",
+          source: "spec",
         },
         name: {
           type: {
@@ -2406,6 +2655,14 @@ export const extendedCatalogData: CatalogData = {
           },
           description: 'Whether it says "Approval needed: …" and the decision.',
           source: "spec",
+        },
+        variant: {
+          type: {
+            type: "string",
+            enum: ["bare", "framed"],
+          },
+          description: "`framed`: a card of its own, its edge in the color of a warning.",
+          source: "runtime",
         },
         details: {
           type: {

@@ -1,5 +1,6 @@
 import { componentFacts, nearest } from "../component-facts.js";
 import { findMigration, migrationEntries, renderMigrationLine } from "../migration/index.js";
+import { cliPackageName } from "../package-name.js";
 
 export interface GetMigrationInput {
   /** An old prop, option or member name: `onChange`, `defaultExpanded`, `toast.error`. */
@@ -15,7 +16,7 @@ export function getMigration(input: GetMigrationInput): string {
     return [
       `${found.length} rename${found.length === 1 ? "" : "s"} for ${input.old}`,
       ...found.map(renderMigrationLine),
-      "apply to a project: npx weiui migrate <paths> --write",
+      `apply to a project: npx ${cliPackageName} migrate <paths> --write`,
     ].join("\n");
   const names = [...new Set(migrationEntries().map((entry) => entry.old))];
   const close = nearest(input.old, names);

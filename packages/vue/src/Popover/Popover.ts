@@ -1,6 +1,11 @@
 // Generated from packages/core/src/blueprint/components/popover.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 01b758e79218d439
-import { createPopoverController, type PopoverController, showOverlay } from "@weiui/core";
+// @generated 3f2f9a42a605afd5
+import {
+  afterExit,
+  createPopoverController,
+  type PopoverController,
+  showOverlay,
+} from "@weiui/core";
 import { defineComponent, h, type PropType, ref, type SlotsType, useId, type VNode } from "vue";
 import { asChild } from "../binding/as-child";
 import { useConfig } from "../binding/config";
@@ -8,6 +13,7 @@ import { createContext } from "../binding/context";
 import { diagnosed, ownerHeld } from "../binding/diagnostics";
 import { glyph } from "../binding/glyphs";
 import {
+  allowsEscape,
   askOnEscape,
   trapFocus,
   useFocusMoves,
@@ -16,6 +22,7 @@ import {
 } from "../binding/page";
 import { partProps, withListener } from "../binding/part-props";
 import { type BindingOf, bindController } from "../binding/use-core-controller";
+import { onRise, whileOn } from "../binding/when";
 
 export const PopoverContext = /* @__PURE__ */ createContext<
   BindingOf<PopoverController> & {
@@ -131,7 +138,10 @@ export const PopoverContent = /* @__PURE__ */ defineComponent({
      * open.
      */
     onInteractOutside: { type: Function as PropType<(event: MouseEvent) => void> },
-    /** Called when Escape is pressed. Call `event.preventDefault()` to keep it open. */
+    /**
+     * Called when Escape is pressed, or the browser asks for it to close (Android's back). Call
+     * `event.preventDefault()` to keep it open.
+     */
     onEscapeKeyDown: { type: Function as PropType<(event: KeyboardEvent) => void> },
     /**
      * Called as focus moves into the content on open. Call `event.preventDefault()` to keep focus
@@ -173,11 +183,28 @@ export const PopoverContent = /* @__PURE__ */ defineComponent({
           align: root.align(),
           offset: root.offset(),
           padding: root.collisionPadding(),
+          onDismiss: () => {
+            if (allowsEscape(props.onEscapeKeyDown)) root.read().close();
+          },
         }),
     });
+    const localOpened = ref(root.read().isOpen());
+    onRise(
+      () => root.read().isOpen(),
+      () => {
+        localOpened.value = true;
+      },
+    );
+    whileOn(
+      () => localOpened.value && !root.read().isOpen(),
+      () =>
+        afterExit(content.value, () => {
+          localOpened.value = false;
+        }),
+    );
     return () => {
       const controller = root.read();
-      if (!controller.isOpen()) return null;
+      if (!(controller.isOpen() || localOpened.value)) return null;
       return ((ownProps) =>
         props.asChild
           ? asChild(slots.default?.(), ownProps)

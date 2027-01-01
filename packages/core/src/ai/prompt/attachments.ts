@@ -11,6 +11,7 @@ import {
   createFileUploadController,
   type FileInfo,
   type FileRejection,
+  fillFileInput,
 } from "../../controllers/file-upload";
 import {
   baseController,
@@ -489,13 +490,10 @@ export function createPromptAttachmentsController(
       },
       listeners: {
         change: (event) => {
-          const input = event.currentTarget as
-            | { files?: unknown; value?: string }
-            | null
-            | undefined;
+          const input = event.currentTarget as { files?: unknown } | null | undefined;
           addFiles(filesOf({ files: input?.files }));
           // The same file may be picked again, after a removal.
-          if (input && typeof input.value === "string") input.value = "";
+          fillFileInput(input, []);
         },
       },
     }),

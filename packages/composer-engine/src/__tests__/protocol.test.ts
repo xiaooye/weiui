@@ -385,6 +385,7 @@ describe("describe", () => {
 
   it("documents every command the protocol takes", () => {
     expect(Object.keys(COMMANDS).sort()).toEqual([
+      "field",
       "graft",
       "insert",
       "layout",

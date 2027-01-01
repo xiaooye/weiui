@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/toggle-group.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 01219b0ce74d5b7e
+// @generated 78eaf0ba880ab3a1
 import {
   announceFormValue,
   createToggleGroupController,
@@ -37,6 +37,7 @@ export const ToggleGroupContext =
 
 /** The classes of ToggleGroup's variants, by prop and value. */
 const toggleGroupVariants = {
+  variant: { segmented: "", plain: "wui-toggle-group--plain" },
   size: { sm: "wui-toggle-group--sm", md: "", lg: "wui-toggle-group--lg" },
 } as const;
 
@@ -63,6 +64,11 @@ export const ToggleGroup = /* @__PURE__ */ defineComponent({
     modelValue: { type: [Array, String] as PropType<ToggleGroupValue> },
     /** The value at first: one value or a list, either mode. */
     defaultValue: { type: [Array, String] as PropType<ToggleGroupValue> },
+    /**
+     * Whether the last pressed item can be let go of. When not, one stays pressed once one is:
+     * pressing it again changes nothing. (`required` is another matter: its form's check.)
+     */
+    deselectable: { type: Boolean, default: true },
     /** Disables every item, and every toggle. */
     disabled: Boolean,
     /** Which arrow keys walk the items. */
@@ -75,14 +81,21 @@ export const ToggleGroup = /* @__PURE__ */ defineComponent({
     form: String,
     /** The form is invalid while no value is chosen. */
     required: Boolean,
+    /**
+     * @remarks `segmented`: buttons in a tray, a pressed one raised. `plain`: buttons on their
+     * own, a pressed one lightly tinted.
+     */
+    variant: { type: String as PropType<"segmented" | "plain">, default: undefined },
     /** @remarks Size of the toggle buttons in the group. */
     size: { type: String as PropType<"sm" | "md" | "lg">, default: undefined },
+    /** @remarks All of the width it is given, which the buttons share. */
+    fullWidth: { type: Boolean, default: undefined },
   },
   emits: { "update:modelValue": (_value: ToggleGroupValue) => true },
   slots: Object as SlotsType<{ default?: (scope: { value: ToggleGroupValue }) => VNode[] }>,
   setup(supplied, { attrs, emit, slots }) {
     const env = useConfig();
-    const fallback = { size: "md" };
+    const fallback = { variant: "segmented", size: "md", fullWidth: false };
     const props = new Proxy(supplied, {
       get(target, key) {
         const value = Reflect.get(target, key);
@@ -107,6 +120,7 @@ export const ToggleGroup = /* @__PURE__ */ defineComponent({
         defaultValue: props.defaultValue,
         onValueChange: (value) =>
           emit("update:modelValue", Array.isArray(value) ? [...value] : value),
+        deselectable: () => props.deselectable,
         disabled: () => props.disabled,
         orientation: () => props.orientation,
         label: () => props.label,
@@ -151,7 +165,9 @@ export const ToggleGroup = /* @__PURE__ */ defineComponent({
           class: [
             "wui-toggle-group",
             props.orientation === "vertical" && "wui-toggle-group--vertical",
+            toggleGroupVariants.variant[props.variant],
             toggleGroupVariants.size[props.size],
+            props.fullWidth && "wui-toggle-group--full-width",
             attrs.class,
           ],
         },

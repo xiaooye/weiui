@@ -1,6 +1,12 @@
 // Generated from packages/core/src/blueprint/components/date-picker.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file.
-// @generated aa108ae2ffbbe54c
-import type { CalendarMode, CalendarRange, CalendarWeekday, DatePickerPreset } from "@weiui/core";
+// @generated b9ba3b067d857f5d
+import type {
+  CalendarGranularity,
+  CalendarMode,
+  CalendarRange,
+  CalendarWeekday,
+  DatePickerPreset,
+} from "@weiui/core";
 import type { Snippet } from "svelte";
 import type { SvelteHTMLElements } from "svelte/elements";
 
@@ -10,11 +16,14 @@ export interface DatePickerProps
     | "children"
     | "id"
     | "mode"
+    | "granularity"
     | "value"
     | "defaultValue"
     | "range"
     | "onRangeChange"
+    | "openEnded"
     | "disabled"
+    | "readOnly"
     | "placeholder"
     | "clearable"
     | "min"
@@ -35,6 +44,7 @@ export interface DatePickerProps
   /** The ID its parts' IDs are derived from. Generated when absent. */
   id?: string;
   mode?: CalendarMode;
+  granularity?: CalendarGranularity;
   /**
    * The owner's value, while it holds one: shown as given, and changes are only reported.
    * `bind:value`.
@@ -44,9 +54,19 @@ export interface DatePickerProps
   defaultValue?: Date | null;
   /** The owner's span, in range mode, for an owner that holds it itself. */
   range?: CalendarRange;
-  /** Called with a span once both of its ends are chosen, first to last: the consumer's to keep. */
-  onRangeChange?: (range: [Date, Date]) => void;
+  /**
+   * Called with a span once both of its ends are chosen, first to last: the consumer's to keep.
+   * With `openEnded`, also with a span of one end, and cleared with none: the others are `null`.
+   */
+  onRangeChange?: (range: CalendarRange) => void;
+  /**
+   * A span may have one end only: after the first day the popup offers it as the start or as the
+   * end of a span with no other.
+   */
+  openEnded?: boolean;
   disabled?: boolean;
+  /** The date can be read and submitted, not changed. */
+  readOnly?: boolean;
   /** What the trigger, or the field, reads with no date. */
   placeholder?: string;
   /** Offers a button that clears the date. */
@@ -70,7 +90,7 @@ export interface DatePickerProps
   firstDayOfWeek?: CalendarWeekday;
   /** The calendar offers the month and the year as two choices. */
   monthChoice?: boolean;
-  /** The name the date is submitted under with a form, as `YYYY-MM-DD`. */
+  /** The name the date is submitted under with a form, as `YYYY-MM-DD`; a month as `YYYY-MM`. */
   name?: string;
   /** The ID of the form the date is submitted with, when not the one it is in. */
   form?: string;

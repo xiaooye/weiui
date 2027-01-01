@@ -18,6 +18,7 @@ import {
   pointOf,
   prevent,
   type Rect,
+  sameNumbers,
 } from "./shared";
 
 export type SplitterOrientation = "horizontal" | "vertical";
@@ -167,6 +168,8 @@ export function createSplitterController(options: SplitterOptions): SplitterCont
   let beforeStep: readonly number[] | undefined;
   /** A collapsed panel's size before it collapsed, so that it can be restored. */
   const beforeCollapse = new Map<number, number>();
+  /** The last sizes reported. */
+  let reported: readonly number[] | undefined;
 
   const getSizes = () => {
     const held = options.sizes?.();
@@ -178,6 +181,7 @@ export function createSplitterController(options: SplitterOptions): SplitterCont
   };
 
   const commit = (sizes: readonly number[]) => {
+    reported = sizes;
     if (options.sizes?.() === undefined) store.setState({ sizes });
     options.onSizesChange?.(sizes);
   };
@@ -235,7 +239,10 @@ export function createSplitterController(options: SplitterOptions): SplitterCont
     // Past a hand's tremor, the press is a drag: its release is no click on the separator.
     if (Math.abs(moved) > DRAG_SLOP) dragged = true;
     const delta = (moved / length) * 100;
-    commit(moveBoundary(drag.sizes, options.panels(), drag.boundary, delta));
+    const next = moveBoundary(drag.sizes, options.panels(), drag.boundary, delta);
+    // Held at a bound, or moved across its axis: the same sizes are no news, once they show.
+    if (sameNumbers(next, reported) && sameNumbers(next, getSizes())) return;
+    commit(next);
   };
 
   const endDrag = () => {

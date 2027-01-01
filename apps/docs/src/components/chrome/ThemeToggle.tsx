@@ -4,7 +4,7 @@ import { Moon, Sun } from "@weiui/icons/react";
 import { Button, Tooltip, TooltipContent, TooltipTrigger } from "@weiui/react";
 import { useEffect, useState } from "react";
 import { useMessages } from "../../i18n/client";
-import { format } from "../../i18n/index";
+import { format } from "../../i18n/format";
 import { readStorage, removeStorage, writeStorage } from "../../lib/safe-storage";
 import { resolveTheme, THEME_STORAGE_KEY, type Theme } from "../../lib/theme";
 

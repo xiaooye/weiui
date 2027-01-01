@@ -1,9 +1,10 @@
 <!-- Generated from packages/core/src/blueprint/components/toaster.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 4e0699e9a7ee153b -->
+<!-- @generated 6298d24060040e7a -->
 <script lang="ts">
-import { createToasterController, toastStrings as toastDefaults } from "@weiui/core";
+import { createToasterController, toastStrings as toastDefaults, toastPlace } from "@weiui/core";
 import { stringsOf, useConfig } from "../../binding/config.svelte.ts";
 import { bindController, partProps } from "../../binding/core.svelte.ts";
+import { portal } from "../../binding/page.svelte.ts";
 import Toast from "../Toast/Toast.svelte";
 import { ToasterContext } from "./context.ts";
 import { type ToasterProps } from "./types.ts";
@@ -27,6 +28,7 @@ ToasterContext.set(binding);
     position !== undefined && `wui-toaster--${position}`,
     className,
   ]}
+  {@attach portal(toastPlace)}
 >
   <div {...partProps(binding.controller.getAnnouncerProps())} class="wui-sr-only">
     {binding.state.announcement}

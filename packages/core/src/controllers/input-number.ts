@@ -12,6 +12,7 @@ import {
   type Controller,
   clamp,
   decimals,
+  isComposingKey,
   type Live,
   live,
   prevent,
@@ -258,7 +259,7 @@ export function createInputNumberController(options: InputNumberOptions): InputN
         },
         listeners: {
           keydown: (event) => {
-            const act = disabled() ? undefined : keyAction(event);
+            const act = disabled() || isComposingKey(event) ? undefined : keyAction(event);
             if (act === undefined) return;
             prevent(event);
             act();

@@ -1,0 +1,3 @@
+WuiProseElement	value
+WuiProseEventMap	type
+defineProse	value

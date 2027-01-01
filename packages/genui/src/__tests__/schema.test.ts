@@ -115,7 +115,8 @@ describe("documentSchema", () => {
     };
     console.info(`schema sizes for ${DEFAULT_COMPONENTS.length} components (characters):`, sizes);
     expect(sizes.compact).toBeLessThan(sizes.full);
-    expect(sizes.compact).toBeLessThan(34_000);
+    // 34,000 until TimePicker came in, and Text, Button and Grid gained props (2026-12-31).
+    expect(sizes.compact).toBeLessThan(36_000);
     expect(sizes.description).toBeLessThan(sizes.compact);
   });
 });

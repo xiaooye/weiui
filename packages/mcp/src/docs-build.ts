@@ -86,7 +86,7 @@ function componentFile(name: string, record: RegistryComponentSchema | undefined
     ...(notes.length > 0 ? ["", "## Usage notes", "", ...notes] : []),
     ...exampleBlock(record),
     "",
-    `More: \`npx weiui describe ${facts.name}\`; diagnostics: docs/diagnostics.md.${link}`,
+    `More: \`npx ${cliPackageName} describe ${facts.name}\`; diagnostics: docs/diagnostics.md.${link}`,
   ];
   const lines = (spec: string[]) => [...head, "", "```text", ...spec, "```", ...tail];
   // Keep the signature and default intact. In the compact offline reference only
@@ -100,7 +100,8 @@ function componentFile(name: string, record: RegistryComponentSchema | undefined
     spec = spec.slice(0, -1);
     dropped++;
   }
-  if (dropped > 0) spec.push(`… ${dropped} more lines: npx weiui describe ${facts.name}`);
+  if (dropped > 0)
+    spec.push(`… ${dropped} more lines: npx ${cliPackageName} describe ${facts.name}`);
   return `${lines(spec).join("\n")}\n`;
 }
 
@@ -137,7 +138,7 @@ export function buildDocs(options: BuildDocsOptions = {}): Map<string, string> {
       "- `diagnostics.md`: every WUI code, its meaning and fix",
       "- `tokens.md`: the design tokens (use these, never raw values)",
       "",
-      "Read a component: `npx weiui docs <Name>` or the MCP resource `weiui://docs/components/<Name>`.",
+      `Read a component: \`npx ${cliPackageName} docs <Name>\` or the MCP resource \`weiui://docs/components/<Name>\`.`,
       "",
       ...[...byCategory]
         .sort(([a], [b]) => a.localeCompare(b))

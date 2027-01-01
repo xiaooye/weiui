@@ -38,6 +38,10 @@
     "./weiui.css": "./dist/weiui.css",
     "./weiui.min.css": "./dist/weiui.min.css",
     "./ai.css": "./dist/ai.css",
+    "./lit.css": "./dist/lit.css",
+    "./lit.min.css": "./dist/lit.min.css",
+    "./folio.css": "./dist/folio.css",
+    "./folio.min.css": "./dist/folio.min.css",
     "./reset.css": "./dist/reset.css",
     "./base.css": "./dist/base.css",
     "./a11y/*": "./dist/a11y/*",
@@ -55,10 +59,12 @@
     "test": "node scripts/test-build.mjs"
   },
   "devDependencies": {
+    "@csstools/selector-specificity": "6.0.1",
     "lightningcss-cli": "1.33.0",
     "postcss": "8.5.34",
     "postcss-cli": "12.0.0",
     "postcss-import": "17.0.1",
-    "postcss-nesting": "14.0.3"
+    "postcss-nesting": "14.0.3",
+    "postcss-selector-parser": "7.2.1"
   }
 }

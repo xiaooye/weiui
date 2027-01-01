@@ -53,7 +53,39 @@ const css = themeToCss(theme); // :root and .dark, in @layer wui-theme
 
 参数不合法时，`createTheme` 会抛出 `ThemeInputError`。
 
-在 WeiUI 仓库中，可以运行 `weiui tokens build --brand "#155dfc" --density compact --out theme.css --dtcg theme.dtcg.json` 生成文件。这个命令依赖工作区内的 tokens 包。在独立项目中，请通过自己的脚本调用 `createTheme`。
+请在构建时生成主题，不要放到应用启动时。求解一套主题的颜色在电脑上需要几十毫秒，手机和平板上更久，生成器的代码也会一起打包进应用。可以在自己的脚本里调用 `createTheme`，再把 `css` 写到磁盘。使用 Vite 时，把主题放在一个只导出 CSS 字符串的模块里，由插件换成算好的结果：
+
+```ts
+// src/theme.ts
+import { createTheme, themeToCss } from "@weiui/tokens";
+
+export const appTheme = themeToCss(createTheme({ brand: "#155dfc" }));
+```
+
+```ts
+// vite.config.ts
+import { resolve } from "node:path";
+import { defineConfig, normalizePath, type Plugin } from "vite";
+import * as themes from "./src/theme.ts";
+
+function builtThemes(): Plugin {
+  const file = normalizePath(resolve("src/theme.ts"));
+  return {
+    name: "built-themes",
+    enforce: "pre",
+    load(id) {
+      if (normalizePath(id) !== file) return;
+      return Object.entries(themes)
+        .map(([name, css]) => `export const ${name} = ${JSON.stringify(css)};`)
+        .join("\n");
+    },
+  };
+}
+
+export default defineConfig({ plugins: [builtThemes()] });
+```
+
+应用照常导入 `src/theme.ts`，得到的是常量，开发时也一样。这个文件的每个导出都必须是字符串。
 
 WeiUI 的默认主题也由 `createTheme` 生成，使用相同的对比度规则。
 
@@ -74,7 +106,39 @@ WeiUI 的默认主题也由 `createTheme` 生成，使用相同的对比度规�
 - **`--wui-color-border-control`** 用于输入框、复选框、按钮等交互控件的边框，在每种表面上都达到 3:1。装饰性边框使用 `--wui-color-border`。
 - **`--wui-color-primary-text`**、`-destructive-text`、`-success-text` 和 `-warning-text` 用于链接或状态文字等正文大小的强调文本，对比度达到 7:1。`--wui-color-primary` 等填充色用于按钮背景之类的区域，对比度目标为 4.5:1。
 
-在 WeiUI 仓库中运行 `pnpm --filter @weiui/tokens validate` 可以查看已生成样式表的各组实测比值。任一配对低于对应目标，命令都会失败。
+### 只给一个区域换主题
+
+给 `themeToCss` 传入第三个参数作为名称，主题就只作用于带有这个名称的元素，不影响整页：
+
+```ts
+const css = themeToCss(createTheme({ brand: "#006047" }), undefined, "parent");
+```
+
+```html
+<section data-wui-theme="parent">…</section>
+```
+
+名称只能使用字母、数字和连字符。`.dark` 加在该元素或任意祖先上时，区域会一起切换为暗色。动效时长和触控目标尺寸仍由页面决定，因此减弱动效和紧凑密度照常生效。在区域内打开的浮层沿用区域主题；不支持顶层（top layer）的浏览器会把浮层移到页面末尾，那时使用页面主题。普通文字沿用 `body` 的颜色，建议把属性加在自带文字色和背景色的组件上（如 `Card`、`DialogContent`），或自行设置 `color` 和 `background-color`。
+
+### 灯光质感：`depth: "lit"`
+
+`depth` 决定表面如何显出高低。默认值 `"flat"` 使用一条边线和柔和的阴影。`"lit"` 让整个页面由同一盏灯照亮：抬起的表面朝灯的一侧更亮，浮层呈玻璃质感，按钮、输入框和标签页是胶囊形。页面的全部颜色仍由同一个品牌色算出，对比度要求不变。
+
+令牌只提供光线的取值，组件的画法在单独的样式表里，请在 `weiui.css` 之后加载。没有使用这种主题的页面不需要它：
+
+```ts
+import { createTheme, themeToCss } from "@weiui/tokens";
+
+export const appTheme = themeToCss(createTheme({ brand: "#155dfc", depth: "lit" }));
+```
+
+```css
+@import "@weiui/tokens/tokens.css";
+@import "@weiui/css";
+@import "@weiui/css/lit.css";
+```
+
+没有使用打包工具时，在 `weiui.min.css` 之后加载 `lit.min.css`。这份样式表作用于整个页面，不要与 `flat` 主题一起加载。系统启用强制颜色时它不生效，组件与未加载时相同。
 
 ## 密度与 44 px 目标
 
@@ -94,7 +158,7 @@ WeiUI 的默认主题也由 `createTheme` 生成，使用相同的对比度规�
 | 级别 | 如何启用 | 效果 |
 |-------|-----|--------------|
 | 完整 | 默认 | 使用动效令牌播放动画，组件动画均在 `@media (prefers-reduced-motion: no-preference)` 中启用 |
-| 减弱 | `prefers-reduced-motion: reduce`，或任意祖先上的 `data-wui-motion="reduced"` | 停止位移、缩放和关键帧动画。颜色和不透明度过渡不超过 `--wui-motion-duration-fast`。Spinner 和不确定进度条仍可原地脉动 |
+| 减弱 | `prefers-reduced-motion: reduce`，或任意祖先上的 `data-wui-motion="reduced"` | 停止页面自身的位移、缩放和关键帧动画，手指拖动的内容仍跟随手指。颜色和不透明度过渡不超过 `--wui-motion-duration-fast`。Spinner 和不确定进度条仍可原地脉动 |
 | 关闭 | 任意祖先上的 `data-wui-motion="off"` | 停止所有过渡和动画 |
 
 如果自定义组件在减弱动效时仍需提示加载进度，可以为 `--wui-motion-reduced-animation` 指定无位移动画，如仅改变不透明度的 `wui-motion-pulse`。需要统一调整动画节奏时，修改 `--wui-motion-duration-*` 和 `--wui-motion-easing-*` 即可。
@@ -114,7 +178,7 @@ const dark = matchMedia("(prefers-color-scheme: dark)").matches;
 document.documentElement.classList.toggle("dark", dark);
 ```
 
-字体大小令牌使用 `rem`，因此会随浏览器的文字大小偏好缩放。开启 `prefers-contrast: more` 时，边框对比度增强，焦点环使用实线。开启 `prefers-reduced-transparency: reduce` 时，Toast、颜色选择器等半透明表面会改为不透明。强制颜色模式下，控件保留边框或轮廓，填充式状态使用系统的 `Highlight` 和 `HighlightText`。
+字体大小令牌使用 `rem`，因此会随浏览器的文字大小偏好缩放。开启 `prefers-contrast: more` 时，边框对比度增强，焦点环使用实线。开启它或 `prefers-reduced-transparency: reduce` 时，Toast 和颜色选择器改用纯色的卡片底色。强制颜色模式下，控件保留边框或轮廓，填充式状态使用系统的 `Highlight` 和 `HighlightText`。
 
 ## DTCG 输出
 
@@ -122,19 +186,9 @@ document.documentElement.classList.toggle("dark", dark);
 
 DTCG 没有对应类型的值（CSS 阴影、相对颜色、`em` 长度）会保留 CSS 原文，并在 `$extensions` 中标记。名称内的 `.` 使用 `_` 转义，如 `spacing.0_5`。
 
-用主题生成器自建配色时，添加 `--dtcg theme.dtcg.json` 参数即可在样式表旁生成亮色 `theme.dtcg.json` 和暗色 `theme.dtcg.dark.json`。如果直接调用 `createTheme`，使用 `theme.light` 和 `theme.dark` 读取令牌数据。DTCG 转换器目前属于包内实现。
+自建配色时，从 `createTheme` 返回的 `theme.light` 和 `theme.dark` 读取令牌数据。包里没有提供 DTCG 转换器。
 
 本站的[主题构建器](/themes)可以实时查看生成的主题。
-
-## 导出广色域主题
-
-在 WeiUI 源码仓库运行以下命令，生成一份包含两种色域的样式表，以及明暗两份设计令牌文件。
-
-```sh
-pnpm --dir packages/tokens run theme --brand "#155dfc" --p3 --out theme.css --dtcg theme.json
-```
-
-在基础样式后加载 `theme.css`。默认使用 sRGB。浏览器和显示设备都支持 Display P3 且未启用强制颜色时，样式表才启用广色域值。设计工具可读取 DTCG 的 `$value` 作为 sRGB 回退，或读取 `$extensions["com.wei-dev.weiui"].displayP3`。如果要沿用原有 OKLCH 输出，请省略 `--p3`。
 
 ## 相关内容
 
