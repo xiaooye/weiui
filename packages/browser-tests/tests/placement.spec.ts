@@ -493,9 +493,9 @@ for (const runtime of RUNTIMES)
       const shown = each.role ? page.getByRole(each.role) : textOf(page, each.text);
       await expect(shown.first(), "opened, it is drawn").toBeVisible();
       // Opened all the way before it closes: a press while it still moves has waited out
-      // Playwright's action timeout in WebKit.
+      // Playwright's action timeout in WebKit. One that is cancelled moves no more either.
       await page.evaluate(() =>
-        Promise.all(
+        Promise.allSettled(
           document
             .getAnimations()
             // What never ends (a spinner, a shimmer) is left running.
